@@ -49,6 +49,24 @@ function Legal({ page }) {
         <div className="space-y-4 text-gray-600 dark:text-gray-400 leading-relaxed">
           {doc.paragraphs.map((text) => <p key={text}>{text}</p>)}
         </div>
+        <nav className="mt-6" aria-label="Outras políticas">
+          <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">
+            Talvez você esteja procurando:
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {Object.entries(DOCS)
+              .filter(([key]) => key !== page)
+              .map(([key, doc]) => (
+                <Link
+                  key={key}
+                  to={`/${key}`}
+                  className="text-xs px-3 py-1.5 text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 underline underline-offset-2 transition-colors"
+                >
+                  {doc.title}
+                </Link>
+              ))}
+          </div>
+        </nav>
         <Link to="/" className="inline-block mt-8 text-sm text-purple-600 dark:text-purple-400 hover:underline">
           ← Voltar para a vitrine
         </Link>
