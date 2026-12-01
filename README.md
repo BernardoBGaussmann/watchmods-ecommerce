@@ -1,5 +1,7 @@
 # WatchModsBR — E-commerce de Relógios
 
+[![CI](https://github.com/BernardoBGaussmann/watchmods-ecommerce/actions/workflows/ci.yml/badge.svg)](https://github.com/BernardoBGaussmann/watchmods-ecommerce/actions/workflows/ci.yml)
+
 Projeto educacional de e-commerce (catálogo → carrinho → checkout) com front em React/Vite e API em Fastify.
 
 ## Stack
