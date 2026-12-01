@@ -1,47 +1,81 @@
 // server.js
-// Entry point - Fastify app + CORS + rotas
+// Entry point - Fastify app + plugins (CORS, helmet, rate limit) + rotas
 
 import Fastify from 'fastify';
+import { fileURLToPath } from 'node:url';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import { env } from './config/env.js';
 import { relogiosRoutes } from './routes/relogios.js';
 import { pedidosRoutes } from './routes/pedidos.js';
 
-const fastify = Fastify({ logger: true });
+// Mensagens de validação em pt-BR (AJV keyword -> texto)
+const TRADUCOES = {
+  required: v => `Campo obrigatório: ${v.params.missingProperty}`,
+  additionalProperties: v => `Campo não permitido: ${v.params.additionalProperty}`,
+  format: v => `Formato inválido: ${v.instancePath.slice(1)}`,
+  minLength: v => `Campo muito curto: ${v.instancePath.slice(1)}`,
+  maxLength: v => `Campo muito longo: ${v.instancePath.slice(1)}`,
+  minimum: v => `Valor abaixo do mínimo (${v.params.limit}): ${v.instancePath.slice(1)}`,
+  maximum: v => `Valor acima do máximo (${v.params.limit}): ${v.instancePath.slice(1)}`,
+  pattern: v => `Formato inválido: ${v.instancePath.slice(1)}`,
+  enum: v => `Valor inválido: ${v.instancePath.slice(1)}`,
+  type: v => `Tipo inválido: ${v.instancePath.slice(1)}`,
+  minItems: v => `Envie ao menos ${v.params.limit} item(ns)`,
+  maxItems: v => `Máximo de ${v.params.limit} item(ns)`
+};
 
-// Registra CORS
-await fastify.register(import('@fastify/cors'), {
-  origin: env.corsOrigin,
-  methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type']
-});
+const descrever = v =>
+  TRADUCOES[v.keyword]?.(v) ?? `Requisição inválida: ${v.instancePath.slice(1) || 'body'}`;
 
-// Registra rotas
-await fastify.register(relogiosRoutes);
-await fastify.register(pedidosRoutes);
+export function buildApp(opts = {}) {
+  const app = Fastify({ logger: true, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
 
-// Health check
-fastify.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
+  app.register(cors, { origin: env.corsOrigin, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] });
+  app.register(helmet);
+  app.register(rateLimit, {
+    max: 100,
+    timeWindow: '1 minute',
+    errorResponseBuilder: (request, ctx) => ({
+      error: `Muitas requisições. Tente novamente em ${Math.ceil(ctx.ttl / 1000)}s.`,
+      requestId: request.id
+    })
+  });
 
-// Error handler global
-fastify.setErrorHandler((error, request, reply) => {
-  fastify.log.error(error);
-  if (error.validation) {
-    return reply.code(400).send({ errors: error.validation.map(v => v.message) });
-  }
-  return reply.code(500).send({ error: 'Internal Server Error' });
-});
+  app.register(relogiosRoutes);
+  app.register(pedidosRoutes);
 
-// Inicia servidor
+  app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error.validation) {
+      return reply.code(400).send({ errors: error.validation.map(descrever), requestId: request.id });
+    }
+    if (error.statusCode === 413) {
+      return reply.code(413).send({ error: 'Payload muito grande', requestId: request.id });
+    }
+    if (error.statusCode === 429) {
+      return reply.code(429).send({ error: 'Muitas requisições. Tente novamente mais tarde.', requestId: request.id });
+    }
+    request.log.error(error);
+    return reply.code(500).send({ error: 'Erro interno do servidor', requestId: request.id });
+  });
+
+  return app;
+}
+
 async function start() {
+  const app = buildApp();
   try {
-    await fastify.listen({ port: env.port, host: '0.0.0.0' });
+    await app.listen({ port: env.port, host: '0.0.0.0' });
     console.log(`🚀 Backend rodando em http://localhost:${env.port}`);
     console.log(`📋 Catálogo: GET http://localhost:${env.port}/relogios`);
-    console.log(`📦 Pedidos:  POST http://localhost:${env.port}/pedidos`);
+    console.log(`📦 Pedidos:  POST http://localhost:${env.port}/pedidos | GET /pedidos/:id?email=`);
   } catch (err) {
-    fastify.log.error(err);
+    app.log.error(err);
     process.exit(1);
   }
 }
 
-start();
+if (process.argv[1] === fileURLToPath(import.meta.url)) start();
