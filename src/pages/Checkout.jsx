@@ -17,6 +17,7 @@ function Checkout({ cart, onClearCart }) {
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const [orderResult, setOrderResult] = useState(null);
 
   // Estado único do formulário
   const [formData, setFormData] = useState({
@@ -129,11 +130,10 @@ function Checkout({ cart, onClearCart }) {
 
       const result = await createOrder(payload);
       
-      // Sucesso - limpa carrinho e mostra confirmação
+      // Sucesso - limpa carrinho e mostra confirmação com dados do backend
       onClearCart();
+      setOrderResult(result);
       setOrderConfirmed(true);
-      // Armazena dados do pedido para a tela de confirmação
-      setFormData(prev => ({ ...prev, ...result }));
     } catch (err) {
       setSubmitError(err.message);
     } finally {
@@ -157,9 +157,7 @@ function Checkout({ cart, onClearCart }) {
 
   // Confirmação
   if (orderConfirmed) {
-    const pedidoId = formData.pedidoId || 'N/A';
-    const totalComJuros = formData.total || subtotal;
-    const parcelamento = formData.parcelamento || null;
+    const { pedidoId = 'N/A', total: totalComJuros = subtotal, parcelamento = null } = orderResult || {};
     
     return (
       <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6 flex items-center justify-center">
@@ -310,8 +308,8 @@ function Checkout({ cart, onClearCart }) {
               )}
             </fieldset>
 
-            <button type="submit" className="w-full py-4 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 transition-colors text-lg">
-              Finalizar Pedido
+            <button type="submit" disabled={isSubmitting} className="w-full py-4 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors text-lg">
+              {isSubmitting ? 'Enviando...' : 'Finalizar Pedido'}
             </button>
           </form>
 
