@@ -1,118 +1,81 @@
-# WatchModsBR — E-commerce de Relógios Premium
+# WatchModsBR — E-commerce de Relógios
 
-> Projeto educacional construído passo a passo com React + Vite + Tailwind CSS.
+Projeto educacional de e-commerce (catálogo → carrinho → checkout) com front em React/Vite e API em Fastify.
 
----
+## Stack
 
-## 🚀 Tecnologias
-
-| Camada | Ferramenta |
+| Camada | Tecnologia |
 |--------|------------|
-| **Frontend** | React 18, Vite 5 |
-| **Estilização** | Tailwind CSS v4 (class-based dark mode) |
-| **Roteamento** | React Router DOM v6 |
-| **Persistência** | localStorage (carrinho) |
-| **API Externa** | ViaCEP (busca de endereço por CEP) |
-| **Linguagem** | JavaScript (ESM) — sem TypeScript |
+| Frontend | React 19 + React Router 7 + Vite 8 |
+| Estilização | Tailwind CSS 4 (dark mode via classe) |
+| Backend | Fastify 4 (@fastify/cors), ES Modules, Node >= 20 |
+| Estado | localStorage (só o carrinho) |
+| API externa | ViaCEP (busca de endereço por CEP) |
 
----
-
-## 📦 Estrutura do Projeto
+## Estrutura
 
 ```
-src/
-├── components/          # Componentes reutilizáveis
-│   ├── Header.jsx       # Navegação, tema, contador do carrinho
-│   ├── Footer.jsx       # Rodapé 3 colunas + barra inferior
-│   ├── Hero.jsx         # Seção hero com placeholder CSS
-│   ├── WatchCard.jsx    # Card de produto (imagem, nome, preço, badges)
-│   └── WatchGrid.jsx    # Grid de 4 relógios em destaque + botão "Ver todos"
-├── pages/               # Páginas (rotas)
-│   ├── Watches.jsx      # Listagem completa (grid até 5 colunas)
-│   ├── WatchDetails.jsx # Detalhes + dropdown de parcelamento
-│   ├── Cart.jsx         # Carrinho com qty, parcelamento por item
-│   └── Checkout.jsx     # Formulário + ViaCEP + resumo + confirmação
-├── data/
-│   └── watches.js       # Dados dos relógios + formatPrice + calculateInstallments
-├── App.jsx              # Rotas, estado global do carrinho, localStorage
-└── index.css            # Tailwind + @custom-variant dark
+watchmods-ecommerce/
+├── src/                  # Frontend
+│   ├── components/       # Header, Footer, Hero, WatchCard, WatchGrid
+│   ├── pages/            # Watches, WatchDetails, Cart, Checkout
+│   ├── data/watches.js   # formatPrice, calculateInstallments
+│   ├── api.js            # fetchWatches, createOrder
+│   ├── App.jsx           # rotas e estado do carrinho
+│   └── index.css
+├── backend/              # API Fastify
+│   ├── server.js
+│   ├── config/env.js     # PORT, CORS_ORIGIN, NODE_ENV
+│   ├── routes/           # relogios.js, pedidos.js
+│   ├── schemas/          # validação JSON Schema
+│   ├── services/         # catalog.js, orders.js
+│   ├── data/watches.js   # catálogo em memória
+│   └── utils/installments.js
+├── .env.example          # VITE_API_URL
+└── backend/.env.example  # PORT, CORS_ORIGIN, NODE_ENV
 ```
 
----
+## Variáveis de ambiente
 
-## ✅ Etapas Concluídas
+| Variável | Onde | Padrão |
+|----------|------|--------|
+| `VITE_API_URL` | front (`.env`) | `http://localhost:3333` |
+| `PORT` | backend | `3333` |
+| `CORS_ORIGIN` | backend | `http://localhost:5173` |
+| `NODE_ENV` | backend | `development` |
 
-| Etapa | Descrição | Arquivos Principais |
-|-------|-----------|---------------------|
-| **1** | Header responsivo com tema dark/light persistido | `Header.jsx`, `index.css` |
-| **2** | Footer 3 colunas + métodos de pagamento | `Footer.jsx` |
-| **3** | Hero section com relógio CSS-only | `Hero.jsx` |
-| **4** | Camada de dados: `watches[]`, `formatPrice` | `data/watches.js` |
-| **5** | WatchCard reutilizável | `WatchCard.jsx` |
-| **6** | WatchGrid (4 em destaque + link "Ver todos") | `WatchGrid.jsx` |
-| **7** | Página de detalhes dinâmica (`/relogio/:id`) | `WatchDetails.jsx` |
-| **8** | Roteamento + estado global do carrinho | `App.jsx` |
-| **9** | Página do carrinho (qty, remover, resumo) | `Cart.jsx` |
-| **10** | Persistência do carrinho no localStorage | `App.jsx` (useState lazy + useEffect) |
-| **11** | Listagem completa `/relogios` (grid 5 colunas) | `Watches.jsx` |
-| **12** | Checkout com ViaCEP, validação, confirmação | `Checkout.jsx` |
-| **13** | Fluxo carrinho → checkout corrigido | `Cart.jsx`, `App.jsx`, `Checkout.jsx` |
-| **14** | Simulação de parcelamento (tabela fixa 1–12x) | `data/watches.js` |
-| **15** | Dropdown de parcelamento em Detalhes/Carrinho/Checkout | `WatchDetails.jsx`, `Cart.jsx`, `Checkout.jsx`, `App.jsx` |
+Copie os `.env.example` para `.env` onde precisar (os `.env` são ignorados pelo git).
 
----
-
-## 💳 Parcelamento
-
-- Tabela fixa de acréscimo sobre o preço Pix (1x: 3,16% … 12x: 12,32%)
-- Função `calculateInstallments(pixPrice)` retorna 12 opções com `totalAmount` e `installmentAmount`
-- Seleção feita via `<select>` em **Detalhes**, **Carrinho** e **Checkout**
-- Preço original (à vista) sempre visível; parcelamento em fonte menor
-- Valor final com juros só aparece no resumo do pedido
-
----
-
-## 🛠️ Como Rodar
+## Scripts
 
 ```bash
-# Instalar dependências
-npm install
+# Front (raiz)
+npm run dev      # Vite dev server
+npm run build    # build de produção
+npm run preview  # serve o build
+npm run lint     # oxlint
 
-# Servidor de desenvolvimento
-npm run dev
-
-# Build de produção
-npm run build
-
-# Preview do build
-npm run preview
+# Backend
+cd backend && npm run dev   # node --watch server.js
+cd backend && npm start     # node server.js
 ```
 
-> **Nota:** O servidor deve ser iniciado manualmente pelo usuário (`npm run dev`). Não execute comandos de dev server automatizados.
+Front na porta 5173, API na 3333.
 
----
+## Endpoints
 
-## 📝 Convenções
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/health` | Status da API |
+| GET | `/relogios` | Catálogo (`{ relogios: [...] }`) |
+| GET | `/relogios/:id` | Detalhe de um relógio |
+| POST | `/pedidos` | Cria pedido; retorna `pedidoId`, `total`, `parcelamento` (201) ou `{ errors }` (400) |
 
-- **Commits atômicos** com *Conventional Commits* (`feat:`, `fix:`, `refactor:`)
-- **Comentários em português** explicando funções e lógica
-- **Código modular** — um componente por arquivo, responsabilidade única
-- **Variáveis/código em inglês**, **textos visíveis em pt-BR**
-- **Dark mode via classe** (`.dark` no `<html>`) — não usa `prefers-color-scheme`
+O total é sempre recalculado no backend a partir de `itens[].id` + `quantity` e do parcelamento escolhido; o front envia só ids, dados do cliente, endereço e pagamento.
 
----
+## Limitações
 
-## 🎯 Próximos Passos (Sugestões)
-
-- [ ] Autenticação de usuário (login/registro)
-- [ ] Histórico de pedidos
-- [ ] Painel administrativo (CRUD de relógios)
-- [ ] Integração real de pagamento (Pix/Cartão)
-- [ ] E-mail de confirmação de pedido
-- [ ] Testes automatizados (Vitest + React Testing Library)
-
----
-
-## 📄 Licença
-
-Projeto educacional — uso livre para estudo e portfólio.
+- Catálogo, estoque e pedidos ficam **em memória** — tudo é perdido ao reiniciar o backend.
+- Sem autenticação, sem banco de dados, sem painel admin.
+- Pagamento é **simulado**: nenhum gateway é chamado e nenhum e-mail de confirmação é enviado.
+- Carrinho persistido apenas no `localStorage` do navegador.
