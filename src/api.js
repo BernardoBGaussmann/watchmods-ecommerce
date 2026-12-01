@@ -1,7 +1,7 @@
 // src/api.js
 // Cliente API para comunicação com o backend
 
-const API_BASE = 'http://localhost:3333';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3333';
 
 /**
  * Busca catálogo de relógios do backend
