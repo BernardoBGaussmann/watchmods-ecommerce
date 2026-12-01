@@ -53,6 +53,7 @@ function Header({ cartCount = 0 }) {
           <div className="hidden md:flex md:items-center md:gap-6 flex-1 justify-center">
             <Link to="/" className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors" onClick={closeMobileMenu}>Início</Link>
             <Link to="/relogios" className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors" onClick={closeMobileMenu}>Relógios</Link>
+            <Link to="/contato" className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors" onClick={closeMobileMenu}>Contato</Link>
           </div>
 
           {/* Ações - Direita (Desktop) */}
@@ -104,6 +105,9 @@ function Header({ cartCount = 0 }) {
             <hr className="my-3 border-gray-200 dark:border-gray-700" />
             <Link to="/carrinho" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg flex items-center justify-between" onClick={closeMobileMenu}>
               Carrinho {cartCount > 0 && <span className="bg-purple-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{cartCount > 9 ? '9+' : cartCount}</span>}
+            </Link>
+            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg" onClick={closeMobileMenu}>
+              Contato
             </Link>
             {/* Toggle tema no mobile menu */}
             <hr className="my-3 border-gray-200 dark:border-gray-700" />

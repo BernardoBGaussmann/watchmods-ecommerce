@@ -15,6 +15,25 @@ export async function fetchWatches() {
 }
 
 /**
+ * Busca um pedido pelo id + e-mail (o e-mail funciona como chave de acesso)
+ * @param {string} pedidoId
+ * @param {string} email
+ * @returns {Promise<Object>} Pedido confirmado
+ */
+export async function fetchOrder(pedidoId, email) {
+  const res = await fetch(
+    `${API_BASE}/pedidos/${encodeURIComponent(pedidoId)}?email=${encodeURIComponent(email)}`
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || 'Falha ao buscar pedido');
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+/**
  * Envia pedido para o backend
  * @param {Object} payload - Dados do pedido
  * @returns {Promise<Object>} Pedido confirmado

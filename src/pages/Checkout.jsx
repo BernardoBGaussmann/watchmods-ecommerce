@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
 
@@ -12,11 +12,10 @@ import { createOrder } from '../api.js';
  * @returns {JSX.Element} Página de checkout
  */
 function Checkout({ cart, onClearCart }) {
-  const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const navigate = useNavigate();
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
-  const [orderResult, setOrderResult] = useState(null);
 
   // Estado único do formulário
   const [formData, setFormData] = useState({
@@ -24,7 +23,8 @@ function Checkout({ cart, onClearCart }) {
     cep: '', street: '', number: '', complement: '',
     neighborhood: '', city: '', state: '',
     paymentMethod: 'pix',
-    parcelas: 1
+    parcelas: 1,
+    termsAccepted: false
   });
 
   const [errors, setErrors] = useState({});
@@ -96,6 +96,7 @@ function Checkout({ cart, onClearCart }) {
     if (formData.paymentMethod === 'credito' && (!formData.parcelas || formData.parcelas < 1)) {
       newErrors.parcelas = 'Selecione o número de parcelas';
     }
+    if (!formData.termsAccepted) newErrors.termsAccepted = 'Aceite os termos e a política de privacidade para finalizar';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -139,11 +140,10 @@ function Checkout({ cart, onClearCart }) {
       };
 
       const result = await createOrder(payload);
-      
-      // Sucesso - limpa carrinho e mostra confirmação com dados do backend
+
+      // Sucesso: o comprovante é uma página própria; o e-mail vai só no state da navegação
       onClearCart();
-      setOrderResult(result);
-      setOrderConfirmed(true);
+      navigate(`/pedido/${result.pedidoId}`, { state: { email: formData.email } });
     } catch (err) {
       setSubmitError(err.message);
     } finally {
@@ -152,7 +152,7 @@ function Checkout({ cart, onClearCart }) {
   };
 
   // Carrinho vazio
-  if (cart.length === 0 && !orderConfirmed) {
+  if (cart.length === 0) {
     return (
       <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6 flex items-center justify-center">
         <div className="text-center max-w-md">
@@ -160,31 +160,6 @@ function Checkout({ cart, onClearCart }) {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Nenhum item para finalizar</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
           <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700">← Voltar para a vitrine</Link>
-        </div>
-      </section>
-    );
-  }
-
-  // Confirmação
-  if (orderConfirmed) {
-    const { pedidoId = 'N/A', total: totalComJuros = subtotal, parcelamento = null } = orderResult || {};
-    
-    return (
-      <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6 flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <div className="w-20 h-20 mx-auto bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mb-6 text-4xl">✓</div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Pedido Confirmado!</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-2">Obrigado, <strong>{formData.fullName}</strong>! Seu pedido foi realizado.</p>
-          <p className="text-gray-600 dark:text-gray-400 mb-2">Número do pedido: <strong>{pedidoId}</strong></p>
-          <p className="text-gray-600 dark:text-gray-400 mb-2">Total: <strong>{formatPrice(totalComJuros)}</strong></p>
-          {parcelamento && parcelamento.metodo === 'credito' && (
-            <p className="text-gray-600 dark:text-gray-400 mb-2">
-              {parcelamento.parcelas}x de {formatPrice(parcelamento.valorParcela)} no cartão
-              {parcelamento.valorUltimaParcela !== parcelamento.valorParcela && ` (última de ${formatPrice(parcelamento.valorUltimaParcela)})`}
-            </p>
-          )}
-          <p className="text-gray-600 dark:text-gray-400 mb-8">Nossa equipe entrará em contato pelo WhatsApp informado para combinar entrega e pagamento.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700">← Voltar para a loja</Link>
         </div>
       </section>
     );
@@ -338,6 +313,27 @@ function Checkout({ cart, onClearCart }) {
                 </div>
               )}
             </fieldset>
+
+            {/* Consentimento obrigatório */}
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="termsAccepted"
+                name="termsAccepted"
+                checked={formData.termsAccepted}
+                onChange={handleChange}
+                className="mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                aria-invalid={errors.termsAccepted ? 'true' : 'false'}
+              />
+              <label htmlFor="termsAccepted" className="text-sm text-gray-600 dark:text-gray-400">
+                Li e aceito os{' '}
+                <Link to="/termos" className="underline hover:text-purple-600">termos de uso</Link>{' '}
+                e a{' '}
+                <Link to="/privacidade" className="underline hover:text-purple-600">política de privacidade</Link>
+                <span className="text-red-500">*</span>
+              </label>
+            </div>
+            {errors.termsAccepted && <p className="mt-1 text-sm text-red-500" role="alert">{errors.termsAccepted}</p>}
 
             <button type="submit" disabled={isSubmitting} className="w-full py-4 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors text-lg">
               {isSubmitting ? 'Enviando...' : 'Finalizar Pedido'}

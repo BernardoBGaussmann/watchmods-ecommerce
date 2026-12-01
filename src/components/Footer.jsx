@@ -20,7 +20,7 @@ function Footer() {
               Relógios mecânicos customizados sob medida.
             </p>
             <a 
-              href="https://www.instagram.com" target="_blank"
+              href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
               aria-label="Instagram WatchModsBR"
             >
@@ -38,6 +38,7 @@ function Footer() {
               <li><Link to="/" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Início</Link></li>
               <li><Link to="/relogios" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Relógios</Link></li>
               <li><Link to="/carrinho" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Carrinho</Link></li>
+              <li><Link to="/contato" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Contato</Link></li>
             </ul>
           </nav>
 
@@ -63,6 +64,9 @@ function Footer() {
                 </svg>
                 Atendimento: Seg a Sex, 9h às 18h
               </li>
+              <li><Link to="/termos" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Termos de uso</Link></li>
+              <li><Link to="/privacidade" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Política de privacidade</Link></li>
+              <li><Link to="/trocas" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Trocas e devoluções</Link></li>
             </ul>
           </div>
         </div>

@@ -4,10 +4,15 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import WatchGrid from './components/WatchGrid';
+import ErrorBoundary from './components/ErrorBoundary';
 import WatchDetails from './pages/WatchDetails';
 import Cart from './pages/Cart';
 import Watches from './pages/Watches';
 import Checkout from './pages/Checkout';
+import OrderConfirmation from './pages/OrderConfirmation';
+import Contact from './pages/Contact';
+import Legal from './pages/Legal';
+import NotFound from './pages/NotFound';
 import { getWatches, reconcileCart } from './data/watches';
 
 /**
@@ -123,7 +128,8 @@ function App() {
         
         {/* Área principal de conteúdo - flex-1 empurra footer para baixo */}
         <main className="flex-1 pt-16">
-          <Routes>
+          <ErrorBoundary>
+            <Routes>
             {/* Rota home: Hero + WatchGrid */}
             <Route path="/" element={
               <>
@@ -150,7 +156,17 @@ function App() {
             <Route path="/carrinho" element={<Cart cart={cart} onUpdateQuantity={updateQuantity} onRemoveItem={removeFromCart} />} />
             {/* Rota checkout - recebe cart e função para limpar após pedido */}
             <Route path="/checkout" element={<Checkout cart={cart} onClearCart={clearCart} />} />
+            {/* Comprovante do pedido em URL própria */}
+            <Route path="/pedido/:id" element={<OrderConfirmation />} />
+            {/* Institucional */}
+            <Route path="/contato" element={<Contact />} />
+            <Route path="/termos" element={<Legal page="termos" />} />
+            <Route path="/privacidade" element={<Legal page="privacidade" />} />
+            <Route path="/trocas" element={<Legal page="trocas" />} />
+            {/* Rota inexistente */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
+          </ErrorBoundary>
         </main>
         
         {/* Footer */}
