@@ -8,6 +8,7 @@ import WatchDetails from './pages/WatchDetails';
 import Cart from './pages/Cart';
 import Watches from './pages/Watches';
 import Checkout from './pages/Checkout';
+import { getWatches, reconcileCart } from './data/watches';
 
 /**
  * ScrollToTop - Componente que rola para o topo a cada mudança de rota
@@ -19,6 +20,23 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
   }, [pathname]);
   
+  return null;
+}
+
+/**
+ * CartSync - Reconcilia o carrinho com GET /relogios ao abrir carrinho/checkout
+ */
+function CartSync({ setCart }) {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (pathname !== '/carrinho' && pathname !== '/checkout') return;
+    getWatches()
+      .then((catalog) => setCart((prevCart) => reconcileCart(prevCart, catalog)))
+      // Falha de rede não deve quebrar o carrinho; o backend valida no checkout
+      .catch((err) => console.error('Falha ao sincronizar carrinho:', err));
+  }, [pathname, setCart]);
+
   return null;
 }
 
@@ -45,19 +63,22 @@ function App() {
     localStorage.setItem('watchmodsbr_cart', JSON.stringify(cart));
   }, [cart]);
 
-  // Adiciona relógio ao carrinho ou incrementa quantidade
+  // Adiciona relógio ao carrinho ou incrementa quantidade, respeitando o estoque conhecido
   // Armazena apenas id, quantity e installments (backend recalcula preços)
   const addToCart = (watch, installments = null) => {
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((item) => item.id === watch.id);
       if (existingIndex >= 0) {
-        // Já existe: incrementa quantity
+        // Já existe: incrementa quantity sem passar do estoque
         const updated = [...prevCart];
-        updated[existingIndex] = { ...updated[existingIndex], quantity: updated[existingIndex].quantity + 1 };
+        const current = updated[existingIndex];
+        const quantity = watch.stock == null ? current.quantity + 1 : Math.min(current.quantity + 1, watch.stock);
+        updated[existingIndex] = { ...current, quantity, stock: watch.stock };
         return updated;
       }
-      // Novo item: adiciona com quantity 1 e parcelamento selecionado
-      return [...prevCart, { id: watch.id, name: watch.name, price: watch.price, imageUrl: watch.imageUrl, caseSize: watch.caseSize, quantity: 1, installments }];
+      // Novo item: não entra fora de estoque
+      if (watch.stock !== undefined && watch.stock <= 0) return prevCart;
+      return [...prevCart, { id: watch.id, name: watch.name, price: watch.price, imageUrl: watch.imageUrl, caseSize: watch.caseSize, stock: watch.stock, quantity: 1, installments }];
     });
   };
 
@@ -106,6 +127,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <CartSync setCart={setCart} />
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
         {/* Header fixo - recebe contador do carrinho */}
         <Header cartCount={cartCount} />
@@ -134,7 +156,7 @@ function App() {
             {/* Rota listagem de todos os relógios */}
             <Route path="/relogios" element={<Watches />} />
             {/* Rota detalhes do relógio - recebe função addToCart */}
-            <Route path="/relogio/:id" element={<WatchDetails onAddToCart={addToCart} />} />
+            <Route path="/relogio/:id" element={<WatchDetails cart={cart} onAddToCart={addToCart} />} />
             {/* Rota carrinho - recebe cart e funções de gerenciamento */}
             <Route path="/carrinho" element={<Cart cart={cart} onUpdateQuantity={updateQuantity} onRemoveItem={removeFromCart} onUpdateInstallments={updateInstallments} />} />
             {/* Rota checkout - recebe cart e função para limpar após pedido */}

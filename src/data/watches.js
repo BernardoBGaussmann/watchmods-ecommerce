@@ -37,8 +37,34 @@ export function formatPrice(price) {
 }
 
 /**
+ * Reconcilia o carrinho com o catálogo do backend
+ * Atualiza nome/preço/imagem/estoque, limita ao estoque e marca itens que saíram do catálogo
+ * @param {Array} cart - Itens do carrinho
+ * @param {Array} catalog - Catálogo atual (`getWatches()`)
+ * @returns {Array} Novo carrinho
+ */
+export function reconcileCart(cart, catalog) {
+  const byId = new Map(catalog.map((watch) => [watch.id, watch]));
+  return cart.map((item) => {
+    const watch = byId.get(item.id);
+    if (!watch || !(watch.stock > 0)) return { ...item, unavailable: true };
+    const { unavailable, ...rest } = item;
+    // priceChangedFrom é mantido até o pedido para avisar o cliente antes de finalizar
+    return {
+      ...rest,
+      name: watch.name,
+      price: watch.price,
+      imageUrl: watch.imageUrl,
+      stock: watch.stock,
+      quantity: Math.max(1, Math.min(item.quantity, watch.stock)),
+      priceChangedFrom: item.price !== watch.price ? item.price : item.priceChangedFrom,
+    };
+  });
+}
+
+/**
  * Tabela fixa de taxas de parcelamento (apenas para exibição no frontend)
- * O backend é a fonte da verdade para cálculo real no checkout
+ * Cálculo canônico: backend/utils/installments.js — manter as duas em sincronia
  */
 export const INSTALLMENT_RATES = {
   1: 3.16,
@@ -58,18 +84,20 @@ export const INSTALLMENT_RATES = {
 /**
  * Calcula as 12 opções de parcelamento para um preço base (apenas exibição)
  * @param {number} pixPrice - Preço base (Pix) do produto em centavos
- * @returns {Array<{installments: number, totalAmount: number, installmentAmount: number}>}
- *   Array de 1x a 12x com total e valor de cada parcela
+ * @returns {Array<{installments: number, totalAmount: number, installmentAmount: number, valorUltimaParcela: number}>}
+ *   Array de 1x a 12x; a última parcela absorve o arredondamento (igual ao backend)
  */
 export function calculateInstallments(pixPrice) {
-  return Object.entries(INSTALLMENT_RATES).map(([installments, rate]) => {
+  return Object.entries(INSTALLMENT_RATES).map(([n, rate]) => {
+    const installments = Number(n);
     const totalAmount = Math.round(pixPrice * (1 + rate / 100));
-    const count = Number(installments);
+    const installmentAmount = Math.round(totalAmount / installments);
 
     return {
-      installments: count,
+      installments,
       totalAmount,
-      installmentAmount: Math.round(totalAmount / count),
+      installmentAmount,
+      valorUltimaParcela: totalAmount - installmentAmount * (installments - 1),
     };
   });
 }

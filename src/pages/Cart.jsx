@@ -1,5 +1,4 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 import { formatPrice } from '../data/watches';
 
 /**
@@ -13,8 +12,9 @@ import { formatPrice } from '../data/watches';
  */
 function Cart({ cart, onUpdateQuantity, onRemoveItem, onUpdateInstallments }) {
   const navigate = useNavigate();
-  // Estado para avisos de estoque por item
-  const [stockWarnings, setStockWarnings] = useState({});
+  // Item no limite do estoque conhecido (backend é a autoridade final)
+  const atStockLimit = (item) => item.stock != null && item.quantity >= item.stock;
+  const hasUnavailable = cart.some((item) => item.unavailable);
 
   // Preço do item (o backend recalcula com parcelamento no checkout)
   const getItemPrice = (item) => item.price;
@@ -29,31 +29,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem, onUpdateInstallments }) {
 
   // Handler para atualizar quantidade com verificação de estoque
   const handleUpdateQuantity = (item, amount) => {
-    const newQuantity = item.quantity + amount;
-    // Verifica se o item tem estoque definido
-    if (item.stock !== undefined && item.stock !== null && newQuantity > item.stock) {
-      setStockWarnings(prev => ({
-        ...prev,
-        [item.id]: `Apenas ${item.stock} unidade${item.stock !== 1 ? 's' : ''} disponível${item.stock !== 1 ? 'eis' : ''} em estoque`
-      }));
-      // Limpa o aviso após 3 segundos
-      setTimeout(() => {
-        setStockWarnings(prev => {
-          const next = { ...prev };
-          delete next[item.id];
-          return next;
-        });
-      }, 3000);
-      return;
-    }
-    // Limpa aviso se existir
-    if (stockWarnings[item.id]) {
-      setStockWarnings(prev => {
-        const next = { ...prev };
-        delete next[item.id];
-        return next;
-      });
-    }
+    if (atStockLimit(item) && amount > 0) return;
     onUpdateQuantity(item.id, amount);
   };
 
@@ -150,7 +126,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem, onUpdateInstallments }) {
 
                     <button
                       onClick={() => handleUpdateQuantity(item, 1)}
-                      disabled={item.stock !== undefined && item.stock !== null && item.quantity >= item.stock}
+                      disabled={atStockLimit(item)}
                       className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Aumentar quantidade de ${item.name}`}
                     >
@@ -174,10 +150,20 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem, onUpdateInstallments }) {
                   <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
                     Parcelamento será escolhido no checkout (aplicado ao total)
                   </p>
-                  {/* Aviso de estoque */}
-                  {stockWarnings[item.id] && (
+                  {/* Avisos persistentes de catálogo e estoque */}
+                  {item.unavailable && (
+                    <p className="mt-2 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 p-2 rounded-lg" role="alert">
+                      Indisponível no momento — remova este item para finalizar.
+                    </p>
+                  )}
+                  {item.priceChangedFrom && (
                     <p className="mt-2 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded-lg">
-                      {stockWarnings[item.id]}
+                      Preço atualizado: era {formatPrice(item.priceChangedFrom)}, agora {formatPrice(getItemPrice(item))}.
+                    </p>
+                  )}
+                  {atStockLimit(item) && (
+                    <p className="mt-2 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded-lg">
+                      Apenas {item.stock} unidade{item.stock !== 1 ? 's' : ''} em estoque — limite atingido.
                     </p>
                   )}
                 </div>
@@ -220,11 +206,17 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem, onUpdateInstallments }) {
 
               <button
                 onClick={handleCheckout}
-                disabled={cart.length === 0}
+                disabled={cart.length === 0 || hasUnavailable}
                 className="w-full mt-6 py-4 px-6 text-lg font-semibold rounded-xl bg-purple-600 text-white hover:bg-purple-700 focus:ring-4 focus:ring-purple-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Finalizar Pedido
               </button>
+
+              {hasUnavailable && (
+                <p className="text-center text-xs text-red-600 dark:text-red-400 mt-4" role="alert">
+                  Remova os itens indisponíveis para continuar.
+                </p>
+              )}
 
               <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-4">
                 Pagamento seguro via Pix ou Cartão de Crédito

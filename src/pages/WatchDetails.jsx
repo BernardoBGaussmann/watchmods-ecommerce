@@ -8,12 +8,14 @@ import { getWatchById, formatPrice, calculateInstallments } from '../data/watche
  * @param {Object} props - Props do componente
  * @param {Function} props.onAddToCart - Função para adicionar item ao carrinho
  */
-function WatchDetails({ onAddToCart }) {
+function WatchDetails({ onAddToCart, cart = [] }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [watch, setWatch] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   // Estado local para feedback visual do botão "Adicionar ao Carrinho"
   const [addedFeedback, setAddedFeedback] = useState(false);
   // Estado para parcelamento selecionado (null = à vista/Pix, 1-12 = cartão)
@@ -23,23 +25,17 @@ function WatchDetails({ onAddToCart }) {
 
   // Busca relógio do backend
   useEffect(() => {
-    async function loadWatch() {
-      try {
-        const data = await getWatchById(id);
-        if (data) {
-          setWatch(data);
-        } else {
-          setNotFound(true);
-        }
-      } catch (err) {
+    setLoading(true);
+    setNotFound(false);
+    setError(false);
+    getWatchById(id)
+      .then((data) => (data ? setWatch(data) : setNotFound(true)))
+      .catch((err) => {
         console.error('Erro ao buscar relógio:', err);
-        setNotFound(true);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadWatch();
-  }, [id]);
+        setError(true);
+      })
+      .finally(() => setLoading(false));
+  }, [id, reloadKey]);
 
   // Loading state
   if (loading) {
@@ -48,6 +44,26 @@ function WatchDetails({ onAddToCart }) {
         <div className="text-center">
           <div className="animate-spin text-purple-600 text-4xl">⟳</div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Carregando relógio...</p>
+        </div>
+      </section>
+    );
+  }
+
+  // Falha de rede/API não é "não encontrado"
+  if (error) {
+    return (
+      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+        <div className="text-center max-w-md" role="alert">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            Não foi possível carregar o relógio
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">Verifique sua conexão e tente novamente.</p>
+          <button
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            Tentar novamente
+          </button>
         </div>
       </section>
     );
@@ -86,11 +102,17 @@ function WatchDetails({ onAddToCart }) {
     ? installmentOptions.find((opt) => opt.installments === selectedInstallments)
     : null;
 
+  // Estoque conhecido: considera o que já está no carrinho (backend é a autoridade final)
+  const inCart = cart.find((item) => item.id === watch.id)?.quantity || 0;
+  const atLimit = watch.stock != null && inCart >= watch.stock;
+
   // Handler para "Adicionar ao Carrinho"
   const handleAddToCart = () => {
     if (!watch.stock || watch.stock <= 0) return;
-    // Verifica se já tem no carrinho (o carrinho é gerenciado no App)
-    // O aviso de estoque será mostrado no Cart.jsx
+    if (atLimit) {
+      setStockWarning(`Você já tem ${inCart} unidade(s) deste relógio no carrinho — limite de estoque.`);
+      return;
+    }
     onAddToCart(watch, selectedInstallments);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1500);
@@ -99,6 +121,10 @@ function WatchDetails({ onAddToCart }) {
   // Handler para "Comprar Agora"
   const handleBuyNow = () => {
     if (!watch.stock || watch.stock <= 0) return;
+    if (atLimit) {
+      setStockWarning(`Você já tem ${inCart} unidade(s) deste relógio no carrinho — limite de estoque.`);
+      return;
+    }
     onAddToCart(watch, selectedInstallments);
     navigate('/carrinho');
   };
