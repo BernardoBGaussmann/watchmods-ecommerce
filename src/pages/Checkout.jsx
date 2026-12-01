@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { formatPrice } from '../data/watches';
+import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
 
 /**
@@ -39,6 +39,13 @@ function Checkout({ cart, onClearCart }) {
   const getItemPrice = (item) => item.price;
 
   const subtotal = cart.reduce((sum, item) => sum + getItemPrice(item) * item.quantity, 0);
+
+  // Total com juros pela mesma tabela do backend (backend/utils/installments.js)
+  const parcelas = Number(formData.parcelas) || 1;
+  const installmentOptions = calculateInstallments(subtotal);
+  const creditOption = formData.paymentMethod === 'credito' ? installmentOptions.find((opt) => opt.installments === parcelas) : null;
+  const totalFinal = creditOption ? creditOption.totalAmount : subtotal;
+  const hasUnavailable = cart.some((item) => item.unavailable);
 
   // Busca CEP via ViaCEP
   const fetchCep = async (cepValue) => {
@@ -97,6 +104,10 @@ function Checkout({ cart, onClearCart }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
+    if (hasUnavailable) {
+      setSubmitError('Remova os itens indisponíveis do carrinho para finalizar.');
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -170,9 +181,10 @@ function Checkout({ cart, onClearCart }) {
           {parcelamento && parcelamento.metodo === 'credito' && (
             <p className="text-gray-600 dark:text-gray-400 mb-2">
               {parcelamento.parcelas}x de {formatPrice(parcelamento.valorParcela)} no cartão
+              {parcelamento.valorUltimaParcela !== parcelamento.valorParcela && ` (última de ${formatPrice(parcelamento.valorUltimaParcela)})`}
             </p>
           )}
-          <p className="text-gray-600 dark:text-gray-400 mb-8">Confirmação enviada para <strong>{formData.email}</strong>.</p>
+          <p className="text-gray-600 dark:text-gray-400 mb-8">Nossa equipe entrará em contato pelo WhatsApp informado para combinar entrega e pagamento.</p>
           <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700">← Voltar para a loja</Link>
         </div>
       </section>
@@ -188,7 +200,22 @@ function Checkout({ cart, onClearCart }) {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Formulário */}
           <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-8">
-            {/* Dados Pessoais */}
+            {/* Avisos do carrinho sincronizado */}
+            {hasUnavailable && (
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6" role="alert">
+                <p className="text-red-700 dark:text-red-300 font-medium">
+                  Há itens indisponíveis no carrinho. <Link to="/carrinho" className="underline">Volte ao carrinho</Link> e remova-os para finalizar.
+                </p>
+              </div>
+            )}
+            {cart.some((item) => item.priceChangedFrom) && (
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6" role="status">
+                <p className="text-yellow-800 dark:text-yellow-200 font-medium">
+                  O preço de um item foi atualizado. O resumo ao lado já usa o valor atual.
+                </p>
+              </div>
+            )}
+
             {/* Erro de submissão (ex: estoque insuficiente) */}
             {submitError && (
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6" role="alert">
@@ -276,7 +303,7 @@ function Checkout({ cart, onClearCart }) {
                       </div>
                       <div>
                         <p className="font-medium text-gray-900 dark:text-white">{method === 'pix' ? 'Pix' : 'Cartão de Crédito'}</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{method === 'pix' ? 'Pagamento instantâneo via QR Code' : 'Parcelado em até 12x'}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{method === 'pix' ? 'Pagamento instantâneo — sem juros' : '1x a 12x — 1x com 3,16% de juros'}</p>
                       </div>
                     </div>
                     {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-purple-600 text-white rounded-full flex items-center justify-center text-xs">✓</span>}
@@ -299,11 +326,16 @@ function Checkout({ cart, onClearCart }) {
                     aria-invalid={errors.parcelas ? 'true' : 'false'}
                   >
                     <option value="">Selecione</option>
-                    {[1,2,3,4,5,6,7,8,9,10,11,12].map(n => (
-                      <option key={n} value={n}>{n}x</option>
+                    {installmentOptions.map((opt) => (
+                      <option key={opt.installments} value={opt.installments}>
+                        {opt.installments}x de {formatPrice(opt.installmentAmount)}
+                      </option>
                     ))}
                   </select>
                   {errors.parcelas && <p className="mt-1 text-sm text-red-500" role="alert">{errors.parcelas}</p>}
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    1x no cartão já inclui o acréscimo de 3,16%; o total com juros aparece no resumo.
+                  </p>
                 </div>
               )}
             </fieldset>
@@ -340,14 +372,21 @@ function Checkout({ cart, onClearCart }) {
                   <span>Frete</span>
                   <span className="text-green-600">Grátis</span>
                 </div>
-                {formData.paymentMethod === 'credito' && formData.parcelas > 1 && (
-                  <div className="text-sm text-purple-600 dark:text-purple-400">
-                    {formData.parcelas}x no cartão (juros aplicados no total final)
-                  </div>
+                {creditOption && (
+                  <>
+                    <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                      <span>Juros ({parcelas}x)</span>
+                      <span>{formatPrice(creditOption.totalAmount - subtotal)}</span>
+                    </div>
+                    <div className="text-sm text-purple-600 dark:text-purple-400">
+                      {parcelas}x de {formatPrice(creditOption.installmentAmount)}
+                      {creditOption.valorUltimaParcela !== creditOption.installmentAmount && ` (última de ${formatPrice(creditOption.valorUltimaParcela)})`}
+                    </div>
+                  </>
                 )}
                 <div className="flex justify-between text-xl font-bold text-gray-900 dark:text-white border-t border-gray-200 dark:border-gray-700 pt-2">
-                  <span>Total</span>
-                  <span>{formatPrice(subtotal)}</span>
+                  <span>{creditOption ? 'Total no cartão' : 'Total no Pix'}</span>
+                  <span>{formatPrice(totalFinal)}</span>
                 </div>
               </div>
             </div>
