@@ -48,7 +48,7 @@ export function reconcileCart(cart, catalog) {
   return cart.map((item) => {
     const watch = byId.get(item.id);
     if (!watch || !(watch.stock > 0)) return { ...item, unavailable: true };
-    const { unavailable, ...rest } = item;
+    const { unavailable: _unavailable, ...rest } = item;
     // priceChangedFrom é mantido até o pedido para avisar o cliente antes de finalizar
     return {
       ...rest,
@@ -62,42 +62,5 @@ export function reconcileCart(cart, catalog) {
   });
 }
 
-/**
- * Tabela fixa de taxas de parcelamento (apenas para exibição no frontend)
- * Cálculo canônico: backend/utils/installments.js — manter as duas em sincronia
- */
-export const INSTALLMENT_RATES = {
-  1: 3.16,
-  2: 4.51,
-  3: 5.29,
-  4: 6.07,
-  5: 6.85,
-  6: 7.63,
-  7: 8.41,
-  8: 9.20,
-  9: 9.98,
-  10: 10.76,
-  11: 11.54,
-  12: 12.32,
-};
-
-/**
- * Calcula as 12 opções de parcelamento para um preço base (apenas exibição)
- * @param {number} pixPrice - Preço base (Pix) do produto em centavos
- * @returns {Array<{installments: number, totalAmount: number, installmentAmount: number, valorUltimaParcela: number}>}
- *   Array de 1x a 12x; a última parcela absorve o arredondamento (igual ao backend)
- */
-export function calculateInstallments(pixPrice) {
-  return Object.entries(INSTALLMENT_RATES).map(([n, rate]) => {
-    const installments = Number(n);
-    const totalAmount = Math.round(pixPrice * (1 + rate / 100));
-    const installmentAmount = Math.round(totalAmount / installments);
-
-    return {
-      installments,
-      totalAmount,
-      installmentAmount,
-      valorUltimaParcela: totalAmount - installmentAmount * (installments - 1),
-    };
-  });
-}
+// Parcelamento: fonte única compartilhada com o backend (shared/installments.js)
+export { INSTALLMENT_RATES, calculateInstallments } from '../../shared/installments.js';
