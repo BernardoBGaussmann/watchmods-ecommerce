@@ -52,7 +52,7 @@ export function validateStock(itens) {
  * @param {Map} watchesMap - Mapa de itens validados { id: { watch, quantity } }
  */
 export function decrementStock(watchesMap) {
-  for (const [id, { watch, quantity }] of watchesMap) {
+  for (const { watch, quantity } of watchesMap.values()) {
     watch.stock -= quantity;
   }
 }

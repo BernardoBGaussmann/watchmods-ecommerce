@@ -20,7 +20,7 @@ export function createOrder(payload) {
   let subtotal = 0;
   const itensDetalhados = [];
 
-  for (const [id, { watch, quantity }] of watchesMap) {
+  for (const { watch, quantity } of watchesMap.values()) {
     const precoUnitario = watch.price;
     const totalItem = precoUnitario * quantity;
     subtotal += totalItem;

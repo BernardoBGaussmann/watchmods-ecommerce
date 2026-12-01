@@ -9,7 +9,7 @@ export async function relogiosRoutes(fastify) {
     schema: {
       response: { 200: relogiosResponseSchema }
     }
-  }, async (request, reply) => {
+  }, async () => {
     const relogios = getAllWatches();
     return { relogios };
   });
