@@ -11,10 +11,10 @@ import { getWatchById, formatPrice, calculateInstallments } from '../data/watche
 function WatchDetails({ onAddToCart, cart = [] }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [watch, setWatch] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState(false);
+  // Resultado da última busca; loading é derivado para não exibir relógio anterior durante a navegação
+  const [result, setResult] = useState({ id: null, watch: null, error: false });
+  const { watch, error } = result;
+  const loading = result.id !== id;
   const [reloadKey, setReloadKey] = useState(0);
   // Estado local para feedback visual do botão "Adicionar ao Carrinho"
   const [addedFeedback, setAddedFeedback] = useState(false);
@@ -25,16 +25,18 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
   // Busca relógio do backend
   useEffect(() => {
-    setLoading(true);
-    setNotFound(false);
-    setError(false);
+    let active = true;
     getWatchById(id)
-      .then((data) => (data ? setWatch(data) : setNotFound(true)))
+      .then((data) => {
+        if (active) setResult({ id, watch: data, error: false });
+      })
       .catch((err) => {
         console.error('Erro ao buscar relógio:', err);
-        setError(true);
-      })
-      .finally(() => setLoading(false));
+        if (active) setResult({ id, watch: null, error: true });
+      });
+    return () => {
+      active = false;
+    };
   }, [id, reloadKey]);
 
   // Loading state
@@ -70,7 +72,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
   }
 
   // Relógio não encontrado
-  if (notFound || !watch) {
+  if (!watch) {
     return (
       <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
         <div className="text-center max-w-md">

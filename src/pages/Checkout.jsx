@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
 
@@ -12,7 +12,6 @@ import { createOrder } from '../api.js';
  * @returns {JSX.Element} Página de checkout
  */
 function Checkout({ cart, onClearCart }) {
-  const navigate = useNavigate();
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -7,10 +7,9 @@ import { formatPrice } from '../data/watches';
  * @param {Array} props.cart - Array de itens no carrinho
  * @param {Function} props.onUpdateQuantity - Função para atualizar quantidade (id, amount)
  * @param {Function} props.onRemoveItem - Função para remover item (id)
- * @param {Function} props.onUpdateInstallments - Função para atualizar parcelamento (id, installments)
  * @returns {JSX.Element} Página do carrinho
  */
-function Cart({ cart, onUpdateQuantity, onRemoveItem, onUpdateInstallments }) {
+function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
   const navigate = useNavigate();
   // Item no limite do estoque conhecido (backend é a autoridade final)
   const atStockLimit = (item) => item.stock != null && item.quantity >= item.stock;
