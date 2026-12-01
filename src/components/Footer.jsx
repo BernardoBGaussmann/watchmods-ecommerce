@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 /**
  * Footer Component - WatchModsBR
  * Rodapé com 3 colunas responsivas + barra inferior
@@ -33,10 +35,9 @@ function Footer() {
           <nav className="space-y-3" aria-label="Navegação do rodapé">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Navegação</h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Início</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Relógios</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Destaques</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Carrinho</a></li>
+              <li><Link to="/" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Início</Link></li>
+              <li><Link to="/relogios" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Relógios</Link></li>
+              <li><Link to="/carrinho" className="text-sm text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Carrinho</Link></li>
             </ul>
           </nav>
 
