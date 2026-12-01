@@ -21,7 +21,7 @@ export function getWatchById(id) {
 }
 
 /**
- * Valida se todos os itens existem e têm estoque suficiente
+ * Valida existência e agrega quantidades por id antes de checar estoque
  * @param {Array} itens - [{ id, quantity }]
  * @returns {Object} { valid: boolean, errors: string[], watchesMap: Map }
  */
@@ -29,16 +29,19 @@ export function validateStock(itens) {
   const errors = [];
   const watchesMap = new Map();
 
-  for (const item of itens) {
-    const watch = getWatchById(item.id);
+  for (const { id, quantity } of itens) {
+    const watch = getWatchById(id);
     if (!watch) {
-      errors.push(`Relógio "${item.id}" não encontrado no catálogo`);
+      errors.push(`Relógio "${id}" não encontrado no catálogo`);
       continue;
     }
-    if (item.quantity > watch.stock) {
-      errors.push(`Estoque insuficiente para "${watch.name}" (disponível: ${watch.stock}, solicitado: ${item.quantity})`);
+    watchesMap.set(id, { watch, quantity: (watchesMap.get(id)?.quantity ?? 0) + quantity });
+  }
+
+  for (const { watch, quantity } of watchesMap.values()) {
+    if (quantity > watch.stock) {
+      errors.push(`Estoque insuficiente para "${watch.name}" (disponível: ${watch.stock}, solicitado: ${quantity})`);
     }
-    watchesMap.set(item.id, { watch, quantity: item.quantity });
   }
 
   return { valid: errors.length === 0, errors, watchesMap };

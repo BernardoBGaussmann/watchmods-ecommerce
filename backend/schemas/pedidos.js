@@ -77,7 +77,8 @@ export const pedidoResponseSchema = {
       properties: {
         metodo: { type: 'string', enum: ['pix', 'credito'] },
         parcelas: { type: 'integer' },
-        valorParcela: { type: 'integer' },
+        valorParcela: { type: ['integer', 'null'] },
+        valorUltimaParcela: { type: ['integer', 'null'] },
         totalComJuros: { type: 'integer' }
       }
     },

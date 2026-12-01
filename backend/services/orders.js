@@ -1,7 +1,7 @@
 // services/orders.js
 // Lógica de criação de pedido (validação + cálculo de totais + baixa de estoque)
 
-import { calculateInstallments, calculateTotalWithInstallments, calculateInstallmentAmount } from '../utils/installments.js';
+import { splitInstallments, calculateTotalWithInstallments } from '../utils/installments.js';
 import { validateStock, decrementStock } from './catalog.js';
 
 /**
@@ -33,15 +33,13 @@ export function createOrder(payload) {
     });
   }
 
-  // 3. Aplica parcelamento no TOTAL do pedido
-  const { metodo, parcelas } = pagamento;
-  let totalComJuros = subtotal;
-  let valorParcela = null;
-
-  if (metodo === 'credito' && parcelas && parcelas > 1) {
-    totalComJuros = calculateTotalWithInstallments(subtotal, parcelas);
-    valorParcela = calculateInstallmentAmount(totalComJuros, parcelas);
-  }
+  // 3. Parcelamento no TOTAL: crédito 1x-12x tem juros, Pix é à vista
+  const { metodo, parcelas: parcelasCredito = 1 } = pagamento;
+  const parcelas = metodo === 'credito' ? parcelasCredito : 1;
+  const totalComJuros = metodo === 'credito' ? calculateTotalWithInstallments(subtotal, parcelas) : subtotal;
+  const { valorParcela, valorUltimaParcela } = metodo === 'credito'
+    ? splitInstallments(totalComJuros, parcelas)
+    : { valorParcela: null, valorUltimaParcela: null };
 
   // 4. Gera ID do pedido (timestamp + random)
   const pedidoId = `PED-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -60,6 +58,7 @@ export function createOrder(payload) {
         metodo,
         parcelas: metodo === 'credito' ? parcelas : 1,
         valorParcela,
+        valorUltimaParcela,
         totalComJuros
       },
       cliente,

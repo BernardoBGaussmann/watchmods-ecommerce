@@ -65,24 +65,5 @@ export const watches = [
   }
 ];
 
-// Tabela fixa de acréscimo total sobre o valor Pix (1x a 12x)
-export const INSTALLMENT_RATES = {
-  1: 3.16, 2: 4.51, 3: 5.29, 4: 6.07, 5: 6.85, 6: 7.63,
-  7: 8.41, 8: 9.20, 9: 9.98, 10: 10.76, 11: 11.54, 12: 12.32
-};
-
-/**
- * Calcula opções de parcelamento para um valor base (em centavos)
- * @param {number} pixPrice - Preço à vista em centavos
- * @returns {Array} 12 opções com installments, totalAmount, installmentAmount
- */
-export function calculateInstallments(pixPrice) {
-  return Object.entries(INSTALLMENT_RATES).map(([installments, rate]) => {
-    const totalAmount = Math.round(pixPrice * (1 + rate / 100));
-    return {
-      installments: Number(installments),
-      totalAmount,
-      installmentAmount: Math.round(totalAmount / Number(installments))
-    };
-  });
-}
+// Taxas canônicas ficam em utils/installments.js; reexportadas para compatibilidade
+export { INSTALLMENT_RATES, calculateInstallments } from '../utils/installments.js';
