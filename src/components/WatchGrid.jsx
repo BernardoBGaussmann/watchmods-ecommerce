@@ -10,23 +10,24 @@ import { Link } from 'react-router-dom';
 function WatchGrid() {
   const [watches, setWatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    async function loadWatches() {
-      try {
-        const data = await getWatches();
-        setWatches(data);
-      } catch (err) {
+    setLoading(true);
+    setError(false);
+    getWatches()
+      .then(setWatches)
+      .catch((err) => {
         console.error('Erro ao buscar relógios:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadWatches();
-  }, []);
+        setError(true);
+      })
+      .finally(() => setLoading(false));
+  }, [reloadKey]);
 
-  // Limita a 4 relógios para a vitrine da home
-  const featuredWatches = watches.slice(0, 4);
+  // Itens marcados como destaque; se nenhum, usa os primeiros do catálogo
+  const featured = watches.filter((watch) => watch.featured);
+  const featuredWatches = (featured.length ? featured : watches).slice(0, 4);
 
   if (loading) {
     return (
@@ -34,6 +35,21 @@ function WatchGrid() {
         <div className="max-w-7xl mx-auto text-center">
           <div className="animate-spin text-purple-600 text-4xl">⟳</div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Carregando relógios...</p>
+        </div>
+      </section>
+    );
+  }
+
+  // Falha de carregamento não é vitrine vazia
+  if (error) {
+    return (
+      <section id="relogios" className="py-16 px-6 bg-white dark:bg-gray-900">
+        <div className="max-w-md mx-auto text-center" role="alert">
+          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">Não foi possível carregar os destaques</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">Verifique sua conexão e tente novamente.</p>
+          <button onClick={() => setReloadKey((key) => key + 1)} className="px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+            Tentar novamente
+          </button>
         </div>
       </section>
     );
