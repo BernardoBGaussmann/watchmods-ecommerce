@@ -1,23 +1,18 @@
 // services/catalog.js
-// Lógica de catálogo (busca, validação de existência, controle de estoque)
+// Catálogo via PostgreSQL (Supabase)
 
-import { watches } from '../data/watches.js';
+import { query } from '../db/pool.js';
 
-/**
- * Retorna todo o catálogo
- * @returns {Array} Lista de relógios
- */
-export function getAllWatches() {
-  return watches;
+/** Retorna todo o catálogo */
+export async function getAllWatches() {
+  const { rows } = await query('SELECT * FROM watches ORDER BY featured DESC, created_at');
+  return rows.map(mapWatch);
 }
 
-/**
- * Busca relógio por ID
- * @param {string} id
- * @returns {Object|null} Relógio ou null se não encontrado
- */
-export function getWatchById(id) {
-  return watches.find(w => w.id === id) || null;
+/** Busca relógio por ID */
+export async function getWatchById(id) {
+  const { rows } = await query('SELECT * FROM watches WHERE id = $1', [id]);
+  return rows[0] ? mapWatch(rows[0]) : null;
 }
 
 /**
@@ -25,12 +20,12 @@ export function getWatchById(id) {
  * @param {Array} itens - [{ id, quantity }]
  * @returns {Object} { valid: boolean, errors: string[], watchesMap: Map }
  */
-export function validateStock(itens) {
+export async function validateStock(itens) {
   const errors = [];
   const watchesMap = new Map();
 
   for (const { id, quantity } of itens) {
-    const watch = getWatchById(id);
+    const watch = await getWatchById(id);
     if (!watch) {
       errors.push(`Relógio "${id}" não encontrado no catálogo`);
       continue;
@@ -48,11 +43,37 @@ export function validateStock(itens) {
 }
 
 /**
- * Decrementa estoque dos itens após confirmação do pedido
- * @param {Map} watchesMap - Mapa de itens validados { id: { watch, quantity } }
+ * Decrementa estoque dos itens em transação
+ * @param {Map} watchesMap - { id: { watch, quantity } }
  */
-export function decrementStock(watchesMap) {
-  for (const { watch, quantity } of watchesMap.values()) {
-    watch.stock -= quantity;
+export async function decrementStock(watchesMap) {
+  const client = await query('BEGIN');
+  try {
+    for (const [id, { quantity }] of watchesMap) {
+      const { rowCount } = await query(
+        'UPDATE watches SET stock = stock - $2 WHERE id = $1 AND stock >= $2',
+        [id, quantity]
+      );
+      if (rowCount === 0) {
+        throw new Error(`Estoque insuficiente ou concorrência para id ${id}`);
+      }
+    }
+    await query('COMMIT');
+  } catch (e) {
+    await query('ROLLBACK');
+    throw e;
   }
+}
+
+function mapWatch(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    caseSize: row.case_size,
+    price: row.price_cents,
+    imageUrl: row.image_url,
+    stock: row.stock,
+    featured: row.featured,
+    movement: 'Automático'
+  };
 }
