@@ -7,9 +7,11 @@ import { query, getClient } from '../db/pool.js';
 
 /**
  * Cria pedido em transação
+ * @param {Object} payload - itens, cliente, endereco, pagamento
+ * @param {string|null} userId - sub do JWT quando o cliente está logado
  * @returns {Object} { success: boolean, errors?: string[], pedido?: Object }
  */
-export async function createOrder(payload) {
+export async function createOrder(payload, userId = null) {
   const { itens, cliente, endereco, pagamento } = payload;
 
   // 1. Valida estoque
@@ -59,14 +61,14 @@ export async function createOrder(payload) {
         valor_parcela_cents, valor_ultima_parcela_cents, total_com_juros_cents,
         cliente_nome, cliente_email, cliente_whatsapp,
         endereco_cep, endereco_rua, endereco_numero, endereco_complemento,
-        endereco_bairro, endereco_cidade, endereco_estado, criado_em
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+        endereco_bairro, endereco_cidade, endereco_estado, criado_em, user_id
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
       [
         pedidoId, 'confirmado', totalComJuros, metodo, parcelas,
         valorParcela, valorUltimaParcela, totalComJuros,
         cliente.nome, cliente.email, cliente.whatsapp,
         endereco.cep, endereco.rua, endereco.numero, endereco.complemento || null,
-        endereco.bairro, endereco.cidade, endereco.estado, criadoEm
+        endereco.bairro, endereco.cidade, endereco.estado, criadoEm, userId
       ]
     );
 
@@ -109,15 +111,23 @@ export async function createOrder(payload) {
 }
 
 /**
- * Busca pedido por id + e-mail (case-insensitive)
+ * Diz se o pedido pode ser visto por e-mail (visitante) ou por user_id dono.
+ * Nunca usa user_metadata: só o sub do token.
+ */
+export function canAccess(order, { email, userId } = {}) {
+  if (userId && order.user_id === userId) return true;
+  return Boolean(email) && String(order.cliente_email).toLowerCase() === String(email).trim().toLowerCase();
+}
+
+/**
+ * Busca pedido por id, aceitando e-mail OU user_id dono como prova.
  * @returns {Object|null} Pedido público (sem e-mail/WhatsApp/endereço completo)
  */
-export async function getOrder(pedidoId, email) {
-  const { rows } = await query(
-    `SELECT * FROM orders WHERE id = $1 AND lower(cliente_email) = lower($2)`,
-    [pedidoId, String(email).trim()]
-  );
-  if (!rows[0]) return null;
+export async function getOrder(pedidoId, { email, userId } = {}) {
+  if (!email && !userId) return null;
+
+  const { rows } = await query('SELECT * FROM orders WHERE id = $1', [pedidoId]);
+  if (!rows[0] || !canAccess(rows[0], { email, userId })) return null;
 
   const o = rows[0];
   const { rows: items } = await query(
@@ -155,4 +165,29 @@ export async function getOrder(pedidoId, email) {
     endereco: { cidade: o.endereco_cidade, estado: o.endereco_estado },
     criadoEm: o.criado_em
   };
+}
+
+/**
+ * Histórico do cliente: últimos 50 pedidos, mais recentes primeiro.
+ * itens = soma das quantidades do pedido.
+ */
+export async function listOrdersByUser(userId) {
+  const { rows } = await query(
+    `SELECT o.id, o.status, o.total_cents, o.criado_em, COALESCE(SUM(oi.quantity), 0)::int AS itens
+     FROM orders o
+     LEFT JOIN order_items oi ON oi.order_id = o.id
+     WHERE o.user_id = $1
+     GROUP BY o.id
+     ORDER BY o.criado_em DESC
+     LIMIT 50`,
+    [userId]
+  );
+
+  return rows.map(r => ({
+    pedidoId: r.id,
+    status: r.status,
+    total: r.total_cents,
+    criadoEm: r.criado_em,
+    itens: r.itens
+  }));
 }
