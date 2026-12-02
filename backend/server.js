@@ -32,7 +32,7 @@ const descrever = v =>
 export function buildApp(opts = {}) {
   const app = Fastify({ logger: true, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
 
-  app.register(cors, { origin: env.corsOrigin, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type', 'Authorization'] });
+  app.register(cors, { origin: env.corsOrigins, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type', 'Authorization'] });
   app.register(helmet);
   app.register(rateLimit, {
     max: 100,
