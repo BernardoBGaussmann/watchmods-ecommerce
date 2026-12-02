@@ -123,3 +123,25 @@ export const pedidoPublicoSchema = {
     endereco: { type: 'object', required: ['cidade', 'estado'], properties: { cidade: { type: 'string' }, estado: { type: 'string' } } }
   }
 };
+
+// GET /me/pedidos — resumo do histórico do cliente logado
+export const pedidosListaSchema = {
+  type: 'object',
+  required: ['pedidos'],
+  properties: {
+    pedidos: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['pedidoId', 'status', 'total', 'criadoEm', 'itens'],
+        properties: {
+          pedidoId: { type: 'string' },
+          status: { type: 'string' },
+          total: { type: 'integer', minimum: 0 },
+          criadoEm: { type: 'string', format: 'date-time' },
+          itens: { type: 'integer', minimum: 0 }
+        }
+      }
+    }
+  }
+};
