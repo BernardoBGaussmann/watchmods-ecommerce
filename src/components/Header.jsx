@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../lib/auth';
 
 /**
  * Header - Cabeçalho fixo horizontal com toggle de tema
@@ -13,6 +14,7 @@ import { Link } from 'react-router-dom';
  * @returns {JSX.Element} Header com logo esquerda, nav centro, ações direita
  */
 function Header({ cartCount = 0 }) {
+  const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -33,6 +35,9 @@ function Header({ cartCount = 0 }) {
 
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  // Primeiro nome para o header; usuário do Google pode não ter nome salvo
+  const nome = user?.user_metadata?.nome?.split(' ')[0] || user?.email?.split('@')[0];
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700">
@@ -78,6 +83,16 @@ function Header({ cartCount = 0 }) {
               )}
             </button>
             
+            {/* Conta: visitante entra, cliente vê nome e sai */}
+            {user ? (
+              <>
+                <Link to="/minha-conta" className="max-w-32 truncate text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors" title="Minha conta">{nome}</Link>
+                <button onClick={() => signOut()} className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Sair</button>
+              </>
+            ) : (
+              <Link to="/entrar" className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Entrar</Link>
+            )}
+            
             {/* Carrinho - SVG com tamanho fixo */}
             <Link to="/carrinho" className="relative text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
               <svg className="w-6 h-6 shrink-0" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -98,7 +113,7 @@ function Header({ cartCount = 0 }) {
         </div>
 
         {/* Mobile Menu */}
-        <div id="mobile-menu" className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0'}`} role="navigation">
+        <div id="mobile-menu" className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`} role="navigation">
           <div className="py-4 space-y-2 border-t border-gray-200 dark:border-gray-700">
             <Link to="/" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg" onClick={closeMobileMenu}>Início</Link>
             <Link to="/relogios" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg" onClick={closeMobileMenu}>Relógios</Link>
@@ -109,6 +124,20 @@ function Header({ cartCount = 0 }) {
             <Link to="/contato" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg" onClick={closeMobileMenu}>
               Contato
             </Link>
+            {user ? (
+              <>
+                <Link to="/minha-conta" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg" onClick={closeMobileMenu}>
+                  Minha conta ({nome})
+                </Link>
+                <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg">
+                  Sair
+                </button>
+              </>
+            ) : (
+              <Link to="/entrar" className="block px-2 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg" onClick={closeMobileMenu}>
+                Entrar
+              </Link>
+            )}
             {/* Toggle tema no mobile menu */}
             <hr className="my-3 border-gray-200 dark:border-gray-700" />
             <button
