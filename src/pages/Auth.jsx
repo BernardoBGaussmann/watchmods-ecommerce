@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase, traduzErro } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 
@@ -84,9 +84,13 @@ export function Login() {
 
   const google = async () => {
     setError(null);
+    const callbackUrl = `${window.location.origin}/auth/callback`;
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}${from}` },
+      options: {
+        redirectTo: callbackUrl,
+        queryParams: { next: from },
+      },
     });
     if (err) setError(traduzErro(err.message));
   };
@@ -243,4 +247,51 @@ export function ResetPassword() {
       </form>
     </Shell>
   );
+}
+
+export function AuthCallback() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const code = searchParams.get('code');
+  const next = searchParams.get('next') || '/minha-conta';
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const exchangeCode = async () => {
+      if (!code) {
+        setError('Código de autenticação não encontrado.');
+        setLoading(false);
+        return;
+      }
+      try {
+        const { error: err } = await supabase.auth.exchangeCodeForSession(code);
+        if (err) throw err;
+        navigate(next, { replace: true });
+      } catch (err) {
+        setError(traduzErro(err.message));
+        setLoading(false);
+      }
+    };
+    exchangeCode();
+  }, [code, navigate, next]);
+
+  if (loading) {
+    return (
+      <Shell title="Autenticando...">
+        <p className="text-gray-600 dark:text-gray-400 text-center">Processando login...</p>
+      </Shell>
+    );
+  }
+  if (error) {
+    return (
+      <Shell title="Erro no login">
+        <Notice>{error}</Notice>
+        <p className="text-center">
+          <Link to="/entrar" className={linkClass}>Tentar novamente</Link>
+        </p>
+      </Shell>
+    );
+  }
+  return null;
 }

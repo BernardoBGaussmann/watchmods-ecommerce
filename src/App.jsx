@@ -12,7 +12,7 @@ import Cart from './pages/Cart';
 import Watches from './pages/Watches';
 import Checkout from './pages/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation';
-import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
+import { Login, Register, ForgotPassword, ResetPassword, AuthCallback } from './pages/Auth';
 import Account from './pages/Account';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
@@ -168,6 +168,7 @@ function App() {
             <Route path="/criar-conta" element={<Register />} />
             <Route path="/recuperar-senha" element={<ForgotPassword />} />
             <Route path="/redefinir-senha" element={<ResetPassword />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/minha-conta" element={<ProtectedRoute><Account /></ProtectedRoute>} />
             {/* Institucional */}
             <Route path="/contato" element={<Contact />} />
