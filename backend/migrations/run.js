@@ -1,21 +1,23 @@
 // migrations/run.js
-// Executa migrações SQL (idempotente)
+// Executa todos os .sql da pasta em ordem alfabética (idempotente)
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { query, close } from '../db/pool.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 async function run() {
-  const sqlPath = join(__dirname, '001_init.sql');
-  const sql = readFileSync(sqlPath, 'utf8');
+  const files = readdirSync(__dirname).filter(f => f.endsWith('.sql')).sort();
 
-  console.log('[migrate] Executando', sqlPath);
-  await query(sql);
-  console.log('[migrate] OK');
+  for (const file of files) {
+    const sqlPath = join(__dirname, file);
+    console.log('[migrate] Executando', sqlPath);
+    await query(readFileSync(sqlPath, 'utf8'));
+  }
+
+  console.log(`[migrate] OK (${files.length} arquivo(s))`);
   await close();
 }
 
