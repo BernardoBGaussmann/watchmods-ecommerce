@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
+import { useAuth } from '../lib/auth';
 
 /**
  * Checkout - Página de finalização de pedido
@@ -13,19 +14,37 @@ import { createOrder } from '../api.js';
  */
 function Checkout({ cart, onClearCart }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
-  // Estado único do formulário
-  const [formData, setFormData] = useState({
-    fullName: '', email: '', whatsapp: '',
-    cep: '', street: '', number: '', complement: '',
-    neighborhood: '', city: '', state: '',
-    paymentMethod: 'pix',
-    parcelas: 1,
-    termsAccepted: false
+  // Estado único do formulário; nome/e-mail começam como null para herdar a sessão.
+  // Endereço anterior vem do localStorage.
+  const [input, setInput] = useState(() => {
+    let address = {};
+    try {
+      address = JSON.parse(localStorage.getItem('watchmodsbr_last_address')) || {};
+    } catch {
+      address = {};
+    }
+    return {
+      fullName: null,
+      email: null,
+      whatsapp: '',
+      ...address,
+      paymentMethod: 'pix',
+      parcelas: 1,
+      termsAccepted: false
+    };
   });
+
+  // Valores derivados: usuário logado preenche o que ainda não foi digitado
+  const formData = {
+    ...input,
+    fullName: input.fullName ?? user?.user_metadata?.nome ?? '',
+    email: input.email ?? user?.email ?? ''
+  };
 
   const [errors, setErrors] = useState({});
 
@@ -56,9 +75,9 @@ function Checkout({ cart, onClearCart }) {
       const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
       const data = await res.json();
       if (!data.erro) {
-        setFormData(prev => ({ ...prev, street: data.logradouro || '', neighborhood: data.bairro || '', city: data.localidade || '', state: data.uf || '' }));
+        setInput(prev => ({ ...prev, street: data.logradouro || '', neighborhood: data.bairro || '', city: data.localidade || '', state: data.uf || '' }));
       } else {
-        setFormData(prev => ({ ...prev, street: '', neighborhood: '', city: '', state: '' }));
+        setInput(prev => ({ ...prev, street: '', neighborhood: '', city: '', state: '' }));
       }
     } catch (e) { console.error('Erro ao buscar CEP:', e); }
     finally { setIsLoadingCep(false); }
@@ -66,13 +85,13 @@ function Checkout({ cart, onClearCart }) {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setInput(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: null }));
   };
 
   const handleCepChange = (e) => {
     const value = e.target.value.replace(/\D/g, '').slice(0, 8);
-    setFormData(prev => ({ ...prev, cep: value }));
+    setInput(prev => ({ ...prev, cep: value }));
   };
 
   const handleCepBlur = (e) => {
@@ -141,6 +160,17 @@ function Checkout({ cart, onClearCart }) {
 
       const result = await createOrder(payload);
 
+      // Guarda só o endereço para o próximo checkout (nunca o e-mail)
+      localStorage.setItem('watchmodsbr_last_address', JSON.stringify({
+        cep: formData.cep,
+        street: formData.street,
+        number: formData.number,
+        complement: formData.complement,
+        neighborhood: formData.neighborhood,
+        city: formData.city,
+        state: formData.state
+      }));
+
       // Sucesso: o comprovante é uma página própria; o e-mail vai só no state da navegação
       onClearCart();
       navigate(`/pedido/${result.pedidoId}`, { state: { email: formData.email } });
@@ -170,6 +200,11 @@ function Checkout({ cart, onClearCart }) {
       <div className="max-w-7xl mx-auto">
         <Link to="/carrinho" className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-600 mb-8">← Voltar ao carrinho</Link>
         <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-8">Finalizar Pedido</h1>
+        {!user && (
+          <p className="-mt-4 mb-8 text-sm text-gray-600 dark:text-gray-400">
+            Comprando como visitante. <Link to="/entrar" state={{ from: '/checkout' }} className="text-purple-600 dark:text-purple-400 hover:underline">Entre</Link> para preencher seus dados.
+          </p>
+        )}
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Formulário */}
