@@ -5,11 +5,15 @@ import Footer from './components/Footer';
 import Hero from './components/Hero';
 import WatchGrid from './components/WatchGrid';
 import ErrorBoundary from './components/ErrorBoundary';
+import ProtectedRoute from './components/ProtectedRoute';
+import AuthProvider from './context/AuthContext';
 import WatchDetails from './pages/WatchDetails';
 import Cart from './pages/Cart';
 import Watches from './pages/Watches';
 import Checkout from './pages/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation';
+import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
+import Account from './pages/Account';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
@@ -119,17 +123,18 @@ function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <CartSync setCart={setCart} />
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-        {/* Header fixo - recebe contador do carrinho */}
-        <Header cartCount={cartCount} />
-        
-        {/* Área principal de conteúdo - flex-1 empurra footer para baixo */}
-        <main className="flex-1 pt-16">
-          <ErrorBoundary>
-            <Routes>
+    <AuthProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <CartSync setCart={setCart} />
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+          {/* Header fixo - recebe contador do carrinho */}
+          <Header cartCount={cartCount} />
+          
+          {/* Área principal de conteúdo - flex-1 empurra footer para baixo */}
+          <main className="flex-1 pt-16">
+            <ErrorBoundary>
+              <Routes>
             {/* Rota home: Hero + WatchGrid */}
             <Route path="/" element={
               <>
@@ -158,6 +163,12 @@ function App() {
             <Route path="/checkout" element={<Checkout cart={cart} onClearCart={clearCart} />} />
             {/* Comprovante do pedido em URL própria */}
             <Route path="/pedido/:id" element={<OrderConfirmation />} />
+            {/* Conta do cliente (opcional; visitante continua comprando) */}
+            <Route path="/entrar" element={<Login />} />
+            <Route path="/criar-conta" element={<Register />} />
+            <Route path="/recuperar-senha" element={<ForgotPassword />} />
+            <Route path="/redefinir-senha" element={<ResetPassword />} />
+            <Route path="/minha-conta" element={<ProtectedRoute><Account /></ProtectedRoute>} />
             {/* Institucional */}
             <Route path="/contato" element={<Contact />} />
             <Route path="/termos" element={<Legal page="termos" />} />
@@ -172,7 +183,8 @@ function App() {
         {/* Footer */}
         <Footer />
       </div>
-    </BrowserRouter>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
