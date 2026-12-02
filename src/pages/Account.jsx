@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { fetchMyOrders } from '../api.js';
 import { formatPrice } from '../data/watches';
+import AddressBook from '../components/AddressBook';
 
 /** Minha conta - dados da sessão e histórico de pedidos do cliente. */
 function Account() {
@@ -29,6 +30,8 @@ function Account() {
             Sair
           </button>
         </div>
+
+        <AddressBook />
 
         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Meus pedidos</h2>
 

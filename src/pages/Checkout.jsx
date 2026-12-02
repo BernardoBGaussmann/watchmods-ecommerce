@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
 import { useAuth } from '../lib/auth';
+import { getDefaultAddress, saveAddress } from '../lib/addresses';
 
 /**
  * Checkout - Página de finalização de pedido
@@ -20,14 +21,9 @@ function Checkout({ cart, onClearCart }) {
   const [submitError, setSubmitError] = useState(null);
 
   // Estado único do formulário; nome/e-mail começam como null para herdar a sessão.
-  // Endereço anterior vem do localStorage.
+  // Endereço vem do endereço principal salvo na conta (ou do último usado).
   const [input, setInput] = useState(() => {
-    let address = {};
-    try {
-      address = JSON.parse(localStorage.getItem('watchmodsbr_last_address')) || {};
-    } catch {
-      address = {};
-    }
+    const address = getDefaultAddress() || {};
     return {
       fullName: null,
       email: null,
@@ -160,8 +156,9 @@ function Checkout({ cart, onClearCart }) {
 
       const result = await createOrder(payload);
 
-      // Guarda só o endereço para o próximo checkout (nunca o e-mail)
-      localStorage.setItem('watchmodsbr_last_address', JSON.stringify({
+      // Guarda o endereço na conta (nunca o e-mail) e o torna o principal do checkout
+      saveAddress({
+        id: input.id,
         cep: formData.cep,
         street: formData.street,
         number: formData.number,
@@ -169,7 +166,7 @@ function Checkout({ cart, onClearCart }) {
         neighborhood: formData.neighborhood,
         city: formData.city,
         state: formData.state
-      }));
+      }, true);
 
       // Sucesso: o comprovante é uma página própria; o e-mail vai só no state da navegação
       onClearCart();
