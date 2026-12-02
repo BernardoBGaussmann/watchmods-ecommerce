@@ -11,5 +11,7 @@ export const env = {
   port: Number(process.env.PORT) || 3333,
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   nodeEnv: process.env.NODE_ENV || 'development',
-  supabaseDbUrl: process.env.SUPABASE_DB_URL || ''
+  supabaseDbUrl: process.env.SUPABASE_DB_URL || '',
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseJwtSecret: process.env.SUPABASE_JWT_SECRET || '' // opcional: só para projetos com JWT secret legado
 };
