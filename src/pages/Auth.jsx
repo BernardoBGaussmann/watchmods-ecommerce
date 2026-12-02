@@ -258,22 +258,40 @@ export function AuthCallback() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const exchangeCode = async () => {
-      if (!code) {
-        setError('Código de autenticação não encontrado.');
-        setLoading(false);
-        return;
+    const handleCallback = async () => {
+      // 1. PKCE flow: code in query params
+      if (code) {
+        try {
+          const { error: err } = await supabase.auth.exchangeCodeForSession(code);
+          if (err) throw err;
+          navigate(next, { replace: true });
+          return;
+        } catch (err) {
+          setError(traduzErro(err.message));
+          setLoading(false);
+          return;
+        }
       }
+
+      // 2. Implicit flow: tokens in hash fragment (#access_token=...)
+      // supabase.auth.getSession() parses the hash automatically
       try {
-        const { error: err } = await supabase.auth.exchangeCodeForSession(code);
+        const { data: { session }, error: err } = await supabase.auth.getSession();
         if (err) throw err;
-        navigate(next, { replace: true });
+        if (session) {
+          navigate(next, { replace: true });
+          return;
+        }
       } catch (err) {
-        setError(traduzErro(err.message));
-        setLoading(false);
+        // ignore, fall through to error
       }
+
+      // 3. Neither code nor session found
+      setError('Não foi possível completar o login. Tente novamente.');
+      setLoading(false);
     };
-    exchangeCode();
+
+    handleCallback();
   }, [code, navigate, next]);
 
   if (loading) {
