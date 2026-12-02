@@ -3,7 +3,7 @@
 
 import { splitInstallments, calculateTotalWithInstallments } from '../utils/installments.js';
 import { validateStock, decrementStock } from './catalog.js';
-import { query } from '../db/pool.js';
+import { query, getClient } from '../db/pool.js';
 
 /**
  * Cria pedido em transação
@@ -45,14 +45,15 @@ export async function createOrder(payload) {
   const pedidoId = `PED-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   const criadoEm = new Date().toISOString();
 
-  // 5. Transação: baixa estoque + insere pedido + itens
+  // 5. Transação: baixa estoque + insere pedido + itens na mesma conexão
+  const client = await getClient();
   try {
-    await query('BEGIN');
+    await client.query('BEGIN');
 
-    await decrementStock(watchesMap);
+    await decrementStock(watchesMap, client);
 
     // orders
-    await query(
+    await client.query(
       `INSERT INTO orders (
         id, status, total_cents, metodo, parcelas,
         valor_parcela_cents, valor_ultima_parcela_cents, total_com_juros_cents,
@@ -71,17 +72,19 @@ export async function createOrder(payload) {
 
     // order_items
     for (const item of itensDetalhados) {
-      await query(
+      await client.query(
         `INSERT INTO order_items (order_id, watch_id, quantity, preco_unitario_cents, total_item_cents)
          VALUES ($1,$2,$3,$4,$5)`,
         [pedidoId, item.id, item.quantity, item.precoUnitario, item.totalItem]
       );
     }
 
-    await query('COMMIT');
+    await client.query('COMMIT');
   } catch (e) {
-    await query('ROLLBACK');
+    await client.query('ROLLBACK').catch(() => {});
     throw e;
+  } finally {
+    client.release();
   }
 
   return {

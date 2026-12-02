@@ -54,7 +54,6 @@ function buildTestApp() {
 
   // Mock orders state
   let orders = new Map();
-  let orderCounter = 0;
 
   const createOrder = (payload) => {
     const { itens, cliente, endereco, pagamento } = payload;

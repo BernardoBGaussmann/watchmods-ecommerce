@@ -1,7 +1,7 @@
 // services/catalog.js
 // Catálogo via PostgreSQL (Supabase)
 
-import { query } from '../db/pool.js';
+import { query, getClient } from '../db/pool.js';
 
 /** Retorna todo o catálogo */
 export async function getAllWatches() {
@@ -46,11 +46,14 @@ export async function validateStock(itens) {
  * Decrementa estoque dos itens em transação
  * @param {Map} watchesMap - { id: { watch, quantity } }
  */
-export async function decrementStock(watchesMap) {
-  const client = await query('BEGIN');
+export async function decrementStock(watchesMap, client = null) {
+  // Um client dedicado mantém BEGIN/UPDATE/COMMIT na mesma conexão.
+  const exec = client ?? await getClient();
+  const ownsClient = !client;
   try {
+    if (ownsClient) await exec.query('BEGIN');
     for (const [id, { quantity }] of watchesMap) {
-      const { rowCount } = await query(
+      const { rowCount } = await exec.query(
         'UPDATE watches SET stock = stock - $2 WHERE id = $1 AND stock >= $2',
         [id, quantity]
       );
@@ -58,10 +61,12 @@ export async function decrementStock(watchesMap) {
         throw new Error(`Estoque insuficiente ou concorrência para id ${id}`);
       }
     }
-    await query('COMMIT');
+    if (ownsClient) await exec.query('COMMIT');
   } catch (e) {
-    await query('ROLLBACK');
+    if (ownsClient) await exec.query('ROLLBACK').catch(() => {});
     throw e;
+  } finally {
+    if (ownsClient) exec.release();
   }
 }
 

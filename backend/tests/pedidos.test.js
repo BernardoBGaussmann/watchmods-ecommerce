@@ -57,7 +57,7 @@ test('itens duplicados agregados: 2+2 = 4 (abaixo do estoque 5)', () => {
     map.set(id, (map.get(id) ?? 0) + quantity);
   }
   assert.equal(map.get('1'), 4);
-  assert.ok(4 <= 5); // dentro do estoque
+  assert.ok(map.get('1') <= 5); // dentro do estoque
 });
 
 test('schema de resposta expõe valorUltimaParcela', () => {

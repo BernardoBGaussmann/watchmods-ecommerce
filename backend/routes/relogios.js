@@ -10,7 +10,7 @@ export async function relogiosRoutes(fastify) {
       response: { 200: relogiosResponseSchema }
     }
   }, async () => {
-    const relogios = getAllWatches();
+    const relogios = await getAllWatches();
     return { relogios };
   });
 
@@ -20,7 +20,7 @@ export async function relogiosRoutes(fastify) {
     }
   }, async (request, reply) => {
     const { id } = request.params;
-    const watch = getWatchById(id);
+    const watch = await getWatchById(id);
     if (!watch) {
       return reply.code(404).send({ error: 'Relógio não encontrado' });
     }

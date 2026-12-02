@@ -21,7 +21,7 @@ export async function pedidosRoutes(fastify) {
       response: { 201: pedidoResponseSchema, 400: erroSchema, 413: erroSchema, 429: erroSchema, 500: erroSchema }
     }
   }, async (request, reply) => {
-    const result = createOrder(request.body);
+    const result = await createOrder(request.body);
 
     if (!result.success) {
       return reply.code(400).send({ errors: result.errors, requestId: request.id });
@@ -47,7 +47,7 @@ export async function pedidosRoutes(fastify) {
       response: { 200: pedidoPublicoSchema, 400: erroSchema, 404: erroSchema, 429: erroSchema, 500: erroSchema }
     }
   }, async (request, reply) => {
-    const pedido = getOrder(request.params.id, request.query.email);
+    const pedido = await getOrder(request.params.id, request.query.email);
     if (!pedido) return reply.code(404).send({ error: 'Pedido não encontrado', requestId: request.id });
     return pedido;
   });
