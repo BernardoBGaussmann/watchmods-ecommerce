@@ -14,7 +14,8 @@ function Account() {
     fetchMyOrders().then(setOrders).catch((err) => setError(err.message));
   }, []);
 
-  const nome = user.user_metadata?.nome || user.email;
+  // Supabase: email signup usa 'nome', Google OAuth usa 'full_name' ou 'name'
+  const nome = user.user_metadata?.nome || user.user_metadata?.full_name || user.user_metadata?.name || user.email;
 
   return (
     <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">

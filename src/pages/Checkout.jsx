@@ -42,7 +42,7 @@ function Checkout({ cart, onClearCart }) {
   // Valores derivados: usuário logado preenche o que ainda não foi digitado
   const formData = {
     ...input,
-    fullName: input.fullName ?? user?.user_metadata?.nome ?? '',
+    fullName: input.fullName ?? user?.user_metadata?.nome ?? user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? '',
     email: input.email ?? user?.email ?? ''
   };
 
