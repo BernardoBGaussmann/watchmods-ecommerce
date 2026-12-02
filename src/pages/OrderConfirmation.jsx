@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { fetchOrder } from '../api.js';
 import { formatPrice } from '../data/watches';
+import { useAuth } from '../lib/auth';
 
 const inputClass = 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors';
 
@@ -11,21 +12,24 @@ const inputClass = 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:bord
  */
 function OrderConfirmation() {
   const { id } = useParams();
+  const { user, loading: authLoading } = useAuth();
   const initialEmail = useLocation().state?.email || '';
   const [email, setEmail] = useState(initialEmail);
   const [query, setQuery] = useState(initialEmail ? { id, email: initialEmail } : null);
   // Resultado da última busca: key identifica pedido+e-mail, status 200 | 404 | 'network'
   const [result, setResult] = useState({ key: null, order: null, status: null });
-  const key = query ? `${query.id}|${query.email}` : null;
-  const loading = Boolean(query) && result.key !== key;
+  // Cliente logado vê o pedido pelo token, sem digitar e-mail
+  const activeQuery = useMemo(() => query || (user ? { id, email: '' } : null), [query, user, id]);
+  const key = activeQuery ? `${activeQuery.id}|${activeQuery.email}` : null;
+  const loading = authLoading || Boolean(activeQuery && result.key !== key);
 
   useEffect(() => {
-    if (!query) return;
-    const currentKey = `${query.id}|${query.email}`;
-    fetchOrder(query.id, query.email)
+    if (!activeQuery) return;
+    const currentKey = `${activeQuery.id}|${activeQuery.email}`;
+    fetchOrder(activeQuery.id, activeQuery.email)
       .then((order) => setResult({ key: currentKey, order, status: 200 }))
       .catch((err) => setResult({ key: currentKey, order: null, status: err.status ?? 'network' }));
-  }, [query]);
+  }, [activeQuery]);
 
   const search = (e) => {
     e.preventDefault();
@@ -34,7 +38,7 @@ function OrderConfirmation() {
   };
 
   // Sem busca ainda: pede o e-mail do pedido
-  if (!query) {
+  if (!activeQuery && !loading) {
     return (
       <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
         <div className="max-w-md mx-auto">
@@ -84,11 +88,19 @@ function OrderConfirmation() {
         <div className="text-center max-w-md" role="alert">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Pedido não encontrado</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-8">
-            Confira o número do pedido e o e-mail informado. Esse e-mail não confere com o pedido.
+            {user
+              ? 'Este pedido não está na sua conta.'
+              : 'Confira o número do pedido e o e-mail informado. Esse e-mail não confere com o pedido.'}
           </p>
-          <button onClick={() => setQuery(null)} className="px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
-            Tentar outro e-mail
-          </button>
+          {user ? (
+            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+              Ver meus pedidos
+            </Link>
+          ) : (
+            <button onClick={() => setQuery(null)} className="px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+              Tentar outro e-mail
+            </button>
+          )}
         </div>
       </section>
     );
