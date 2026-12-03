@@ -1,24 +1,28 @@
 import { Link } from 'react-router-dom';
 
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || 'bernardogaussmann@gmail.com';
+
 // Textos estáticos; cada rota usa uma chave de DOCS
 const DOCS = {
   termos: {
     title: 'Termos de uso',
     paragraphs: [
-      'Este site é um projeto educacional. O catálogo, o carrinho e o checkout apenas simulam uma compra: nada é cobrado e nenhum produto é enviado.',
+      'Este site é um projeto educacional. Catálogo, carrinho e checkout apenas simulam uma compra: nenhum pagamento é cobrado e nenhum produto é enviado.',
+      'O pedido nasce como "aguardando pagamento" apenas para registrar a simulação. Não há chave PIX ativa nem gateway de pagamento.',
       'Não existe CNPJ, razão social ou empresa por trás do site — por isso esses dados não aparecem aqui.',
       'Preços, estoque e parcelamento são dados de demonstração e podem mudar sem aviso.',
-      'Ao usar o site, você concorda que os pedidos criados são apenas uma simulação técnica.'
     ]
   },
   privacidade: {
     title: 'Política de privacidade',
     paragraphs: [
-      'O checkout coleta nome, e-mail, WhatsApp e endereço (CEP, rua, número, complemento, bairro, cidade e estado).',
-      'Esses dados são usados apenas para simular o pedido e gerar o comprovante; não são usados para marketing nem compartilhados.',
-      'Hoje os pedidos ficam em memória no servidor da API: ao reiniciar o servidor, eles se perdem.',
-      'O carrinho fica salvo no localStorage do seu navegador. O e-mail do pedido não é gravado no navegador.',
-      'Não há rastreamento de terceiros, cookies de anúncios ou venda de dados.'
+      'O checkout coleta nome, e-mail, WhatsApp e endereço (CEP, rua, número, complemento, bairro, cidade e estado) para criar o pedido simulado.',
+      'Esses dados são enviados à API e armazenados em PostgreSQL/Supabase para simular e operar os pedidos; não são usados para marketing nem vendidos.',
+      'Os registros ficam retidos até que o titular solicite a exclusão.',
+      `Para pedir a exclusão dos seus dados, escreva para ${contactEmail}.`,
+      'O carrinho fica no localStorage deste navegador. O endereço só é salvo após opt-in no checkout. Em "Minha conta", o botão "Esquecer meus dados neste navegador" apaga essas chaves.',
+      'O comprovante é acessível pelo token de acesso do pedido ou, se você estiver logado, pela sua conta. O e-mail não é usado como chave de acesso.',
+      'Não usamos cookies de publicidade nem rastreamento de terceiros com fins de marketing.',
     ]
   },
   trocas: {
@@ -26,7 +30,7 @@ const DOCS = {
     paragraphs: [
       'Em compras online reais, o Código de Defesa do Consumidor (art. 49) garante 7 dias corridos após o recebimento para desistência, com devolução do valor pago.',
       'Como este site é um projeto educacional, não há venda real: não existe produto para trocar, devolver ou receber.',
-      'Esta página é apenas uma referência de como a política funcionaria em uma loja de verdade.'
+      'Esta página é apenas uma referência de como a política funcionaria em uma loja de verdade.',
     ]
   }
 };

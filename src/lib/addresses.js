@@ -12,15 +12,6 @@ function makeId() {
     : `addr-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function readLastAddress() {
-  try {
-    const value = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
-    return value?.cep ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 function writeAll(list) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
@@ -29,25 +20,14 @@ function writeAll(list) {
   }
 }
 
-/** Lê a lista e migra o endereço antigo salvo pelo checkout, se ainda não houver lista. */
+/** Lê a lista salva; o endereço antigo do checkout serve só como fallback de leitura. */
 function readAll() {
-  let list = [];
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (Array.isArray(parsed)) list = parsed.filter((item) => item?.id);
+    return Array.isArray(parsed) ? parsed.filter((item) => item?.id) : [];
   } catch {
-    list = [];
+    return [];
   }
-
-  if (list.length === 0) {
-    const last = readLastAddress();
-    if (last) {
-      list = [{ ...last, id: makeId(), principal: true, label: 'Endereço salvo' }];
-      writeAll(list);
-    }
-  }
-
-  return list;
 }
 
 /** Endereços salvos, com o principal primeiro. */
@@ -55,10 +35,10 @@ export function listAddresses() {
   return readAll();
 }
 
-/** Endereço usado para preencher o checkout: o principal ou o primeiro da lista. */
+/** Endereço usado para preencher o checkout: só o que foi salvo com opt-in. */
 export function getDefaultAddress() {
   const list = readAll();
-  return list.find((address) => address.principal) || list[0] || readLastAddress();
+  return list.find((address) => address.principal) || list[0] || null;
 }
 
 /**
@@ -105,4 +85,15 @@ export function setPrincipalAddress(id) {
   const list = readAll().map((item) => ({ ...item, principal: item.id === id }));
   writeAll(list);
   return list;
+}
+
+/** Apaga os dados locais do app neste navegador (endereços, último endereço e carrinho). */
+export function forgetLocalData() {
+  [STORAGE_KEY, LAST_KEY, 'watchmodsbr_cart'].forEach((key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Storage indisponível: não há o que apagar.
+    }
+  });
 }

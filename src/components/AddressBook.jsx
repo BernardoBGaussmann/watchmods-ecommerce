@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { listAddresses, saveAddress, removeAddress, setPrincipalAddress } from '../lib/addresses';
+import { listAddresses, saveAddress, removeAddress, setPrincipalAddress, forgetLocalData } from '../lib/addresses';
 
 const EMPTY = { label: '', cep: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '' };
 const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
@@ -99,6 +99,12 @@ function AddressBook() {
     refresh();
   };
 
+  const forget = () => {
+    if (!window.confirm('Apagar endereços salvos, último endereço e carrinho deste navegador?')) return;
+    forgetLocalData();
+    window.location.reload(); // recarrega carrinho, header e esta lista
+  };
+
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
@@ -154,6 +160,12 @@ function AddressBook() {
           onCancel={() => setEditing(null)}
         />
       )}
+
+      <div className="mt-6 border-t border-gray-200 dark:border-gray-700 pt-4">
+        <button type="button" onClick={forget} className="text-sm text-red-600 dark:text-red-400 hover:underline">
+          Esquecer meus dados neste navegador
+        </button>
+      </div>
     </div>
   );
 }
