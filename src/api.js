@@ -11,6 +11,14 @@ async function authHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+/** Erro do backend no formato { error } ou { errors: [] }. */
+async function throwApiError(res, fallback) {
+  const data = await res.json().catch(() => ({}));
+  const error = new Error(data.error || data.errors?.join(', ') || fallback);
+  error.status = res.status;
+  throw error;
+}
+
 /**
  * Busca catálogo de relógios do backend
  * @returns {Promise<Array>} Lista de relógios
@@ -23,23 +31,17 @@ export async function fetchWatches() {
 }
 
 /**
- * Busca um pedido pelo id + e-mail (o e-mail funciona como chave de acesso)
+ * Busca um pedido pelo id, com token de acesso ou JWT da sessão.
  * @param {string} pedidoId
- * @param {string} email
- * @returns {Promise<Object>} Pedido confirmado
+ * @param {{ token?: string }} [options]
+ * @returns {Promise<Object>} Pedido
  */
-export async function fetchOrder(pedidoId, email) {
-  const headers = await authHeaders();
-  // Logado: o backend usa o dono do token. Visitante: e-mail como chave.
-  const query = !headers.Authorization && email ? `?email=${encodeURIComponent(email)}` : '';
-  const res = await fetch(`${API_BASE}/pedidos/${encodeURIComponent(pedidoId)}${query}`, { headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const error = new Error(data.error || 'Falha ao buscar pedido');
-    error.status = res.status;
-    throw error;
-  }
-  return data;
+export async function fetchOrder(pedidoId, { token } = {}) {
+  // Manda token e JWT juntos: se o token rotacionou, o dono logado ainda vê o pedido
+  const headers = { ...(token ? { 'X-Order-Access-Token': token } : {}), ...(await authHeaders()) };
+  const res = await fetch(`${API_BASE}/pedidos/${encodeURIComponent(pedidoId)}`, { headers });
+  if (!res.ok) await throwApiError(res, 'Falha ao buscar pedido');
+  return res.json();
 }
 
 /**
@@ -48,31 +50,26 @@ export async function fetchOrder(pedidoId, email) {
  */
 export async function fetchMyOrders() {
   const res = await fetch(`${API_BASE}/me/pedidos`, { headers: await authHeaders() });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const error = new Error(data.error || 'Falha ao buscar pedidos');
-    error.status = res.status;
-    throw error;
-  }
-  return data.pedidos;
+  if (!res.ok) await throwApiError(res, 'Falha ao buscar pedidos');
+  return (await res.json()).pedidos;
 }
 
 /**
- * Envia pedido para o backend
+ * Envia pedido para o backend com chave de idempotência da tentativa.
  * @param {Object} payload - Dados do pedido
- * @returns {Promise<Object>} Pedido confirmado
+ * @param {string} idempotencyKey - UUID reutilizado no retry da mesma tentativa
+ * @returns {Promise<Object>} Pedido criado ou reaproveitado
  */
-export async function createOrder(payload) {
+export async function createOrder(payload, idempotencyKey) {
   const res = await fetch(`${API_BASE}/pedidos`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+      ...(await authHeaders()),
+    },
     body: JSON.stringify(payload)
   });
-  const data = await res.json();
-  if (!res.ok) {
-    const error = new Error(data.error || data.errors?.join(', ') || 'Falha ao criar pedido');
-    error.status = res.status;
-    throw error;
-  }
-  return data;
+  if (!res.ok) await throwApiError(res, 'Falha ao criar pedido');
+  return res.json();
 }

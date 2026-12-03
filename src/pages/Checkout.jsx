@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
@@ -16,6 +16,8 @@ import { getDefaultAddress, saveAddress } from '../lib/addresses';
 function Checkout({ cart, onClearCart }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  // Mesma chave enquanto a tentativa não termina, inclusive no retry após falha
+  const idempotencyKey = useRef(null);
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -31,7 +33,8 @@ function Checkout({ cart, onClearCart }) {
       ...address,
       paymentMethod: 'pix',
       parcelas: 1,
-      termsAccepted: false
+      termsAccepted: false,
+      saveAddress: false
     };
   });
 
@@ -126,6 +129,8 @@ function Checkout({ cart, onClearCart }) {
 
     setIsSubmitting(true);
     setSubmitError(null);
+    const key = idempotencyKey.current || crypto.randomUUID();
+    idempotencyKey.current = key;
 
     try {
       // Monta payload para o backend
@@ -154,24 +159,29 @@ function Checkout({ cart, onClearCart }) {
         }
       };
 
-      const result = await createOrder(payload);
+      const result = await createOrder(payload, key);
 
-      // Guarda o endereço na conta (nunca o e-mail) e o torna o principal do checkout
-      saveAddress({
-        id: input.id,
-        cep: formData.cep,
-        street: formData.street,
-        number: formData.number,
-        complement: formData.complement,
-        neighborhood: formData.neighborhood,
-        city: formData.city,
-        state: formData.state
-      }, true);
+      // Opt-in: salva o endereço neste navegador apenas se o cliente marcou a caixa
+      if (formData.saveAddress) {
+        saveAddress({
+          id: input.id,
+          label: input.label || '',
+          cep: formData.cep,
+          street: formData.street,
+          number: formData.number,
+          complement: formData.complement,
+          neighborhood: formData.neighborhood,
+          city: formData.city,
+          state: formData.state
+        }, true);
+      }
 
-      // Sucesso: o comprovante é uma página própria; o e-mail vai só no state da navegação
+      // Token de acesso fica só no state da navegação (nunca na URL)
       onClearCart();
-      navigate(`/pedido/${result.pedidoId}`, { state: { email: formData.email } });
+      idempotencyKey.current = null;
+      navigate(`/pedido/${result.pedidoId}`, { state: { token: result.accessToken } });
     } catch (err) {
+      if (err.status === 409) idempotencyKey.current = null; // payload diferente: nova tentativa
       setSubmitError(err.message);
     } finally {
       setIsSubmitting(false);
@@ -296,6 +306,20 @@ function Checkout({ cart, onClearCart }) {
               </div>
             </fieldset>
 
+            {/* Opt-in para guardar o endereço neste navegador */}
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                name="saveAddress"
+                checked={formData.saveAddress}
+                onChange={handleChange}
+                className="mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+              />
+              <span className="text-sm text-gray-600 dark:text-gray-400">
+                Salvar endereço neste navegador para preencher o próximo checkout (opcional).
+              </span>
+            </label>
+
             {/* Pagamento */}
             <fieldset className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
               <legend className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Forma de Pagamento</legend>
@@ -309,7 +333,7 @@ function Checkout({ cart, onClearCart }) {
                       </div>
                       <div>
                         <p className="font-medium text-gray-900 dark:text-white">{method === 'pix' ? 'Pix' : 'Cartão de Crédito'}</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{method === 'pix' ? 'Pagamento instantâneo — sem juros' : '1x a 12x — 1x com 3,16% de juros'}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{method === 'pix' ? 'Simulação — nenhum pagamento é cobrado' : 'Simulação de parcelamento — 1x com 3,16% de juros'}</p>
                       </div>
                     </div>
                     {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-purple-600 text-white rounded-full flex items-center justify-center text-xs">✓</span>}
