@@ -130,11 +130,13 @@ test('idempotência: mesmo hash reaproveita, hash diferente é conflito', () => 
   assert.equal(mesmoPayload({ payload_hash: hash }, fingerprint({ ...payload(), pagamento: { metodo: 'credito', parcelas: 1 } })), false);
 });
 
-test('token de acesso é base64url de 32 bytes; só o hash vai ao banco', () => {
-  const tokenGerado = newAccessToken();
+test('token de acesso é estável por pedido e só o hash vai ao banco', () => {
+  const publicId = '2f6e6f64-0f7e-4a5e-9d6f-2b4a5c6d7e8f';
+  const tokenGerado = newAccessToken(publicId);
+  assert.equal(tokenGerado, newAccessToken(publicId));
+  assert.notEqual(tokenGerado, newAccessToken('outro-public-id'));
   assert.equal(Buffer.from(tokenGerado, 'base64url').length, 32);
   assert.match(tokenGerado, /^[A-Za-z0-9_-]+$/);
-  assert.equal(hashToken(tokenGerado), hashToken(tokenGerado));
   assert.match(hashToken(tokenGerado), /^[0-9a-f]{64}$/);
   assert.notEqual(hashToken(tokenGerado), tokenGerado);
 });
@@ -144,13 +146,18 @@ test('getOrder: id fora do formato UUID vira 404 sem consultar o banco', async (
   assert.equal(await getOrder('nao-e-uuid', { token: 'token' }), null);
 });
 
-test('canAccess: token OU user_id dono; e-mail nunca autoriza', () => {
-  const pedido = { user_id: 'u1', access_token_hash: hashToken('token-secreto'), cliente_email: 'ana@x.com' };
+test('canAccess: token estável OU user_id dono; e-mail nunca autoriza', () => {
+  const publicId = '2f6e6f64-0f7e-4a5e-9d6f-2b4a5c6d7e8f';
+  const token = newAccessToken(publicId);
+  const pedido = { public_id: publicId, user_id: 'u1', access_token_hash: hashToken(token), cliente_email: 'ana@x.com' };
 
-  assert.equal(canAccess(pedido, { token: 'token-secreto' }), true);
+  assert.equal(canAccess(pedido, { token }), true);
   assert.equal(canAccess(pedido, { userId: 'u1' }), true);
   assert.equal(canAccess(pedido, { token: 'errado' }), false);
   assert.equal(canAccess(pedido, { userId: 'u2' }), false);
   assert.equal(canAccess(pedido, { email: 'ana@x.com' }), false);
   assert.equal(canAccess(pedido, {}), false);
+  // Token aleatório antigo continua valendo enquanto o hash bater
+  const antigo = { ...pedido, access_token_hash: hashToken('token-secreto') };
+  assert.equal(canAccess(antigo, { token: 'token-secreto' }), true);
 });

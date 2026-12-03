@@ -1,10 +1,11 @@
 // services/orders.js
 // Pedidos via PostgreSQL (Supabase)
 
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { splitInstallments, calculateTotalWithInstallments } from '../utils/installments.js';
 import { validateStock, decrementStock } from './catalog.js';
 import { query, getClient } from '../db/pool.js';
+import { env } from '../config/env.js';
 
 export const STATUS_INICIAL = 'aguardando_pagamento';
 
@@ -24,7 +25,9 @@ export function fingerprint(payload, userId = null) {
 }
 
 export const hashToken = (token) => createHash('sha256').update(token).digest('hex');
-export const newAccessToken = () => randomBytes(32).toString('base64url');
+/** Token estável por pedido: o mesmo public_id sempre gera o mesmo token. */
+export const newAccessToken = (publicId) => createHmac('sha256', env.orderTokenSecret)
+  .update(`order:${publicId}`).digest('base64url');
 
 /** Pedido completo a partir do banco; na versão pública só nome/cidade/estado */
 async function pedidoDoBanco(exec, row, publico = false) {
@@ -78,9 +81,6 @@ async function reaproveitar(anterior, hash, client = null) {
   if (!mesmoPayload(anterior, hash)) {
     return { success: false, conflict: true, error: 'Conflito de idempotência' };
   }
-  // Token em claro não fica no banco: gira um novo token a cada replay idempotente
-  const accessToken = newAccessToken();
-  const tokenHash = hashToken(accessToken);
   const own = !client;
   const exec = client ?? await getClient();
   try {
@@ -92,7 +92,9 @@ async function reaproveitar(anterior, hash, client = null) {
       if (own) await exec.query('ROLLBACK').catch(() => {});
       return { success: false, conflict: true, error: 'Conflito de idempotência' };
     }
-    await exec.query('UPDATE orders SET access_token_hash = $2 WHERE id = $1', [atual.id, tokenHash]);
+    // Mesmo token em todo replay: não invalida o comprovante de quem já recebeu
+    const accessToken = newAccessToken(atual.public_id ?? atual.id);
+    await exec.query('UPDATE orders SET access_token_hash = $2 WHERE id = $1', [atual.id, hashToken(accessToken)]);
     const pedido = await pedidoDoBanco(exec, atual);
     if (own) await exec.query('COMMIT');
     return { success: true, reused: true, pedido: { ...pedido, accessToken } };
@@ -149,8 +151,9 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
 
   // 4. Gera ID e token de acesso (o token em claro nunca vai para o banco)
   const pedidoId = `PED-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const publicId = randomUUID();
   const criadoEm = new Date().toISOString();
-  const accessToken = newAccessToken();
+  const accessToken = newAccessToken(publicId);
 
   // 5. Transação: baixa estoque + insere pedido + itens na mesma conexão
   const client = await getClient();
@@ -177,9 +180,9 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
         valor_parcela_cents, valor_ultima_parcela_cents, total_com_juros_cents,
         cliente_nome, cliente_email, cliente_whatsapp,
         endereco_cep, endereco_rua, endereco_numero, endereco_complemento,
-        endereco_bairro, endereco_cidade, endereco_estado, criado_em, user_id,
+        endereco_bairro, endereco_cidade, endereco_estado, criado_em, user_id, public_id,
         idempotency_key, payload_hash, access_token_hash
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
       RETURNING public_id`,
       [
         pedidoId, STATUS_INICIAL, totalComJuros, metodo, parcelas,
@@ -187,7 +190,7 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
         cliente.nome, cliente.email, cliente.whatsapp,
         endereco.cep, endereco.rua, endereco.numero, endereco.complemento || null,
         endereco.bairro, endereco.cidade, endereco.estado, criadoEm, userId,
-        idempotencyKey, hash, hashToken(accessToken)
+        publicId, idempotencyKey, hash, hashToken(accessToken)
       ]
     );
 
@@ -205,7 +208,7 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
     return {
       success: true,
       pedido: {
-        pedidoId: inserido.public_id ?? pedidoId,
+        pedidoId: inserido.public_id ?? publicId,
         status: STATUS_INICIAL,
         total: totalComJuros,
         itens: itensDetalhados,
@@ -240,6 +243,7 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
  */
 export function canAccess(order, { token, userId } = {}) {
   if (userId && order.user_id === userId) return true;
+  // O hash guardado é do token; aceita o determinístico e os aleatórios antigos
   return Boolean(token) && order.access_token_hash === hashToken(token);
 }
 
