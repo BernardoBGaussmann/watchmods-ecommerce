@@ -1,18 +1,125 @@
 // services/orders.js
 // Pedidos via PostgreSQL (Supabase)
 
+import { createHash, randomBytes } from 'node:crypto';
 import { splitInstallments, calculateTotalWithInstallments } from '../utils/installments.js';
 import { validateStock, decrementStock } from './catalog.js';
 import { query, getClient } from '../db/pool.js';
+
+export const STATUS_INICIAL = 'aguardando_pagamento';
+
+// JSON com chaves ordenadas: o mesmo carrinho gera o mesmo hash
+const estavel = (v) => JSON.stringify(v, (_, x) =>
+  x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]]))
+    : x);
+
+/** Hash determinístico do payload relevante + userId */
+export function fingerprint(payload, userId = null) {
+  const { itens, cliente, endereco, pagamento } = payload;
+  return createHash('sha256').update(estavel({
+    itens: [...itens].map(({ id, quantity }) => ({ id, quantity })).sort((a, b) => a.id.localeCompare(b.id)),
+    cliente, endereco, pagamento, userId
+  })).digest('hex');
+}
+
+export const hashToken = (token) => createHash('sha256').update(token).digest('hex');
+export const newAccessToken = () => randomBytes(32).toString('base64url');
+
+/** Pedido completo a partir do banco; na versão pública só nome/cidade/estado */
+async function pedidoDoBanco(exec, row, publico = false) {
+  const run = (sql, params) => (exec.query ? exec.query(sql, params) : exec(sql, params));
+  const { rows: items } = await run(
+    `SELECT watch_id as id, quantity, preco_unitario_cents as "precoUnitario", total_item_cents as "totalItem"
+     FROM order_items WHERE order_id = $1`,
+    [row.id]
+  );
+  const { rows: watches } = await run('SELECT id, name FROM watches WHERE id = ANY($1)', [items.map(i => i.id)]);
+  const nomes = Object.fromEntries(watches.map(w => [w.id, w.name]));
+
+  const comun = {
+    pedidoId: row.public_id ?? row.id,
+    status: row.status,
+    total: row.total_cents,
+    itens: items.map(i => ({
+      id: i.id, name: nomes[i.id] || '', quantity: i.quantity,
+      precoUnitario: i.precoUnitario, totalItem: i.totalItem
+    })),
+    parcelamento: {
+      metodo: row.metodo, parcelas: row.parcelas,
+      valorParcela: row.valor_parcela_cents,
+      valorUltimaParcela: row.valor_ultima_parcela_cents,
+      totalComJuros: row.total_com_juros_cents
+    },
+    criadoEm: row.criado_em
+  };
+
+  if (publico) return {
+    ...comun,
+    cliente: { nome: row.cliente_nome },
+    endereco: { cidade: row.endereco_cidade, estado: row.endereco_estado }
+  };
+
+  return {
+    ...comun,
+    cliente: { nome: row.cliente_nome, email: row.cliente_email, whatsapp: row.cliente_whatsapp },
+    endereco: {
+      cep: row.endereco_cep, rua: row.endereco_rua, numero: row.endereco_numero,
+      complemento: row.endereco_complemento, bairro: row.endereco_bairro,
+      cidade: row.endereco_cidade, estado: row.endereco_estado
+    }
+  };
+}
+
+export const mesmoPayload = (row, hash) => row.payload_hash === hash;
+
+/** Reutiliza pedido existente da mesma chave; nunca baixa estoque de novo */
+async function reaproveitar(anterior, hash, client = null) {
+  if (!mesmoPayload(anterior, hash)) {
+    return { success: false, conflict: true, error: 'Conflito de idempotência' };
+  }
+  // Token em claro não fica no banco: gira um novo token a cada replay idempotente
+  const accessToken = newAccessToken();
+  const tokenHash = hashToken(accessToken);
+  const own = !client;
+  const exec = client ?? await getClient();
+  try {
+    if (own) await exec.query('BEGIN');
+    const { rows: [atual] } = await exec.query(
+      'SELECT * FROM orders WHERE id = $1 FOR UPDATE', [anterior.id]
+    );
+    if (!atual || !mesmoPayload(atual, hash)) {
+      if (own) await exec.query('ROLLBACK').catch(() => {});
+      return { success: false, conflict: true, error: 'Conflito de idempotência' };
+    }
+    await exec.query('UPDATE orders SET access_token_hash = $2 WHERE id = $1', [atual.id, tokenHash]);
+    const pedido = await pedidoDoBanco(exec, atual);
+    if (own) await exec.query('COMMIT');
+    return { success: true, reused: true, pedido: { ...pedido, accessToken } };
+  } catch (e) {
+    if (own) await exec.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    if (own) exec.release();
+  }
+}
 
 /**
  * Cria pedido em transação
  * @param {Object} payload - itens, cliente, endereco, pagamento
  * @param {string|null} userId - sub do JWT quando o cliente está logado
- * @returns {Object} { success: boolean, errors?: string[], pedido?: Object }
+ * @param {string|null} idempotencyKey - chave do checkout
+ * @returns {Object} { success, pedido? (com accessToken na criação), reused?, conflict?, errors? }
  */
-export async function createOrder(payload, userId = null) {
+export async function createOrder(payload, userId = null, idempotencyKey = null) {
   const { itens, cliente, endereco, pagamento } = payload;
+  const hash = fingerprint(payload, userId);
+
+  // 0. Replay: devolve o pedido original antes de consultar estoque
+  if (idempotencyKey) {
+    const { rows: [anterior] } = await query('SELECT * FROM orders WHERE idempotency_key = $1', [idempotencyKey]);
+    if (anterior) return await reaproveitar(anterior, hash);
+  }
 
   // 1. Valida estoque
   const { valid, errors, watchesMap } = await validateStock(itens);
@@ -27,11 +134,8 @@ export async function createOrder(payload, userId = null) {
     const totalItem = precoUnitario * quantity;
     subtotal += totalItem;
     itensDetalhados.push({
-      id: watch.id,
-      name: watch.name,
-      quantity,
-      precoUnitario,
-      totalItem
+      id: watch.id, name: watch.name, quantity,
+      precoUnitario, totalItem
     });
   }
 
@@ -43,32 +147,47 @@ export async function createOrder(payload, userId = null) {
     ? splitInstallments(totalComJuros, parcelas)
     : { valorParcela: null, valorUltimaParcela: null };
 
-  // 4. Gera ID
+  // 4. Gera ID e token de acesso (o token em claro nunca vai para o banco)
   const pedidoId = `PED-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   const criadoEm = new Date().toISOString();
+  const accessToken = newAccessToken();
 
   // 5. Transação: baixa estoque + insere pedido + itens na mesma conexão
   const client = await getClient();
   try {
     await client.query('BEGIN');
 
+    if (idempotencyKey) {
+      const { rows: [anterior] } = await client.query(
+        'SELECT * FROM orders WHERE idempotency_key = $1 FOR UPDATE', [idempotencyKey]
+      );
+      if (anterior) {
+        const replay = await reaproveitar(anterior, hash, client);
+        await client.query('COMMIT');
+        return replay;
+      }
+    }
+
     await decrementStock(watchesMap, client);
 
     // orders
-    await client.query(
+    const { rows: [inserido] } = await client.query(
       `INSERT INTO orders (
         id, status, total_cents, metodo, parcelas,
         valor_parcela_cents, valor_ultima_parcela_cents, total_com_juros_cents,
         cliente_nome, cliente_email, cliente_whatsapp,
         endereco_cep, endereco_rua, endereco_numero, endereco_complemento,
-        endereco_bairro, endereco_cidade, endereco_estado, criado_em, user_id
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
+        endereco_bairro, endereco_cidade, endereco_estado, criado_em, user_id,
+        idempotency_key, payload_hash, access_token_hash
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
+      RETURNING public_id`,
       [
-        pedidoId, 'confirmado', totalComJuros, metodo, parcelas,
+        pedidoId, STATUS_INICIAL, totalComJuros, metodo, parcelas,
         valorParcela, valorUltimaParcela, totalComJuros,
         cliente.nome, cliente.email, cliente.whatsapp,
         endereco.cep, endereco.rua, endereco.numero, endereco.complemento || null,
-        endereco.bairro, endereco.cidade, endereco.estado, criadoEm, userId
+        endereco.bairro, endereco.cidade, endereco.estado, criadoEm, userId,
+        idempotencyKey, hash, hashToken(accessToken)
       ]
     );
 
@@ -82,89 +201,61 @@ export async function createOrder(payload, userId = null) {
     }
 
     await client.query('COMMIT');
+
+    return {
+      success: true,
+      pedido: {
+        pedidoId: inserido.public_id ?? pedidoId,
+        status: STATUS_INICIAL,
+        total: totalComJuros,
+        itens: itensDetalhados,
+        parcelamento: {
+          metodo,
+          parcelas: metodo === 'credito' ? parcelas : 1,
+          valorParcela,
+          valorUltimaParcela,
+          totalComJuros
+        },
+        cliente,
+        endereco,
+        criadoEm,
+        accessToken // único momento em que o token em claro é devolvido
+      }
+    };
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});
+    // Concorrência: outro request gravou a mesma chave entre o SELECT e o INSERT
+    if (idempotencyKey && e.code === '23505') {
+      const { rows: [anterior] } = await query('SELECT * FROM orders WHERE idempotency_key = $1', [idempotencyKey]);
+      if (anterior) return await reaproveitar(anterior, hash);
+    }
     throw e;
   } finally {
     client.release();
   }
-
-  return {
-    success: true,
-    pedido: {
-      pedidoId,
-      status: 'confirmado',
-      total: totalComJuros,
-      itens: itensDetalhados,
-      parcelamento: {
-        metodo,
-        parcelas: metodo === 'credito' ? parcelas : 1,
-        valorParcela,
-        valorUltimaParcela,
-        totalComJuros
-      },
-      cliente,
-      endereco,
-      criadoEm
-    }
-  };
 }
 
 /**
- * Diz se o pedido pode ser visto por e-mail (visitante) ou por user_id dono.
- * Nunca usa user_metadata: só o sub do token.
+ * Autoriza pelo token de acesso OU pelo user_id dono. Nunca por e-mail.
  */
-export function canAccess(order, { email, userId } = {}) {
+export function canAccess(order, { token, userId } = {}) {
   if (userId && order.user_id === userId) return true;
-  return Boolean(email) && String(order.cliente_email).toLowerCase() === String(email).trim().toLowerCase();
+  return Boolean(token) && order.access_token_hash === hashToken(token);
 }
 
 /**
- * Busca pedido por id, aceitando e-mail OU user_id dono como prova.
- * @returns {Object|null} Pedido público (sem e-mail/WhatsApp/endereço completo)
+ * Busca pedido pelo public_id com token OU user_id do dono.
+ * @returns {Object|null} Pedido público (sem dados pessoais, token ou hash)
  */
-export async function getOrder(pedidoId, { email, userId } = {}) {
-  if (!email && !userId) return null;
+export async function getOrder(publicId, { token, userId } = {}) {
+  // public_id é uuid: id malformado nunca chega ao Postgres (evita 500 de cast)
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(publicId)) return null;
+  if (!token && !userId) return null;
 
-  const { rows } = await query('SELECT * FROM orders WHERE id = $1', [pedidoId]);
-  if (!rows[0] || !canAccess(rows[0], { email, userId })) return null;
+  const { rows } = await query('SELECT * FROM orders WHERE public_id = $1', [publicId]);
+  if (!rows[0] || !canAccess(rows[0], { token, userId })) return null;
 
-  const o = rows[0];
-  const { rows: items } = await query(
-    `SELECT watch_id as id, quantity, preco_unitario_cents as "precoUnitario", total_item_cents as "totalItem"
-     FROM order_items WHERE order_id = $1`,
-    [pedidoId]
-  );
-
-  // Nomes dos relógios para o response
-  const { rows: watches } = await query(
-    `SELECT id, name FROM watches WHERE id = ANY($1)`,
-    [items.map(i => i.id)]
-  );
-  const nameMap = Object.fromEntries(watches.map(w => [w.id, w.name]));
-
-  return {
-    pedidoId: o.id,
-    status: o.status,
-    total: o.total_cents,
-    itens: items.map(i => ({
-      id: i.id,
-      name: nameMap[i.id] || '',
-      quantity: i.quantity,
-      precoUnitario: i.precoUnitario,
-      totalItem: i.totalItem
-    })),
-    parcelamento: {
-      metodo: o.metodo,
-      parcelas: o.parcelas,
-      valorParcela: o.valor_parcela_cents,
-      valorUltimaParcela: o.valor_ultima_parcela_cents,
-      totalComJuros: o.total_com_juros_cents
-    },
-    cliente: { nome: o.cliente_nome },
-    endereco: { cidade: o.endereco_cidade, estado: o.endereco_estado },
-    criadoEm: o.criado_em
-  };
+  return pedidoDoBanco(query, rows[0], true);
 }
 
 /**
@@ -173,7 +264,7 @@ export async function getOrder(pedidoId, { email, userId } = {}) {
  */
 export async function listOrdersByUser(userId) {
   const { rows } = await query(
-    `SELECT o.id, o.status, o.total_cents, o.criado_em, COALESCE(SUM(oi.quantity), 0)::int AS itens
+    `SELECT o.public_id, o.status, o.total_cents, o.criado_em, COALESCE(SUM(oi.quantity), 0)::int AS itens
      FROM orders o
      LEFT JOIN order_items oi ON oi.order_id = o.id
      WHERE o.user_id = $1
@@ -184,7 +275,7 @@ export async function listOrdersByUser(userId) {
   );
 
   return rows.map(r => ({
-    pedidoId: r.id,
+    pedidoId: r.public_id,
     status: r.status,
     total: r.total_cents,
     criadoEm: r.criado_em,

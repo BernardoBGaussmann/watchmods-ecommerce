@@ -1,5 +1,5 @@
 // tests/api.test.js
-// Testes HTTP (fastify.inject) — cria app Fastify com handlers mockados (sem DB real)
+// Testes HTTP (fastify.inject) — app com services mockados, sem DB real
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,199 +8,173 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { pedidoRequestSchema, pedidoResponseSchema, pedidoPublicoSchema } from '../schemas/pedidos.js';
-import { calculateTotalWithInstallments, splitInstallments } from '../utils/installments.js';
+import { errorHandler } from '../server.js';
 
 const erroSchema = {
   type: 'object',
   properties: { errors: { type: 'array', items: { type: 'string' } }, error: { type: 'string' }, requestId: { type: 'string' } }
 };
 
-const watchMock = (id, name, price, stock) => ({
-  id, name, price, stock, caseSize: '40mm', imageUrl: '', featured: false, movement: 'Automático'
+const KEY = 'chave-idempotencia-teste-123';
+
+const pedido = (overrides = {}) => ({
+  pedidoId: 'PED-123456-ABC123',
+  status: 'aguardando_pagamento',
+  accessToken: 'token-acesso-pedido',
+  total: 10000,
+  itens: [{ id: 'watch-1', name: 'Relógio', quantity: 1, precoUnitario: 10000, totalItem: 10000 }],
+  parcelamento: { metodo: 'pix', parcelas: 1, valorParcela: null, valorUltimaParcela: null, totalComJuros: 10000 },
+  cliente: { nome: 'Cliente Teste', email: 'cliente@example.com', whatsapp: '11999999999' },
+  endereco: { cep: '01310100', rua: 'Av. Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP' },
+  criadoEm: '2026-01-01T00:00:00.000Z',
+  ...overrides
 });
 
-function buildTestApp() {
+const corpo = (overrides = {}) => ({
+  itens: [{ id: 'watch-1', quantity: 1 }],
+  cliente: { nome: 'Cliente Teste', email: 'cliente@example.com', whatsapp: '11999999999' },
+  endereco: { cep: '01310100', rua: 'Av. Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP' },
+  pagamento: { metodo: 'pix' },
+  ...overrides
+});
+
+function buildTestApp({ createOrder = async () => ({ success: true, pedido: pedido(), reused: false }), getOrder = async () => null } = {}) {
   const app = Fastify({ logger: false, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } } });
-  
-  app.register(cors, { origin: 'http://localhost:5173', methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] });
+
+  app.register(cors, { origin: 'http://localhost:5173', allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Order-Access-Token'] });
   app.register(helmet);
-  app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
+  app.register(rateLimit, { global: false });
 
-  // Mock catalog state
-  const watches = [
-    watchMock('1', 'Submariner Black', 1250000, 5),
-    watchMock('2', 'GMT Master II Batman', 1480000, 3),
-    watchMock('3', 'Daytona White', 1890000, 2),
-    watchMock('4', 'Explorer II Polar', 980000, 7),
-    watchMock('5', 'Datejust Jubilee', 1120000, 4),
-    watchMock('6', 'Sea-Dweller Deepsea', 1650000, 1),
-  ];
-
-  const getWatchById = (id) => watches.find(w => w.id === id) || null;
-
-  const validateStock = (itens) => {
-    const errors = [];
-    const watchesMap = new Map();
-    for (const { id, quantity } of itens) {
-      const watch = getWatchById(id);
-      if (!watch) { errors.push(`Relógio "${id}" não encontrado no catálogo`); continue; }
-      watchesMap.set(id, { watch, quantity: (watchesMap.get(id)?.quantity ?? 0) + quantity });
-    }
-    for (const { watch, quantity } of watchesMap.values()) {
-      if (quantity > watch.stock) errors.push(`Estoque insuficiente para "${watch.name}" (disponível: ${watch.stock}, solicitado: ${quantity})`);
-    }
-    return { valid: errors.length === 0, errors, watchesMap };
-  };
-
-  // Mock orders state
-  let orders = new Map();
-
-  const createOrder = (payload) => {
-    const { itens, cliente, endereco, pagamento } = payload;
-    const { valid, errors, watchesMap } = validateStock(itens);
-    if (!valid) return { success: false, errors };
-
-    let subtotal = 0;
-    const itensDetalhados = [];
-    for (const { watch, quantity } of watchesMap.values()) {
-      const precoUnitario = watch.price;
-      const totalItem = precoUnitario * quantity;
-      subtotal += totalItem;
-      itensDetalhados.push({ id: watch.id, name: watch.name, quantity, precoUnitario, totalItem });
-    }
-    const { metodo, parcelas: parcelasCredito = 1 } = pagamento;
-    const parcelas = metodo === 'credito' ? parcelasCredito : 1;
-    const totalComJuros = metodo === 'credito' ? calculateTotalWithInstallments(subtotal, parcelas) : subtotal;
-    const { valorParcela, valorUltimaParcela } = metodo === 'credito'
-      ? splitInstallments(totalComJuros, parcelas)
-      : { valorParcela: null, valorUltimaParcela: null };
-    const pedidoId = `PED-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    const criadoEm = new Date().toISOString();
-
-    const pedido = {
-      pedidoId, status: 'confirmado', total: totalComJuros, itens: itensDetalhados,
-      parcelamento: { metodo, parcelas, valorParcela, valorUltimaParcela, totalComJuros },
-      cliente, endereco, criadoEm
-    };
-    orders.set(pedidoId, pedido);
-    return { success: true, pedido };
-  };
-
-  const getOrder = (id, email) => {
-    const pedido = orders.get(id);
-    const confere = pedido && pedido.cliente.email.trim().toLowerCase() === String(email).trim().toLowerCase();
-    if (!confere) return null;
-    const { cliente, endereco, ...resto } = pedido;
-    return { ...resto, cliente: { nome: cliente.nome }, endereco: { cidade: endereco.cidade, estado: endereco.estado } };
-  };
-
-  // POST /pedidos
   app.post('/pedidos', {
     config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
-    schema: { body: pedidoRequestSchema, response: { 201: pedidoResponseSchema, 400: erroSchema, 413: erroSchema, 429: erroSchema, 500: erroSchema } }
+    schema: {
+      body: pedidoRequestSchema,
+      headers: { type: 'object', required: ['idempotency-key'], properties: { 'idempotency-key': { type: 'string', minLength: 8, maxLength: 128 } } },
+      response: { 200: pedidoResponseSchema, 201: pedidoResponseSchema, 400: erroSchema, 409: erroSchema }
+    }
   }, async (request, reply) => {
-    const result = createOrder(request.body);
-    if (!result.success) return reply.code(400).send({ errors: result.errors, requestId: request.id });
-    return reply.code(201).send(result.pedido);
+    const result = await createOrder(request.body, null, request.headers['idempotency-key']);
+    if (!result.success) {
+      if (result.conflict) return reply.code(409).send({ error: result.error || 'Conflito de idempotência', requestId: request.id });
+      return reply.code(400).send({ errors: result.errors, requestId: request.id });
+    }
+    return reply.code(result.reused ? 200 : 201).send(result.pedido);
   });
 
-  // GET /pedidos/:id
   app.get('/pedidos/:id', {
     schema: {
-      params: { type: 'object', required: ['id'], additionalProperties: false, properties: { id: { type: 'string', minLength: 1, maxLength: 64 } } },
-      querystring: { type: 'object', required: ['email'], additionalProperties: false, properties: { email: { type: 'string', format: 'email', maxLength: 254 } } },
-      response: { 200: pedidoPublicoSchema, 400: erroSchema, 404: erroSchema, 429: erroSchema, 500: erroSchema }
+      params: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
+      headers: { type: 'object', properties: { 'x-order-access-token': { type: 'string' } } },
+      querystring: { type: 'object', additionalProperties: false, properties: { token: { type: 'string' } } },
+      response: { 200: pedidoPublicoSchema, 404: erroSchema }
     }
   }, async (request, reply) => {
-    const pedido = getOrder(request.params.id, request.query.email);
-    if (!pedido) return reply.code(404).send({ error: 'Pedido não encontrado', requestId: request.id });
-    return pedido;
+    const p = await getOrder(request.params.id, { token: request.headers['x-order-access-token'] || request.query.token, userId: null });
+    if (!p) return reply.code(404).send({ error: 'Pedido não encontrado', requestId: request.id });
+    return p;
   });
 
-  app.get('/health', async () => ({ status: 'ok' }));
-
-  app.setErrorHandler((error, request, reply) => {
-    if (error.validation) {
-      const TRADUCOES = {
-        required: v => `Campo obrigatório: ${v.params.missingProperty}`,
-        additionalProperties: v => `Campo não permitido: ${v.params.additionalProperty}`,
-        format: v => `Formato inválido: ${v.instancePath.slice(1)}`,
-        minLength: v => `Campo muito curto: ${v.instancePath.slice(1)}`,
-        maxLength: v => `Campo muito longo: ${v.instancePath.slice(1)}`,
-        minimum: v => `Valor abaixo do mínimo (${v.params.limit}): ${v.instancePath.slice(1)}`,
-        maximum: v => `Valor acima do máximo (${v.params.limit}): ${v.instancePath.slice(1)}`,
-        pattern: v => `Formato inválido: ${v.instancePath.slice(1)}`,
-        enum: v => `Valor inválido: ${v.instancePath.slice(1)}`,
-        type: v => `Tipo inválido: ${v.instancePath.slice(1)}`,
-        minItems: v => `Envie ao menos ${v.params.limit} item(ns)`,
-        maxItems: v => `Máximo de ${v.params.limit} item(ns)`
-      };
-      const descrever = v => TRADUCOES[v.keyword]?.(v) ?? `Requisição inválida: ${v.instancePath.slice(1) || 'body'}`;
-      return reply.code(400).send({ errors: error.validation.map(descrever), requestId: request.id });
-    }
-    if (error.statusCode === 413) return reply.code(413).send({ error: 'Payload muito grande', requestId: request.id });
-    if (error.statusCode === 429) return reply.code(429).send({ error: 'Muitas requisições. Tente novamente mais tarde.', requestId: request.id });
-    return reply.code(500).send({ error: 'Erro interno do servidor', requestId: request.id });
-  });
-
+  app.setErrorHandler(errorHandler);
   return app;
 }
 
-const app = await buildTestApp();
-test.after(() => app.close());
+const post = (app, body = corpo(), headers = {}) =>
+  app.inject({ method: 'POST', url: '/pedidos', headers: { 'idempotency-key': KEY, ...headers }, payload: body });
 
-const body = (extra = {}) => ({
-  itens: [{ id: '4', quantity: 1 }],
-  cliente: { nome: 'Ana', email: 'Ana@Example.com', whatsapp: '11999999999' },
-  endereco: { cep: '01001000', rua: 'Rua A', numero: '1', bairro: 'Centro', cidade: 'SP', estado: 'SP' },
-  pagamento: { metodo: 'pix' }, ...extra
+test('POST /pedidos responde 201 com status aguardando_pagamento e accessToken', async () => {
+  const app = buildTestApp();
+  const res = await post(app);
+  assert.equal(res.statusCode, 201);
+  const json = res.json();
+  assert.equal(json.status, 'aguardando_pagamento');
+  assert.ok(json.accessToken);
+  await app.close();
 });
 
-test('GET /pedidos/:id com e-mail correto devolve 200 sem dados pessoais', async () => {
-  const resPost = await app.inject({ method: 'POST', url: '/pedidos', payload: body() });
-  assert.equal(resPost.statusCode, 201);
-  const { pedidoId } = resPost.json();
-  const res = await app.inject({ method: 'GET', url: `/pedidos/${pedidoId}?email=ana@example.com` });
-  assert.equal(res.statusCode, 200);
-  const pedido = res.json();
-  assert.equal(pedido.pedidoId, pedidoId);
-  assert.deepEqual(Object.keys(pedido.cliente), ['nome']);
-  assert.deepEqual(Object.keys(pedido.endereco), ['cidade', 'estado']);
-  assert.equal(res.body.includes('ana@example.com'), false);
-  assert.equal(res.body.includes('01001000'), false);
-  assert.equal(res.body.includes('11999999999'), false);
+test('POST /pedidos sem Idempotency-Key é 400', async () => {
+  const app = buildTestApp();
+  const res = await app.inject({ method: 'POST', url: '/pedidos', payload: corpo() });
+  assert.equal(res.statusCode, 400);
+  await app.close();
 });
 
-test('e-mail errado e id inexistente devolvem o mesmo 404', async () => {
-  const resPost = await app.inject({ method: 'POST', url: '/pedidos', payload: body() });
-  const { pedidoId } = resPost.json();
-  const errado = await app.inject({ method: 'GET', url: `/pedidos/${pedidoId}?email=outra@example.com` });
-  const inexistente = await app.inject({ method: 'GET', url: '/pedidos/PED-000?email=ana@example.com' });
-  assert.equal(errado.statusCode, 404);
-  assert.equal(inexistente.statusCode, 404);
-  assert.equal(errado.json().error, 'Pedido não encontrado');
-  assert.equal(inexistente.json().error, 'Pedido não encontrado');
+test('POST /pedidos com chave curta é 400', async () => {
+  const app = buildTestApp();
+  const res = await post(app, corpo(), { 'idempotency-key': 'curta' });
+  assert.equal(res.statusCode, 400);
+  await app.close();
+});
+
+test('reuso de Idempotency-Key responde 200; conflito responde 409', async () => {
+  const app = buildTestApp({ createOrder: async () => ({ success: true, pedido: pedido(), reused: true }) });
+  assert.equal((await post(app)).statusCode, 200);
+  await app.close();
+
+  const conflito = buildTestApp({ createOrder: async () => ({ success: false, conflict: true, error: 'Conflito de idempotência' }) });
+  const res = await post(conflito);
+  assert.equal(res.statusCode, 409);
+  assert.equal(res.json().error, 'Conflito de idempotência');
+  await conflito.close();
+});
+
+test('falha de validação do service é 400 em pt-BR', async () => {
+  const app = buildTestApp({ createOrder: async () => ({ success: false, errors: ['Estoque insuficiente'] }) });
+  const res = await post(app);
+  assert.equal(res.statusCode, 400);
+  assert.deepEqual(res.json().errors, ['Estoque insuficiente']);
+  await app.close();
 });
 
 test('POST /pedidos com campo extra é 400 em pt-BR', async () => {
-  const res = await app.inject({ method: 'POST', url: '/pedidos', payload: { ...body(), extra: 1 } });
+  const app = buildTestApp();
+  const res = await post(app, corpo({ campoExtra: 1 }));
   assert.equal(res.statusCode, 400);
-  assert.match(res.json().errors[0], /Campo não permitido: extra/);
-  assert.ok(res.json().requestId);
+  assert.match(res.json().errors[0], /Campo não permitido/);
+  await app.close();
 });
 
 test('nome acima do maxLength é 400', async () => {
-  const res = await app.inject({
-    method: 'POST', url: '/pedidos',
-    payload: body({ cliente: { nome: 'a'.repeat(121), email: 'ana@example.com', whatsapp: '11999999999' } })
-  });
+  const app = buildTestApp();
+  const res = await post(app, corpo({ cliente: { ...corpo().cliente, nome: 'a'.repeat(121) } }));
   assert.equal(res.statusCode, 400);
-  assert.match(res.json().errors[0], /muito longo/);
+  await app.close();
 });
 
-test('pix com parcelas continua aceito (parcelas ignoradas, fator 1)', async () => {
-  const res = await app.inject({ method: 'POST', url: '/pedidos', payload: body({ pagamento: { metodo: 'pix', parcelas: 3 } }) });
+test('pix com parcelas continua aceito (parcelas são ignoradas no service)', async () => {
+  const app = buildTestApp();
+  const res = await post(app, corpo({ pagamento: { metodo: 'pix', parcelas: 12 } }));
   assert.equal(res.statusCode, 201);
-  assert.equal(res.json().parcelamento.parcelas, 1);
-  assert.equal(res.json().parcelamento.totalComJuros, res.json().total);
+  await app.close();
+});
+
+test('GET /pedidos/:id expõe schema público sem token/e-mail/endereço completo', () => {
+  assert.equal(pedidoPublicoSchema.properties.accessToken, undefined);
+  assert.deepEqual(Object.keys(pedidoPublicoSchema.properties.cliente.properties), ['nome']);
+  assert.deepEqual(Object.keys(pedidoPublicoSchema.properties.endereco.properties), ['cidade', 'estado']);
+});
+
+test('GET /pedidos/:id sem token e id inexistente devolvem 404 indistinto', async () => {
+  const app = buildTestApp();
+  const semToken = await app.inject({ method: 'GET', url: '/pedidos/id-inexistente' });
+  const comTokenErrado = await app.inject({ method: 'GET', url: '/pedidos/id-inexistente?token=abc' });
+  assert.equal(semToken.statusCode, 404);
+  assert.equal(comTokenErrado.statusCode, 404);
+  assert.equal(semToken.json().error, comTokenErrado.json().error);
+  await app.close();
+});
+
+test('GET /pedidos/:id aceita token por header e por query e remove dados sensíveis', async () => {
+  const getOrder = async (_id, { token }) => token === 'tok-ok' ? pedido() : null;
+  const app = buildTestApp({ getOrder });
+  const viaQuery = await app.inject({ method: 'GET', url: '/pedidos/abc?token=tok-ok' });
+  const viaHeader = await app.inject({ method: 'GET', url: '/pedidos/abc', headers: { 'x-order-access-token': 'tok-ok' } });
+  for (const res of [viaQuery, viaHeader]) {
+    assert.equal(res.statusCode, 200);
+    const json = res.json();
+    assert.equal(json.pedidoId, 'PED-123456-ABC123');
+    assert.equal(json.accessToken, undefined);
+    assert.equal(json.cliente.email, undefined);
+    assert.equal(json.endereco.rua, undefined);
+  }
+  await app.close();
 });

@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { splitInstallments, calculateTotalWithInstallments, calculateInstallments, INSTALLMENT_RATES } from '../utils/installments.js';
 import { pedidoResponseSchema } from '../schemas/pedidos.js';
+import { fingerprint, hashToken, newAccessToken, canAccess, mesmoPayload, getOrder, STATUS_INICIAL } from '../services/orders.js';
 
 test('pix: total é o preço base, sem juros (lógica no service)', () => {
   // No service: metodo === 'pix' => total = subtotal (sem chamar calculateTotalWithInstallments)
@@ -88,4 +89,68 @@ test('resposta público: apenas nome/cidade/estado no cliente/endereco', () => {
   const publico = { ...resto, cliente: { nome: cliente.nome }, endereco: { cidade: endereco.cidade, estado: endereco.estado } };
   assert.deepEqual(Object.keys(publico.cliente), ['nome']);
   assert.deepEqual(Object.keys(publico.endereco), ['cidade', 'estado']);
+});
+
+const payload = () => ({
+  itens: [{ id: '2', quantity: 1 }, { id: '1', quantity: 2 }],
+  cliente: { nome: 'Ana', email: 'ana@x.com', whatsapp: '11999999999' },
+  endereco: { cep: '01001000', rua: 'Rua A', numero: '1', bairro: 'Centro', cidade: 'SP', estado: 'SP' },
+  pagamento: { metodo: 'pix' }
+});
+
+test('pedido nasce aguardando_pagamento', () => {
+  assert.equal(STATUS_INICIAL, 'aguardando_pagamento');
+});
+
+test('fingerprint é determinístico: ordem dos itens e das chaves não muda o hash', () => {
+  const a = payload();
+  const b = {
+    pagamento: { metodo: 'pix' },
+    endereco: a.endereco,
+    cliente: a.cliente,
+    itens: [a.itens[1], a.itens[0]]
+  };
+  b.endereco = Object.fromEntries(Object.entries(a.endereco).reverse());
+  b.cliente = Object.fromEntries(Object.entries(a.cliente).reverse());
+
+  assert.equal(fingerprint(a), fingerprint(b));
+  assert.equal(fingerprint(a, 'user-1'), fingerprint(b, 'user-1'));
+});
+
+test('fingerprint muda com userId, pagamento e quantidade', () => {
+  assert.notEqual(fingerprint(payload()), fingerprint(payload(), 'user-1'));
+  assert.notEqual(fingerprint(payload(), 'user-1'), fingerprint(payload(), 'user-2'));
+  assert.notEqual(fingerprint(payload()), fingerprint({ ...payload(), pagamento: { metodo: 'credito', parcelas: 2 } }));
+  assert.notEqual(fingerprint(payload()), fingerprint({ ...payload(), itens: [{ id: '2', quantity: 2 }, { id: '1', quantity: 2 }] }));
+});
+
+test('idempotência: mesmo hash reaproveita, hash diferente é conflito', () => {
+  const hash = fingerprint(payload());
+  assert.equal(mesmoPayload({ payload_hash: hash }, hash), true);
+  assert.equal(mesmoPayload({ payload_hash: hash }, fingerprint({ ...payload(), pagamento: { metodo: 'credito', parcelas: 1 } })), false);
+});
+
+test('token de acesso é base64url de 32 bytes; só o hash vai ao banco', () => {
+  const tokenGerado = newAccessToken();
+  assert.equal(Buffer.from(tokenGerado, 'base64url').length, 32);
+  assert.match(tokenGerado, /^[A-Za-z0-9_-]+$/);
+  assert.equal(hashToken(tokenGerado), hashToken(tokenGerado));
+  assert.match(hashToken(tokenGerado), /^[0-9a-f]{64}$/);
+  assert.notEqual(hashToken(tokenGerado), tokenGerado);
+});
+
+test('getOrder: id fora do formato UUID vira 404 sem consultar o banco', async () => {
+  assert.equal(await getOrder('PED-123', { token: 'token' }), null);
+  assert.equal(await getOrder('nao-e-uuid', { token: 'token' }), null);
+});
+
+test('canAccess: token OU user_id dono; e-mail nunca autoriza', () => {
+  const pedido = { user_id: 'u1', access_token_hash: hashToken('token-secreto'), cliente_email: 'ana@x.com' };
+
+  assert.equal(canAccess(pedido, { token: 'token-secreto' }), true);
+  assert.equal(canAccess(pedido, { userId: 'u1' }), true);
+  assert.equal(canAccess(pedido, { token: 'errado' }), false);
+  assert.equal(canAccess(pedido, { userId: 'u2' }), false);
+  assert.equal(canAccess(pedido, { email: 'ana@x.com' }), false);
+  assert.equal(canAccess(pedido, {}), false);
 });

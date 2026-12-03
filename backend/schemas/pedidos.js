@@ -63,7 +63,8 @@ export const pedidoResponseSchema = {
   type: 'object',
   properties: {
     pedidoId: { type: 'string' },
-    status: { type: 'string', enum: ['confirmado'] },
+    status: { type: 'string', enum: ['aguardando_pagamento', 'confirmado'] },
+    accessToken: { type: 'string' },
     total: { type: 'integer', minimum: 0 },
     itens: {
       type: 'array',
@@ -114,11 +115,12 @@ export const pedidoResponseSchema = {
   required: ['pedidoId', 'status', 'total', 'itens', 'parcelamento', 'cliente', 'endereco', 'criadoEm']
 };
 
-// Resposta pública do GET /pedidos/:id: sem e-mail, WhatsApp ou endereço completo
+// Resposta pública do GET /pedidos/:id: sem e-mail, WhatsApp, token ou endereço completo
+const { accessToken: _token, ...propsSemToken } = pedidoResponseSchema.properties;
 export const pedidoPublicoSchema = {
   ...pedidoResponseSchema,
   properties: {
-    ...pedidoResponseSchema.properties,
+    ...propsSemToken,
     cliente: { type: 'object', required: ['nome'], properties: { nome: { type: 'string' } } },
     endereco: { type: 'object', required: ['cidade', 'estado'], properties: { cidade: { type: 'string' }, estado: { type: 'string' } } }
   }

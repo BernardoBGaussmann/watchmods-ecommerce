@@ -29,10 +29,28 @@ const TRADUCOES = {
 const descrever = v =>
   TRADUCOES[v.keyword]?.(v) ?? `Requisição inválida: ${v.instancePath.slice(1) || 'body'}`;
 
-export function buildApp(opts = {}) {
-  const app = Fastify({ logger: true, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
+// Nunca logar PII: headers/query sensíveis e payload de cliente/endereço
+const logger = {
+  redact: {
+    paths: [
+      'req.headers.authorization', 'req.headers["x-order-access-token"]',
+      'req.query.token', 'req.query.email',
+      'req.body.cliente', 'req.body.endereco', 'body.cliente', 'body.endereco'
+    ],
+    censor: '[Redacted]'
+  },
+  serializers: {
+    req: req => ({ method: req.method, url: req.url?.split('?')[0], host: req.hostname })
+  }
+};
 
-  app.register(cors, { origin: env.corsOrigins, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type', 'Authorization'] });
+export function buildApp(opts = {}) {
+  const app = Fastify({ logger, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
+
+  app.register(cors, {
+    origin: env.corsOrigins, methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Order-Access-Token']
+  });
   app.register(helmet);
   app.register(rateLimit, {
     max: 100,
@@ -48,21 +66,23 @@ export function buildApp(opts = {}) {
 
   app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
 
-  app.setErrorHandler((error, request, reply) => {
-    if (error.validation) {
-      return reply.code(400).send({ errors: error.validation.map(descrever), requestId: request.id });
-    }
-    if (error.statusCode === 413) {
-      return reply.code(413).send({ error: 'Payload muito grande', requestId: request.id });
-    }
-    if (error.statusCode === 429) {
-      return reply.code(429).send({ error: 'Muitas requisições. Tente novamente mais tarde.', requestId: request.id });
-    }
-    request.log.error(error);
-    return reply.code(500).send({ error: 'Erro interno do servidor', requestId: request.id });
-  });
+  app.setErrorHandler(errorHandler);
 
   return app;
+}
+
+export function errorHandler(error, request, reply) {
+  if (error.validation) {
+    return reply.code(400).send({ errors: error.validation.map(descrever), requestId: request.id });
+  }
+  if (error.statusCode === 413) {
+    return reply.code(413).send({ error: 'Payload muito grande', requestId: request.id });
+  }
+  if (error.statusCode === 429) {
+    return reply.code(429).send({ error: 'Muitas requisições. Tente novamente mais tarde.', requestId: request.id });
+  }
+  request.log.error(error);
+  return reply.code(500).send({ error: 'Erro interno do servidor', requestId: request.id });
 }
 
 async function start() {
@@ -71,7 +91,7 @@ async function start() {
     await app.listen({ port: env.port, host: '0.0.0.0' });
     console.log(`🚀 Backend rodando em http://localhost:${env.port}`);
     console.log(`📋 Catálogo: GET http://localhost:${env.port}/relogios`);
-    console.log(`📦 Pedidos:  POST http://localhost:${env.port}/pedidos | GET /pedidos/:id?email=`);
+    console.log(`📦 Pedidos:  POST http://localhost:${env.port}/pedidos | GET /pedidos/:id (token)`);
   } catch (err) {
     app.log.error(err);
     process.exit(1);
