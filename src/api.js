@@ -73,3 +73,77 @@ export async function createOrder(payload, idempotencyKey) {
   if (!res.ok) await throwApiError(res, 'Falha ao criar pedido');
   return res.json();
 }
+
+/** Monta a query string ignorando valores vazios. */
+function query(params) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== '' && value !== undefined && value !== null) search.set(key, value);
+  }
+  return search.toString();
+}
+
+/** Requisição às rotas /api/admin/* com o Bearer do Supabase (nunca em localStorage). */
+async function adminFetch(path, { method = 'GET', body } = {}) {
+  const res = await fetch(`${API_BASE}/api/admin${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  if (!res.ok) await throwApiError(res, 'Falha na operação administrativa');
+  return res.status === 204 ? null : res.json();
+}
+
+/** GET /api/admin/me — libera a rota /admin quando role + active. */
+export function adminMe() {
+  return adminFetch('/me');
+}
+
+export function adminListOrders({ status = '', q = '', page = 1, limit = 20 } = {}) {
+  return adminFetch(`/pedidos?${query({ status, q, page, limit })}`);
+}
+
+export function adminGetOrder(publicId) {
+  return adminFetch(`/pedidos/${encodeURIComponent(publicId)}`);
+}
+
+export function adminPayOrder(publicId) {
+  return adminFetch(`/pedidos/${encodeURIComponent(publicId)}/pagar`, { method: 'POST' });
+}
+
+export function adminCancelOrder(publicId, { motivo, devolverEstoque }) {
+  return adminFetch(`/pedidos/${encodeURIComponent(publicId)}/cancelar`, {
+    method: 'POST',
+    body: { motivo, devolverEstoque }
+  });
+}
+
+export function adminReturnOrder(publicId, { motivo, voltarAoEstoque }) {
+  return adminFetch(`/pedidos/${encodeURIComponent(publicId)}/devolver`, {
+    method: 'POST',
+    body: { motivo, voltarAoEstoque }
+  });
+}
+
+export function adminListWatches({ includeInactive = true, page = 1, limit = 20 } = {}) {
+  return adminFetch(`/relogios?${query({ includeInactive, page, limit })}`);
+}
+
+export function adminCreateWatch(body) {
+  return adminFetch('/relogios', { method: 'POST', body });
+}
+
+export function adminUpdateWatch(id, body) {
+  return adminFetch(`/relogios/${encodeURIComponent(id)}`, { method: 'PATCH', body });
+}
+
+export function adminAdjustStock(id, { delta, motivo }) {
+  return adminFetch(`/relogios/${encodeURIComponent(id)}/estoque`, {
+    method: 'POST',
+    body: { delta, motivo }
+  });
+}
+
+export function adminListAudit({ action = '', entityType = '', page = 1, limit = 20 } = {}) {
+  return adminFetch(`/audit?${query({ action, entityType, page, limit })}`);
+}
