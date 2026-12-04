@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { adminCreateWatch, adminListWatches, adminUpdateWatch } from '../../api.js';
+import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import Modal from '../../components/admin/Modal';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
@@ -97,13 +97,54 @@ function WatchFormModal({ watch, onClose, onSaved }) {
   );
 }
 
-/** Relógios: listar, criar, editar e desativar. */
+/** Ajuste manual de estoque com motivo obrigatório. */
+function StockModal({ watch, onClose, onSaved }) {
+  const [delta, setDelta] = useState('');
+  const [motivo, setMotivo] = useState('');
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const value = Number(delta);
+    if (!Number.isInteger(value) || value === 0) { setError('Informe um ajuste inteiro diferente de 0.'); return; }
+    if (motivo.trim().length < 3) { setError('Informe o motivo (mín. 3 caracteres).'); return; }
+    setSaving(true);
+    setError(null);
+    try {
+      await adminAdjustStock(watch.id, { delta: value, motivo: motivo.trim() });
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={`Estoque — ${watch.name}`} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400">Estoque atual: <strong className="text-gray-900 dark:text-white">{watch.stock}</strong></p>
+        <Field label="Ajuste (use negativo para baixar) *"><input type="number" value={delta} onChange={(event) => setDelta(event.target.value)} className={INPUT} required /></Field>
+        <Field label="Motivo *"><textarea value={motivo} onChange={(event) => setMotivo(event.target.value)} rows={3} className={INPUT} required /></Field>
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className={BTN_GHOST}>Voltar</button>
+          <button type="submit" disabled={saving} className={BTN_PRIMARY}>{saving ? 'Salvando...' : 'Ajustar'}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Relógios: listar, criar, editar, desativar e ajustar estoque. */
 export default function AdminWatches() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
   const [formFor, setFormFor] = useState(null); // null = fechado; {} = novo; watch = edição
+  const [stockFor, setStockFor] = useState(null);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -116,6 +157,7 @@ export default function AdminWatches() {
 
   const saved = (message) => {
     setFormFor(null);
+    setStockFor(null);
     setNotice(message);
     setReload((n) => n + 1);
   };
@@ -170,6 +212,7 @@ export default function AdminWatches() {
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-2">
                         <button onClick={() => setFormFor(watch)} className={BTN_GHOST}>Editar</button>
+                        <button onClick={() => setStockFor(watch)} className={BTN_GHOST}>Estoque</button>
                         <button onClick={() => toggleActive(watch)} className={watch.active === false ? BTN_PRIMARY : BTN_DANGER}>
                           {watch.active === false ? 'Reativar' : 'Desativar'}
                         </button>
@@ -196,6 +239,9 @@ export default function AdminWatches() {
 
       {formFor && (
         <WatchFormModal watch={formFor} onClose={() => setFormFor(null)} onSaved={() => saved('Relógio salvo.')} />
+      )}
+      {stockFor && (
+        <StockModal watch={stockFor} onClose={() => setStockFor(null)} onSaved={() => saved('Estoque ajustado.')} />
       )}
     </div>
   );
