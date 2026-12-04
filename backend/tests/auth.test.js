@@ -11,6 +11,9 @@ process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_JWT_SECRET = SECRET;
 
 const { pedidosRoutes } = await import('../routes/pedidos.js');
+const { adminRoutes } = await import('../routes/admin.js');
+const { requireAdmin, httpError } = await import('../lib/adminAuth.js');
+const { errorHandler, loggerOptions } = await import('../server.js');
 
 const ISSUER = 'https://example.supabase.co/auth/v1';
 const USER = '11111111-1111-4111-8111-111111111111';
@@ -194,4 +197,186 @@ test('pedido de outro é indistinguível de inexistente (mesmo body 404)', async
   assert.equal(outro.json().error, inexistente.json().error);
   assert.ok(outro.json().requestId);
   await app.close();
+});
+
+// --- Admin MVP ---
+
+const ADMIN = '44444444-4444-4444-8444-444444444444';
+const CLIENTE = '55555555-5555-4555-8555-555555555555';
+const CRIADO = '2026-01-01T00:00:00.000Z';
+
+const adminAtivo = async (userId) => userId === ADMIN ? { role: 'superadmin', active: true } : null;
+
+const listaPedidos = {
+  pedidos: [{ pedidoId: 'PED-1', status: 'pago', total: 10000, criadoEm: CRIADO, itens: 2, clienteNome: 'Ana', cliente: { email: 'ana@example.com' } }],
+  total: 1, page: 1, limit: 20
+};
+
+const detalhePedido = {
+  pedidoId: 'PED-1', status: 'pago', total: 10000, criadoEm: CRIADO,
+  itens: [{ id: 'w1', name: 'Relógio', quantity: 1, precoUnitario: 10000, totalItem: 10000 }],
+  cliente: { nome: 'Ana', email: 'ana@example.com', whatsapp: '11999999999' },
+  endereco: { cep: '01310100', rua: 'Av. Paulista', numero: '1', bairro: 'Centro', cidade: 'SP', estado: 'SP' },
+  parcelamento: { metodo: 'pix', parcelas: 1 },
+  historico: [{ de: 'aguardando_pagamento', para: 'pago', motivo: null, estoqueDevolvido: false, adminUserId: ADMIN, criadoEm: CRIADO }]
+};
+
+const adminDeps = (over = {}) => ({
+  listAdminOrders: async () => listaPedidos,
+  getAdminOrder: async () => detalhePedido,
+  transitionStatus: async (id, para, opts = {}) => ({
+    pedidoId: id, status: para, estoqueDevolvido: opts.devolverEstoque === true
+  }),
+  listAudit: async () => ({ eventos: [], total: 0, page: 1, limit: 20 }),
+  listAdminWatches: async () => ({ relogios: [{ id: 'w1', name: 'Relógio', priceCents: 10000, caseSize: '40mm', imageUrl: 'https://x/y.jpg', stock: 5, featured: false, active: true }], total: 1, page: 1, limit: 20 }),
+  createWatch: async (body) => ({ id: 'w1', ...body }),
+  updateWatch: async (id, body) => ({ id, ...body }),
+  adjustStock: async (id, dados) => ({
+    relogio: { id, stock: 5 + dados.delta },
+    movimento: { id: 1, watchId: id, delta: dados.delta, motivo: dados.motivo }
+  }),
+  ...over
+});
+
+const appAdmin = (deps = {}) => {
+  const app = Fastify({ logger: false });
+  app.register(adminRoutes, {
+    requireAdmin: (request) => requireAdmin(request, { findAdmin: adminAtivo }),
+    ...deps
+  });
+  app.setErrorHandler(errorHandler);
+  return app;
+};
+
+test('admin: visitante 401, cliente 403, admin 200 em /api/admin/me', async () => {
+  const app = appAdmin(adminDeps());
+  const sem = await app.inject({ method: 'GET', url: '/api/admin/me' });
+  const cliente = await app.inject({ method: 'GET', url: '/api/admin/me', headers: await auth(CLIENTE) });
+  const admin = await app.inject({ method: 'GET', url: '/api/admin/me', headers: await auth(ADMIN) });
+  assert.equal(sem.statusCode, 401);
+  assert.equal(cliente.statusCode, 403);
+  assert.equal(admin.statusCode, 200);
+  assert.deepEqual(admin.json(), { role: 'superadmin', active: true });
+  await app.close();
+});
+
+test('admin: lista sem PII, detalhe com PII e histórico', async () => {
+  const app = appAdmin(adminDeps());
+  const headers = await auth(ADMIN);
+  const lista = await app.inject({ method: 'GET', url: '/api/admin/pedidos?status=pago&page=1&limit=20', headers });
+  assert.equal(lista.statusCode, 200);
+  assert.equal(lista.json().pedidos[0].clienteEmail, undefined);
+  assert.equal(lista.json().pedidos[0].cliente, undefined);
+
+  const detalhe = await app.inject({ method: 'GET', url: '/api/admin/pedidos/PED-1', headers });
+  assert.equal(detalhe.statusCode, 200);
+  assert.equal(detalhe.json().cliente.email, 'ana@example.com');
+  assert.equal(detalhe.json().endereco.rua, 'Av. Paulista');
+  assert.equal(detalhe.json().historico[0].para, 'pago');
+  await app.close();
+});
+
+test('admin: pagar, cancelar com estoque e devolver respondem 200', async () => {
+  const chamadas = [];
+  const app = appAdmin(adminDeps({
+    transitionStatus: async (id, para, opts) => {
+      chamadas.push({ id, para, opts });
+      return { pedidoId: id, status: para, estoqueDevolvido: opts.devolverEstoque === true };
+    }
+  }));
+  const headers = await auth(ADMIN);
+
+  assert.equal((await app.inject({ method: 'POST', url: '/api/admin/pedidos/PED-1/pagar', headers })).statusCode, 200);
+  const cancelar = await app.inject({
+    method: 'POST', url: '/api/admin/pedidos/PED-1/cancelar', headers,
+    payload: { motivo: 'cliente desistiu', devolverEstoque: true }
+  });
+  const devolver = await app.inject({
+    method: 'POST', url: '/api/admin/pedidos/PED-1/devolver', headers,
+    payload: { motivo: 'produto devolvido', voltarAoEstoque: false }
+  });
+
+  assert.equal(cancelar.statusCode, 200);
+  assert.equal(cancelar.json().estoqueDevolvido, true);
+  assert.equal(devolver.statusCode, 200);
+  assert.equal(devolver.json().estoqueDevolvido, false);
+  assert.equal(chamadas[0].opts.adminUserId, ADMIN);
+  assert.equal(chamadas[1].opts.motivo, 'cliente desistiu');
+  assert.equal(chamadas[1].opts.devolverEstoque, true);
+  await app.close();
+});
+
+test('admin: transição inválida e dupla devolução -> 409 com requestId', async () => {
+  let devolucoes = 0;
+  const app = appAdmin(adminDeps({
+    transitionStatus: async (id, para) => {
+      if (para === 'devolvido' && ++devolucoes === 2) throw httpError(409, 'Estoque já devolvido');
+      return { pedidoId: id, status: 'devolvido', estoqueDevolvido: true };
+    }
+  }));
+  const headers = await auth(ADMIN);
+  const body = { motivo: 'produto voltou', voltarAoEstoque: true };
+
+  assert.equal((await app.inject({ method: 'POST', url: '/api/admin/pedidos/PED-1/devolver', headers, payload: body })).statusCode, 200);
+  const segunda = await app.inject({ method: 'POST', url: '/api/admin/pedidos/PED-1/devolver', headers, payload: body });
+  assert.equal(segunda.statusCode, 409);
+  assert.equal(segunda.json().error, 'Estoque já devolvido');
+  assert.ok(segunda.json().requestId);
+  await app.close();
+});
+
+test('admin: motivo ausente é 400', async () => {
+  const app = appAdmin(adminDeps());
+  const res = await app.inject({
+    method: 'POST', url: '/api/admin/pedidos/PED-1/cancelar',
+    headers: await auth(ADMIN), payload: { devolverEstoque: true }
+  });
+  assert.equal(res.statusCode, 400);
+  assert.match(res.json().errors[0], /motivo/);
+  await app.close();
+});
+
+test('admin: catálogo, estoque e auditoria respondem 200/201', async () => {
+  const app = appAdmin(adminDeps());
+  const headers = await auth(ADMIN);
+  const relogio = { name: 'Relógio', priceCents: 10000, caseSize: '40mm', imageUrl: 'https://x/y.jpg', stock: 5, featured: false };
+
+  const criado = await app.inject({ method: 'POST', url: '/api/admin/relogios', headers, payload: relogio });
+  const lista = await app.inject({ method: 'GET', url: '/api/admin/relogios?includeInactive=true', headers });
+  const patch = await app.inject({ method: 'PATCH', url: '/api/admin/relogios/w1', headers, payload: { active: false } });
+  const estoque = await app.inject({ method: 'POST', url: '/api/admin/relogios/w1/estoque', headers, payload: { delta: 2, motivo: 'reposição' } });
+  const audit = await app.inject({ method: 'GET', url: '/api/admin/audit?action=pedido.pagar', headers });
+
+  assert.equal(criado.statusCode, 201);
+  assert.equal(criado.json().relogio.name, 'Relógio');
+  assert.equal(lista.statusCode, 200);
+  assert.equal(patch.statusCode, 200);
+  assert.equal(estoque.statusCode, 200);
+  assert.equal(estoque.json().movimento.delta, 2);
+  assert.equal(audit.statusCode, 200);
+  await app.close();
+});
+
+test('admin: imagem sem https é 400 e delta zero é 400', async () => {
+  const app = appAdmin(adminDeps());
+  const headers = await auth(ADMIN);
+  const imagem = await app.inject({
+    method: 'POST', url: '/api/admin/relogios', headers,
+    payload: { name: 'Relógio', priceCents: 10000, caseSize: '40mm', imageUrl: 'http://x/y.jpg', stock: 5, featured: false }
+  });
+  const delta = await app.inject({
+    method: 'POST', url: '/api/admin/relogios/w1/estoque', headers,
+    payload: { delta: 0, motivo: 'teste' }
+  });
+  assert.equal(imagem.statusCode, 400);
+  assert.equal(delta.statusCode, 400);
+  await app.close();
+});
+
+test('logger não loga corpo/query e remove query string da URL', () => {
+  assert.ok(loggerOptions.redact.paths.includes('req.body'));
+  assert.ok(loggerOptions.redact.paths.includes('req.query'));
+  const req = loggerOptions.serializers.req({ method: 'POST', url: '/api/admin/pedidos/PED-1/cancelar?token=abc', hostname: 'localhost' });
+  assert.equal(req.url, '/api/admin/pedidos/PED-1/cancelar');
+  assert.equal(req.body, undefined);
 });
