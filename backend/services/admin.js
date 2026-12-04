@@ -1,0 +1,234 @@
+// services/admin.js
+// Pedidos do painel admin: transições atômicas, devolução de estoque e auditoria
+import { query } from '../db/pool.js';
+import { withTx } from './tx.js';
+
+export const erro = (statusCode, message) => Object.assign(new Error(message), { statusCode });
+
+const TRANSICOES = {
+  pago:      { de: ['aguardando_pagamento'],            campo: 'pago_em' },
+  cancelado: { de: ['aguardando_pagamento', 'pago'],    campo: 'cancelado_em' },
+  devolvido: { de: ['pago'],                            campo: 'devolvido_em' }
+};
+
+/** Regra pura status atual -> status destino; pagar repetido é idempotente. */
+export function transicao(status, para) {
+  const t = TRANSICOES[para];
+  if (!t) return { ok: false, erro: 'Status inválido' };
+  if (status === 'pago' && para === 'pago') return { ok: true, idempotente: true, para };
+  if (!t.de.includes(status)) return { ok: false, erro: `Não é possível mudar de "${status}" para "${para}"` };
+  return { ok: true, para, campo: t.campo };
+}
+
+export const motivoValido = (motivo) => typeof motivo === 'string' && motivo.trim().length > 0;
+
+/** Auditoria append-only. */
+export async function writeAudit(exec, {
+  adminUserId, action, entityType, entityId, before, after, ip, userAgent
+}) {
+  await exec.query(
+    `INSERT INTO admin_audit_log (admin_user_id, action, entity_type, entity_id, before, after, ip, user_agent)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [adminUserId ?? null, action, entityType, entityId ?? null,
+      before === undefined ? null : JSON.stringify(before),
+      after === undefined ? null : JSON.stringify(after),
+      ip ?? null, userAgent ?? null]
+  );
+}
+
+const jaDevolveu = async (exec, orderId) => {
+  const { rows: [r] } = await exec.query(
+    'SELECT EXISTS (SELECT 1 FROM order_status_history WHERE order_id = $1 AND estoque_devolvido) AS ja',
+    [orderId]
+  );
+  return r.ja;
+};
+
+/** Devolve ao estoque só relógios ativos e registra a movimentação. */
+export async function devolverEstoque(exec, orderId, motivo, adminUserId = null) {
+  const { rows: itens } = await exec.query(
+    'SELECT watch_id, quantity FROM order_items WHERE order_id = $1', [orderId]
+  );
+
+  let devolvidos = 0;
+  for (const { watch_id, quantity } of itens) {
+    const { rowCount } = await exec.query(
+      'UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1 AND active = true',
+      [watch_id, quantity]
+    );
+    if (!rowCount) continue;
+    devolvidos++;
+    await exec.query(
+      'INSERT INTO stock_movements (watch_id, delta, motivo, admin_user_id) VALUES ($1,$2,$3,$4)',
+      [watch_id, quantity, motivo, adminUserId ?? null]
+    );
+  }
+  return itens.length > 0 && devolvidos === itens.length;
+}
+
+/**
+ * Pagar/cancelar/devolver em transação.
+ * `opts.devolverEstoque` vale para cancelar e devolver (a rota mapeia voltarAoEstoque).
+ */
+export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
+  const { motivo, devolverEstoque: devolver, adminUserId, ip, userAgent } = opts;
+
+  if (para !== 'pago' && !motivoValido(motivo)) throw erro(400, 'Motivo obrigatório');
+  if (para === 'cancelado' && devolver !== true)
+    throw erro(409, 'Pedido já enviado: use "Registrar devolução"');
+
+  return withTx(async (exec) => {
+    const { rows: [pedido] } = await exec.query(
+      'SELECT * FROM orders WHERE public_id = $1 FOR UPDATE', [publicId]
+    );
+    if (!pedido) throw erro(404, 'Pedido não encontrado');
+
+    const t = transicao(pedido.status, para);
+    if (!t.ok) throw erro(409, t.erro);
+    if (t.idempotente) {
+      return { pedidoId: pedido.public_id, status: para, estoqueDevolvido: false };
+    }
+
+    if (devolver === true && await jaDevolveu(exec, pedido.id))
+      throw erro(409, 'Estoque já devolvido para este pedido');
+
+    const motivoLimpo = motivoValido(motivo) ? motivo.trim() : null;
+    await exec.query(
+      `UPDATE orders SET status = $2, ${t.campo} = now() WHERE id = $1`,
+      [pedido.id, para]
+    );
+
+    const devolvido = devolver === true
+      ? await devolverEstoque(exec, pedido.id, motivoLimpo, adminUserId)
+      : false;
+
+    await exec.query(
+      `INSERT INTO order_status_history
+         (order_id, de_status, para_status, motivo, estoque_devolvido, admin_user_id)
+       VALUES ($1,$2,$3,$4,$5,$6)`,
+      [pedido.id, pedido.status, para, motivoLimpo, devolvido, adminUserId ?? null]
+    );
+
+    await writeAudit(exec, {
+      adminUserId, ip, userAgent, action: `pedido.${para}`, entityType: 'order',
+      entityId: pedido.public_id, before: { status: pedido.status },
+      after: { status: para, estoqueDevolvido: devolvido }
+    });
+
+    return { pedidoId: pedido.public_id, status: para, estoqueDevolvido: devolvido };
+  }, db);
+}
+
+export async function listAdminOrders({ status, q, page = 1, limit = 20 } = {}, { db } = {}) {
+  const p = Math.max(1, Number(page) || 1);
+  const l = Math.min(100, Math.max(1, Number(limit) || 20));
+  const where = [];
+  const params = [];
+
+  if (status) { params.push(status); where.push(`o.status = $${params.length}`); }
+  if (q) {
+    params.push(`%${q}%`);
+    where.push(`(o.cliente_nome ILIKE $${params.length} OR o.public_id::text ILIKE $${params.length} OR o.id ILIKE $${params.length})`);
+  }
+  params.push(l, (p - 1) * l);
+
+  const run = db ? (sql, args) => db.query(sql, args) : query;
+  const { rows } = await run(
+    `SELECT o.public_id, o.status, o.total_cents, o.criado_em, o.cliente_nome,
+            COALESCE(SUM(oi.quantity), 0)::int AS itens, COUNT(*) OVER()::int AS total
+     FROM orders o
+     LEFT JOIN order_items oi ON oi.order_id = o.id
+     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+     GROUP BY o.id
+     ORDER BY o.criado_em DESC
+     LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params
+  );
+
+  return {
+    pedidos: rows.map(r => ({
+      pedidoId: r.public_id, status: r.status, total: r.total_cents,
+      criadoEm: r.criado_em, itens: r.itens, clienteNome: r.cliente_nome
+    })),
+    total: rows[0]?.total ?? 0, page: p, limit: l
+  };
+}
+
+/** Detalhe com PII completo (só admin) + histórico de status. */
+export async function getAdminOrder(publicId, { db } = {}) {
+  const run = db ? (sql, args) => db.query(sql, args) : query;
+  const { rows: [o] } = await run('SELECT * FROM orders WHERE public_id = $1', [publicId]);
+  if (!o) return null;
+
+  const { rows: itens } = await run(
+    `SELECT oi.watch_id AS id, w.name, oi.quantity,
+            oi.preco_unitario_cents AS "precoUnitario", oi.total_item_cents AS "totalItem"
+     FROM order_items oi
+     LEFT JOIN watches w ON w.id = oi.watch_id
+     WHERE oi.order_id = $1`,
+    [o.id]
+  );
+
+  const { rows: historico } = await run(
+    `SELECT de_status AS de, para_status AS para, motivo,
+            estoque_devolvido AS "estoqueDevolvido", admin_user_id AS "adminUserId",
+            created_at AS "criadoEm"
+     FROM order_status_history
+     WHERE order_id = $1
+     ORDER BY id`,
+    [o.id]
+  );
+
+  return {
+    pedidoId: o.public_id,
+    status: o.status,
+    total: o.total_cents,
+    itens,
+    parcelamento: {
+      metodo: o.metodo, parcelas: o.parcelas,
+      valorParcela: o.valor_parcela_cents,
+      valorUltimaParcela: o.valor_ultima_parcela_cents,
+      totalComJuros: o.total_com_juros_cents
+    },
+    cliente: { nome: o.cliente_nome, email: o.cliente_email, whatsapp: o.cliente_whatsapp },
+    endereco: {
+      cep: o.endereco_cep, rua: o.endereco_rua, numero: o.endereco_numero,
+      complemento: o.endereco_complemento, bairro: o.endereco_bairro,
+      cidade: o.endereco_cidade, estado: o.endereco_estado
+    },
+    criadoEm: o.criado_em,
+    pagoEm: o.pago_em,
+    canceladoEm: o.cancelado_em,
+    devolvidoEm: o.devolvido_em,
+    notaInterna: o.nota_interna,
+    historico
+  };
+}
+
+export async function listAudit({ action, entityType, page = 1, limit = 20 } = {}, { db } = {}) {
+  const p = Math.max(1, Number(page) || 1);
+  const l = Math.min(100, Math.max(1, Number(limit) || 20));
+  const where = [];
+  const params = [];
+
+  if (action) { params.push(action); where.push(`action = $${params.length}`); }
+  if (entityType) { params.push(entityType); where.push(`entity_type = $${params.length}`); }
+  params.push(l, (p - 1) * l);
+
+  const run = db ? (sql, args) => db.query(sql, args) : query;
+  const { rows } = await run(
+    `SELECT *, COUNT(*) OVER()::int AS total FROM admin_audit_log
+     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+     ORDER BY id DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params
+  );
+
+  return {
+    eventos: rows.map(({ total, ...r }) => ({
+      id: r.id, adminUserId: r.admin_user_id, action: r.action,
+      entityType: r.entity_type, entityId: r.entity_id, before: r.before,
+      after: r.after, ip: r.ip, userAgent: r.user_agent, criadoEm: r.created_at
+    })),
+    total: rows[0]?.total ?? 0, page: p, limit: l
+  };
+}
