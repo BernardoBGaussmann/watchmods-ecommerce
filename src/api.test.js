@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createOrder, fetchOrder } from './api.js';
+import { createOrder, fetchOrder, adminCancelOrder, adminListOrders } from './api.js';
+import { getAccessToken } from './lib/supabase';
+
+vi.mock('./lib/supabase', () => ({ getAccessToken: vi.fn(async () => null) }));
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => ({
@@ -24,5 +27,27 @@ describe('api do pedido', () => {
     expect(url).not.toContain('email=');
     expect(init.headers['X-Order-Access-Token']).toBe('segredo');
     expect(init.headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('api do admin', () => {
+  it('adminListOrders usa o prefixo /api/admin com filtros', async () => {
+    getAccessToken.mockResolvedValueOnce('jwt-admin');
+    await adminListOrders({ status: 'pago', q: 'PED', page: 2, limit: 10 });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toContain('/api/admin/pedidos?');
+    expect(url).toContain('status=pago');
+    expect(url).toContain('q=PED');
+    expect(url).toContain('page=2');
+    expect(url).toContain('limit=10');
+    expect(init.headers.Authorization).toBe('Bearer jwt-admin');
+  });
+
+  it('adminCancelOrder envia motivo e devolverEstoque no POST', async () => {
+    await adminCancelOrder('PED-1', { motivo: 'teste', devolverEstoque: true });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toContain('/api/admin/pedidos/PED-1/cancelar');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ motivo: 'teste', devolverEstoque: true });
   });
 });
