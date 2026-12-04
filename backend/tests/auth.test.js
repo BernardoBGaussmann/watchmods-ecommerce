@@ -239,7 +239,7 @@ const adminDeps = (over = {}) => ({
 });
 
 const appAdmin = (deps = {}) => {
-  const app = Fastify({ logger: false });
+  const app = Fastify({ logger: false, ajv: { customOptions: { removeAdditional: false } } });
   app.register(adminRoutes, {
     requireAdmin: (request) => requireAdmin(request, { findAdmin: adminAtivo }),
     ...deps
@@ -370,6 +370,21 @@ test('admin: imagem sem https é 400 e delta zero é 400', async () => {
   });
   assert.equal(imagem.statusCode, 400);
   assert.equal(delta.statusCode, 400);
+  await app.close();
+});
+
+test('admin: estoque não muda por PATCH e data:image legado é aceito', async () => {
+  const app = appAdmin(adminDeps());
+  const headers = await auth(ADMIN);
+  const patch = await app.inject({
+    method: 'PATCH', url: '/api/admin/relogios/w1', headers, payload: { stock: 10 }
+  });
+  const legado = await app.inject({
+    method: 'POST', url: '/api/admin/relogios', headers,
+    payload: { name: 'Relógio', priceCents: 10000, caseSize: '40mm', imageUrl: 'data:image/svg+xml;base64,AAA', stock: 5, featured: false }
+  });
+  assert.equal(patch.statusCode, 400);
+  assert.equal(legado.statusCode, 201);
   await app.close();
 });
 

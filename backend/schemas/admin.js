@@ -145,7 +145,7 @@ const relogioProps = {
   description: { type: 'string', maxLength: 5000 },
   priceCents: { type: 'integer', minimum: 1, maximum: 100000000 },
   caseSize: { type: 'string', minLength: 1, maxLength: 20 },
-  imageUrl: { type: 'string', pattern: '^https://', maxLength: 2048 },
+  imageUrl: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 },
   stock: { type: 'integer', minimum: 0, maximum: 1000000 },
   featured: { type: 'boolean' }
 };
@@ -157,11 +157,14 @@ export const relogioCreateSchema = {
   properties: relogioProps
 };
 
+// Estoque muda só por /estoque (com motivo e stock_movements); patch não aceita stock.
+const { stock: _stock, ...relogioPatchProps } = relogioProps;
+
 export const relogioPatchSchema = {
   type: 'object',
   minProperties: 1,
   additionalProperties: false,
-  properties: { ...relogioProps, active: { type: 'boolean' } }
+  properties: { ...relogioPatchProps, active: { type: 'boolean' } }
 };
 
 export const relogioParamsSchema = {
