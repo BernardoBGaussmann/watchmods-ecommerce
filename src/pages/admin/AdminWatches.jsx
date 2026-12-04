@@ -1,0 +1,202 @@
+import { useEffect, useState } from 'react';
+import { adminCreateWatch, adminListWatches, adminUpdateWatch } from '../../api.js';
+import { formatPrice } from '../../data/watches';
+import Modal from '../../components/admin/Modal';
+import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
+
+const PAGE_SIZE = 20;
+
+function Field({ label, children }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/** Formulário de criação/edição; envia priceCents e active conforme o contrato. */
+function WatchFormModal({ watch, onClose, onSaved }) {
+  const [form, setForm] = useState(() => ({
+    name: watch.name ?? '',
+    description: watch.description ?? '',
+    priceCents: watch.priceCents ?? watch.price ?? '',
+    caseSize: watch.caseSize ?? '',
+    imageUrl: watch.imageUrl ?? '',
+    stock: watch.stock ?? 0,
+    featured: Boolean(watch.featured),
+    active: watch.active !== false
+  }));
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const create = !watch.id;
+
+  const set = (event) => {
+    const { name, value, type, checked } = event.target;
+    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const priceCents = Number(form.priceCents);
+    const stock = Number(form.stock);
+    if (!form.name.trim() || !form.caseSize.trim() || !form.imageUrl.trim()) { setError('Preencha nome, caixa e URL da imagem.'); return; }
+    if (!Number.isInteger(priceCents) || priceCents <= 0) { setError('Preço em centavos deve ser inteiro > 0.'); return; }
+    if (create && (!Number.isInteger(stock) || stock < 0)) { setError('Estoque deve ser inteiro ≥ 0.'); return; }
+
+    const body = {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      priceCents,
+      caseSize: form.caseSize.trim(),
+      imageUrl: form.imageUrl.trim(),
+      featured: form.featured
+    };
+    if (create) body.stock = stock;
+    else body.active = form.active;
+
+    setSaving(true);
+    setError(null);
+    try {
+      if (create) await adminCreateWatch(body);
+      else await adminUpdateWatch(watch.id, body);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={create ? 'Novo relógio' : 'Editar relógio'} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-3">
+        <Field label="Nome *"><input name="name" value={form.name} onChange={set} className={INPUT} required /></Field>
+        <Field label="Descrição"><textarea name="description" value={form.description} onChange={set} rows={2} className={INPUT} /></Field>
+        <div className={create ? 'grid grid-cols-2 gap-3' : ''}>
+          <Field label="Preço (centavos) *"><input name="priceCents" type="number" min="1" value={form.priceCents} onChange={set} className={INPUT} required /></Field>
+          {create && <Field label="Estoque *"><input name="stock" type="number" min="0" value={form.stock} onChange={set} className={INPUT} required /></Field>}
+        </div>
+        <Field label="Caixa *"><input name="caseSize" value={form.caseSize} onChange={set} className={INPUT} required /></Field>
+        <Field label="URL da imagem *"><input name="imageUrl" value={form.imageUrl} onChange={set} className={INPUT} required /></Field>
+        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <input type="checkbox" name="featured" checked={form.featured} onChange={set} /> Destaque na vitrine
+        </label>
+        {!create && (
+          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <input type="checkbox" name="active" checked={form.active} onChange={set} /> Ativo
+          </label>
+        )}
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className={BTN_GHOST}>Voltar</button>
+          <button type="submit" disabled={saving} className={BTN_PRIMARY}>{saving ? 'Salvando...' : 'Salvar'}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Relógios: listar, criar, editar e desativar. */
+export default function AdminWatches() {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
+  const [formFor, setFormFor] = useState(null); // null = fechado; {} = novo; watch = edição
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    adminListWatches({ includeInactive: true, page, limit: PAGE_SIZE })
+      .then((result) => { if (alive) { setData(result); setError(null); } })
+      .catch((err) => { if (alive) setError(err.message); });
+    return () => { alive = false; };
+  }, [page, reload]);
+
+  const saved = (message) => {
+    setFormFor(null);
+    setNotice(message);
+    setReload((n) => n + 1);
+  };
+
+  const toggleActive = async (watch) => {
+    try {
+      await adminUpdateWatch(watch.id, { active: watch.active === false });
+      setNotice(`"${watch.name}" ${watch.active === false ? 'reativado' : 'desativado'}.`);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const relogios = data?.relogios ?? [];
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / (data.limit || PAGE_SIZE))) : 1;
+
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <p className="text-sm text-gray-600 dark:text-gray-400">{data ? `${data.total} relógio(s)` : 'Carregando...'}</p>
+        <button onClick={() => setFormFor({})} className={BTN_PRIMARY}>Novo relógio</button>
+      </div>
+
+      {notice && <p role="status" className="mb-4 rounded-lg bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
+      {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
+
+      {data && (
+        <>
+          <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700">
+            <table className="min-w-full text-sm">
+              <thead className="bg-gray-50 text-left text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                <tr>
+                  <th className="px-4 py-3">Nome</th>
+                  <th className="px-4 py-3">Preço</th>
+                  <th className="px-4 py-3">Estoque</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                {relogios.map((watch) => (
+                  <tr key={watch.id} className="text-gray-800 dark:text-gray-200">
+                    <td className="px-4 py-3">{watch.name}</td>
+                    <td className="px-4 py-3">{formatPrice(Number(watch.priceCents ?? watch.price ?? 0))}</td>
+                    <td className="px-4 py-3">{watch.stock}</td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${watch.active === false ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>
+                        {watch.active === false ? 'Inativo' : 'Ativo'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-2">
+                        <button onClick={() => setFormFor(watch)} className={BTN_GHOST}>Editar</button>
+                        <button onClick={() => toggleActive(watch)} className={watch.active === false ? BTN_PRIMARY : BTN_DANGER}>
+                          {watch.active === false ? 'Reativar' : 'Desativar'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {relogios.length === 0 && (
+                  <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">Nenhum relógio cadastrado.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-4 flex items-center justify-between">
+              <button disabled={page <= 1} onClick={() => setPage((n) => n - 1)} className={BTN_GHOST}>Anterior</button>
+              <span className="text-sm text-gray-600 dark:text-gray-400">Página {page} de {totalPages}</span>
+              <button disabled={page >= totalPages} onClick={() => setPage((n) => n + 1)} className={BTN_GHOST}>Próxima</button>
+            </div>
+          )}
+        </>
+      )}
+
+      {formFor && (
+        <WatchFormModal watch={formFor} onClose={() => setFormFor(null)} onSaved={() => saved('Relógio salvo.')} />
+      )}
+    </div>
+  );
+}
