@@ -9,6 +9,7 @@ import rateLimit from '@fastify/rate-limit';
 import { env } from './config/env.js';
 import { relogiosRoutes } from './routes/relogios.js';
 import { pedidosRoutes } from './routes/pedidos.js';
+import { adminRoutes } from './routes/admin.js';
 
 // Mensagens de validação em pt-BR (AJV keyword -> texto)
 const TRADUCOES = {
@@ -29,12 +30,12 @@ const TRADUCOES = {
 const descrever = v =>
   TRADUCOES[v.keyword]?.(v) ?? `Requisição inválida: ${v.instancePath.slice(1) || 'body'}`;
 
-// Nunca logar PII: headers/query sensíveis e payload de cliente/endereço
-const logger = {
+// Nunca logar PII: corpo/query inteiros e headers sensíveis
+export const loggerOptions = {
   redact: {
     paths: [
       'req.headers.authorization', 'req.headers["x-order-access-token"]',
-      'req.query.token', 'req.query.email',
+      'req.query', 'req.body', 'body',
       'req.body.cliente', 'req.body.endereco', 'body.cliente', 'body.endereco'
     ],
     censor: '[Redacted]'
@@ -45,10 +46,10 @@ const logger = {
 };
 
 export function buildApp(opts = {}) {
-  const app = Fastify({ logger, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
+  const app = Fastify({ logger: loggerOptions, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
 
   app.register(cors, {
-    origin: env.corsOrigins, methods: ['GET', 'POST'],
+    origin: env.corsOrigins, methods: ['GET', 'POST', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Order-Access-Token']
   });
   app.register(helmet);
@@ -63,6 +64,7 @@ export function buildApp(opts = {}) {
 
   app.register(relogiosRoutes);
   app.register(pedidosRoutes);
+  app.register(adminRoutes);
 
   app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
 
@@ -73,13 +75,17 @@ export function buildApp(opts = {}) {
 
 export function errorHandler(error, request, reply) {
   if (error.validation) {
-    return reply.code(400).send({ errors: error.validation.map(descrever), requestId: request.id });
+    const errors = error.validation.map(descrever);
+    return reply.code(400).send({ error: errors[0], errors, requestId: request.id });
   }
   if (error.statusCode === 413) {
     return reply.code(413).send({ error: 'Payload muito grande', requestId: request.id });
   }
   if (error.statusCode === 429) {
     return reply.code(429).send({ error: 'Muitas requisições. Tente novamente mais tarde.', requestId: request.id });
+  }
+  if (error.statusCode >= 400 && error.statusCode < 500) {
+    return reply.code(error.statusCode).send({ error: error.message, requestId: request.id });
   }
   request.log.error(error);
   return reply.code(500).send({ error: 'Erro interno do servidor', requestId: request.id });
@@ -92,6 +98,7 @@ async function start() {
     console.log(`🚀 Backend rodando em http://localhost:${env.port}`);
     console.log(`📋 Catálogo: GET http://localhost:${env.port}/relogios`);
     console.log(`📦 Pedidos:  POST http://localhost:${env.port}/pedidos | GET /pedidos/:id (token)`);
+    console.log(`🛠️  Admin:    http://localhost:${env.port}/api/admin/*`);
   } catch (err) {
     app.log.error(err);
     process.exit(1);
