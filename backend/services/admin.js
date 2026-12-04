@@ -224,7 +224,7 @@ export async function listAudit({ action, entityType, page = 1, limit = 20 } = {
   );
 
   return {
-    eventos: rows.map(({ total, ...r }) => ({
+    eventos: rows.map((r) => ({
       id: r.id, adminUserId: r.admin_user_id, action: r.action,
       entityType: r.entity_type, entityId: r.entity_id, before: r.before,
       after: r.after, ip: r.ip, userAgent: r.user_agent, criadoEm: r.created_at
