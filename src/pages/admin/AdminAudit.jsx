@@ -7,27 +7,43 @@ const PAGE_SIZE = 20;
 /** Gera descrição legível do evento de auditoria. */
 function descreverEvento(evento) {
   const { action, entityType, entityId, before, after, adminUserId, criadoEm } = evento;
-  const adminEmail = after?.adminEmail ?? before?.adminEmail ?? (adminUserId ? adminUserId.slice(0, 8) : 'sistema');
+  // Prioriza email do admin; se não tiver, mostra "sistema"
+  const adminEmail = after?.adminEmail ?? before?.adminEmail ?? null;
+  const adminLabel = adminEmail ?? 'sistema';
   const relogios = after?.relogios ?? before?.relogios ?? null;
 
   // Pedidos
   if (entityType === 'order' || action?.startsWith('pedido.')) {
-    const statusAntes = before?.status;
     const statusDepois = after?.status;
     const estoqueDevolvido = after?.estoqueDevolvido;
+    const motivo = after?.motivo ?? before?.motivo ?? '';
 
     const relogioStr = relogios ? `Pedido de ${relogios}` : `Pedido ${entityId}`;
 
     if (action === 'pedido.pago') {
-      return { principal: `${relogioStr} pago`, detalhe: `por ${adminEmail}` };
+      return {
+        principal: `${relogioStr} pago`,
+        detalhe: `por ${adminLabel}${motivo ? ` — ${motivo}` : ''}`,
+        numero: entityId
+      };
     }
     if (action === 'pedido.cancelado') {
       const extra = estoqueDevolvido ? ' (estoque devolvido)' : '';
-      return { principal: `${relogioStr} cancelado${extra}`, detalhe: `por ${adminEmail}` };
+      const quem = motivo ? `por ${adminLabel} — ${motivo}` : `por ${adminLabel}`;
+      return {
+        principal: `${relogioStr} cancelado${extra}`,
+        detalhe: quem,
+        numero: entityId
+      };
     }
     if (action === 'pedido.devolvido') {
       const extra = estoqueDevolvido ? ' (estoque devolvido)' : ' (sem devolução de estoque)';
-      return { principal: `${relogioStr} devolvido${extra}`, detalhe: `por ${adminEmail}` };
+      const quem = motivo ? `por ${adminLabel} — ${motivo}` : `por ${adminLabel}`;
+      return {
+        principal: `${relogioStr} devolvido${extra}`,
+        detalhe: quem,
+        numero: entityId
+      };
     }
   }
 
@@ -36,7 +52,11 @@ function descreverEvento(evento) {
     const nome = after?.name ?? before?.name ?? entityId ?? 'relógio';
 
     if (action === 'relogio.criar') {
-      return { principal: `Relógio "${nome}" criado`, detalhe: `por ${adminEmail}` };
+      return {
+        principal: `Relógio "${nome}" criado`,
+        detalhe: `por ${adminLabel}`,
+        numero: entityId
+      };
     }
     if (action === 'relogio.atualizar') {
       const mudancas = [];
@@ -48,18 +68,30 @@ function descreverEvento(evento) {
       if (before?.featured !== after?.featured) mudancas.push('destaque');
       if (before?.active !== after?.active) mudancas.push(after?.active ? 'reativado' : 'desativado');
       const oq = mudancas.length ? ` (${mudancas.join(', ')})` : '';
-      return { principal: `Relógio "${nome}" editado${oq}`, detalhe: `por ${adminEmail}` };
+      return {
+        principal: `Relógio "${nome}" editado${oq}`,
+        detalhe: `por ${adminLabel}`,
+        numero: entityId
+      };
     }
     if (action === 'relogio.estoque') {
       const delta = after?.delta ?? 0;
       const sinal = delta > 0 ? '+' : '';
       const motivo = after?.motivo ?? '';
-      return { principal: `Estoque de "${nome}" ajustado (${sinal}${delta})`, detalhe: `${motivo ? `${motivo} — ` : ''}por ${adminEmail}` };
+      return {
+        principal: `Estoque de "${nome}" ajustado (${sinal}${delta})`,
+        detalhe: `${motivo ? `${motivo} — ` : ''}por ${adminLabel}`,
+        numero: entityId
+      };
     }
   }
 
   // Fallback genérico
-  return { principal: `${action ?? 'ação'} em ${entityType ?? 'entidade'} ${entityId ? `(${entityId})` : ''}`, detalhe: `por ${adminEmail}` };
+  return {
+    principal: `${action ?? 'ação'} em ${entityType ?? 'entidade'}`,
+    detalhe: `por ${adminLabel}`,
+    numero: entityId
+  };
 }
 
 /** Auditoria: listagem legível para quem trabalha com relógios. */
@@ -108,12 +140,13 @@ export default function AdminAudit() {
         <>
           <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-200 dark:border-gray-700">
             {eventos.map((evento) => {
-              const { principal, detalhe } = descreverEvento(evento);
+              const { principal, detalhe, numero } = descreverEvento(evento);
               return (
                 <li key={evento.id} className="p-4 text-sm">
                   <div className="flex flex-col gap-1">
                     <p className="font-medium text-gray-900 dark:text-white">{principal}</p>
                     <p className="text-gray-500 dark:text-gray-400 text-xs">{detalhe}</p>
+                    <p className="text-gray-400 dark:text-gray-500 text-xs font-mono">{numero ? `Pedido: ${numero}` : ''}</p>
                     <time className="text-gray-400 dark:text-gray-500 text-xs">{fmtDate(evento.criadoEm)}</time>
                   </div>
                 </li>
