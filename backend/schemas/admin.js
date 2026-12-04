@@ -1,0 +1,252 @@
+// schemas/admin.js
+// Contratos das rotas /api/admin/*
+
+const page = { type: 'integer', minimum: 1, default: 1 };
+const limit = { type: 'integer', minimum: 1, maximum: 100, default: 20 };
+const motivo = { type: 'string', minLength: 3, maxLength: 500 };
+const pedidoId = { type: 'string', minLength: 1, maxLength: 128 };
+
+export const erroSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    errors: { type: 'array', items: { type: 'string' } },
+    requestId: { type: 'string' }
+  }
+};
+
+export const adminMeSchema = {
+  type: 'object',
+  required: ['role', 'active'],
+  properties: { role: { type: 'string' }, active: { type: 'boolean' } }
+};
+
+export const pedidoParamsSchema = {
+  type: 'object',
+  required: ['publicId'],
+  additionalProperties: false,
+  properties: { publicId: pedidoId }
+};
+
+export const pedidosQuerySchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    status: { type: 'string', enum: ['aguardando_pagamento', 'pago', 'cancelado', 'devolvido', 'confirmado'] },
+    q: { type: 'string', maxLength: 120 },
+    page,
+    limit
+  }
+};
+
+export const pedidosListaSchema = {
+  type: 'object',
+  required: ['pedidos', 'total', 'page', 'limit'],
+  properties: {
+    pedidos: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['pedidoId', 'status', 'total', 'criadoEm', 'itens', 'clienteNome'],
+        properties: {
+          pedidoId: { type: 'string' },
+          status: { type: 'string' },
+          total: { type: 'integer' },
+          criadoEm: { type: 'string' },
+          itens: { type: 'integer' },
+          clienteNome: { type: ['string', 'null'] }
+        }
+      }
+    },
+    total: { type: 'integer' },
+    page: { type: 'integer' },
+    limit: { type: 'integer' }
+  }
+};
+
+export const pedidoDetalheSchema = {
+  type: 'object',
+  additionalProperties: true,
+  required: ['pedidoId', 'status', 'historico'],
+  properties: {
+    pedidoId: { type: 'string' },
+    status: { type: 'string' },
+    total: { type: 'integer' },
+    criadoEm: { type: 'string' },
+    itens: { type: 'array', items: { type: 'object', additionalProperties: true } },
+    cliente: {
+      type: 'object',
+      additionalProperties: true,
+      properties: {
+        nome: { type: 'string' },
+        email: { type: 'string' },
+        whatsapp: { type: 'string' }
+      }
+    },
+    endereco: {
+      type: 'object',
+      additionalProperties: true,
+      properties: {
+        cep: { type: 'string' },
+        rua: { type: 'string' },
+        numero: { type: 'string' },
+        complemento: { type: ['string', 'null'] },
+        bairro: { type: 'string' },
+        cidade: { type: 'string' },
+        estado: { type: 'string' }
+      }
+    },
+    parcelamento: { type: 'object', additionalProperties: true },
+    historico: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: true,
+        required: ['de', 'para', 'estoqueDevolvido', 'criadoEm'],
+        properties: {
+          de: { type: 'string' },
+          para: { type: 'string' },
+          motivo: { type: ['string', 'null'] },
+          estoqueDevolvido: { type: 'boolean' },
+          adminUserId: { type: ['string', 'null'] },
+          criadoEm: { type: 'string' }
+        }
+      }
+    }
+  }
+};
+
+export const cancelarBodySchema = {
+  type: 'object',
+  required: ['motivo', 'devolverEstoque'],
+  additionalProperties: false,
+  properties: { motivo, devolverEstoque: { type: 'boolean' } }
+};
+
+export const devolverBodySchema = {
+  type: 'object',
+  required: ['motivo', 'voltarAoEstoque'],
+  additionalProperties: false,
+  properties: { motivo, voltarAoEstoque: { type: 'boolean' } }
+};
+
+export const statusPedidoSchema = {
+  type: 'object',
+  required: ['pedidoId', 'status'],
+  properties: {
+    pedidoId: { type: 'string' },
+    status: { type: 'string', enum: ['pago', 'cancelado', 'devolvido'] },
+    estoqueDevolvido: { type: 'boolean' }
+  }
+};
+
+const relogioProps = {
+  name: { type: 'string', minLength: 2, maxLength: 120 },
+  description: { type: 'string', maxLength: 5000 },
+  priceCents: { type: 'integer', minimum: 1, maximum: 100000000 },
+  caseSize: { type: 'string', minLength: 1, maxLength: 20 },
+  imageUrl: { type: 'string', pattern: '^https://', maxLength: 2048 },
+  stock: { type: 'integer', minimum: 0, maximum: 1000000 },
+  featured: { type: 'boolean' }
+};
+
+export const relogioCreateSchema = {
+  type: 'object',
+  required: ['name', 'priceCents', 'caseSize', 'imageUrl', 'stock', 'featured'],
+  additionalProperties: false,
+  properties: relogioProps
+};
+
+export const relogioPatchSchema = {
+  type: 'object',
+  minProperties: 1,
+  additionalProperties: false,
+  properties: { ...relogioProps, active: { type: 'boolean' } }
+};
+
+export const relogioParamsSchema = {
+  type: 'object',
+  required: ['id'],
+  additionalProperties: false,
+  properties: { id: { type: 'string', minLength: 1, maxLength: 64 } }
+};
+
+export const relogiosQuerySchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: { includeInactive: { type: 'boolean', default: false }, page, limit }
+};
+
+export const estoqueBodySchema = {
+  type: 'object',
+  required: ['delta', 'motivo'],
+  additionalProperties: false,
+  properties: { delta: { type: 'integer', not: { const: 0 } }, motivo }
+};
+
+const relogioSchema = {
+  type: 'object',
+  additionalProperties: true,
+  properties: {
+    id: { type: 'string' },
+    name: { type: 'string' },
+    description: { type: ['string', 'null'] },
+    priceCents: { type: 'integer' },
+    price: { type: 'integer' },
+    caseSize: { type: 'string' },
+    imageUrl: { type: 'string' },
+    stock: { type: 'integer' },
+    featured: { type: 'boolean' },
+    active: { type: 'boolean' },
+    movement: { type: 'string' },
+    updatedAt: { type: 'string' }
+  }
+};
+
+export const relogioEnvelopeSchema = {
+  type: 'object',
+  required: ['relogio'],
+  properties: { relogio: relogioSchema }
+};
+
+export const relogiosListaSchema = {
+  type: 'object',
+  required: ['relogios', 'total', 'page', 'limit'],
+  properties: {
+    relogios: { type: 'array', items: relogioSchema },
+    total: { type: 'integer' },
+    page: { type: 'integer' },
+    limit: { type: 'integer' }
+  }
+};
+
+export const estoqueResponseSchema = {
+  type: 'object',
+  required: ['relogio', 'movimento'],
+  properties: {
+    relogio: relogioSchema,
+    movimento: { type: 'object', additionalProperties: true }
+  }
+};
+
+export const auditQuerySchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    action: { type: 'string', maxLength: 80 },
+    entityType: { type: 'string', maxLength: 80 },
+    page,
+    limit
+  }
+};
+
+export const auditListaSchema = {
+  type: 'object',
+  required: ['eventos', 'total', 'page', 'limit'],
+  properties: {
+    eventos: { type: 'array', items: { type: 'object', additionalProperties: true } },
+    total: { type: 'integer' },
+    page: { type: 'integer' },
+    limit: { type: 'integer' }
+  }
+};
