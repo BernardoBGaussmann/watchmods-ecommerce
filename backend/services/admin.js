@@ -53,7 +53,7 @@ export async function devolverEstoque(exec, orderId, motivo, adminUserId = null)
   let devolvidos = 0;
   for (const { watch_id, quantity } of itens) {
     const { rowCount } = await exec.query(
-      'UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1 AND active = true',
+      'UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1',
       [watch_id, quantity]
     );
     if (!rowCount) continue;
@@ -74,14 +74,19 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
   const { motivo, devolverEstoque: devolver, adminUserId, ip, userAgent } = opts;
 
   if (para !== 'pago' && !motivoValido(motivo)) throw erro(400, 'Motivo obrigatório');
-  if (para === 'cancelado' && devolver !== true)
-    throw erro(409, 'Pedido já enviado: use "Registrar devolução"');
 
   return withTx(async (exec) => {
     const { rows: [pedido] } = await exec.query(
       'SELECT * FROM orders WHERE public_id = $1 FOR UPDATE', [publicId]
     );
     if (!pedido) throw erro(404, 'Pedido não encontrado');
+
+    if (para === 'cancelado' && devolver !== true) {
+      const msg = pedido.status === 'pago'
+        ? 'Pedido já enviado: use "Registrar devolução"'
+        : 'Cancelamento de pedido não pago requer devolução de estoque reservado';
+      throw erro(409, msg);
+    }
 
     const t = transicao(pedido.status, para);
     if (!t.ok) throw erro(409, t.erro);

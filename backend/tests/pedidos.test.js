@@ -188,8 +188,9 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
       return { rowCount: 1 };
     }
     if (s.startsWith('SELECT watch_id, quantity FROM order_items')) return { rows: state.itens };
-    if (s.startsWith('UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1 AND active = true')) {
-      if (!state.relogio?.active) return { rowCount: 0 };
+    // devolverEstoque: UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1
+    if (s === 'UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1') {
+      if (!state.relogio) return { rowCount: 0 };
       state.relogio.stock += params[1];
       return { rowCount: 1 };
     }
