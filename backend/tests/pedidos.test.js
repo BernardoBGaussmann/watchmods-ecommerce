@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { splitInstallments, calculateTotalWithInstallments, calculateInstallments, INSTALLMENT_RATES } from '../utils/installments.js';
 import { pedidoResponseSchema } from '../schemas/pedidos.js';
 import { fingerprint, hashToken, newAccessToken, canAccess, mesmoPayload, getOrder, STATUS_INICIAL } from '../services/orders.js';
+import { transicao, transitionStatus, listAudit } from '../services/admin.js';
+import { createWatch, updateWatch, adjustStock } from '../services/catalogAdmin.js';
 
 test('pix: total é o preço base, sem juros (lógica no service)', () => {
   // No service: metodo === 'pix' => total = subtotal (sem chamar calculateTotalWithInstallments)
@@ -160,4 +162,293 @@ test('canAccess: token estável OU user_id dono; e-mail nunca autoriza', () => {
   // Token aleatório antigo continua valendo enquanto o hash bater
   const antigo = { ...pedido, access_token_hash: hashToken('token-secreto') };
   assert.equal(canAccess(antigo, { token: 'token-secreto' }), true);
+});
+
+// ---------- Admin MVP: services com banco fake (sem Postgres) ----------
+
+/** Banco fake mínimo: responde pelos SQLs dos services e guarda o estado. */
+function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, historico = [], relogio = null } = {}) {
+  const publicId = '11111111-1111-4111-8111-111111111111';
+  const state = {
+    pedido: { id: 'ped-1', public_id: publicId, status },
+    historico: historico.map(h => ({ estoque_devolvido: false, ...h })),
+    itens,
+    relogio: relogio ? { active: true, stock: estoque, ...relogio } : null,
+    movimentos: [],
+    auditoria: []
+  };
+
+  const query = async (sql, params = []) => {
+    const s = sql.replace(/\s+/g, ' ').trim();
+
+    if (s.startsWith('SELECT * FROM orders WHERE public_id')) return { rows: state.pedido ? [{ ...state.pedido }] : [] };
+    if (s.startsWith('SELECT EXISTS')) return { rows: [{ ja: state.historico.some(h => h.estoque_devolvido) }] };
+    if (s.startsWith('UPDATE orders SET status')) {
+      state.pedido.status = params[1];
+      return { rowCount: 1 };
+    }
+    if (s.startsWith('SELECT watch_id, quantity FROM order_items')) return { rows: state.itens };
+    if (s.startsWith('UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1 AND active = true')) {
+      if (!state.relogio?.active) return { rowCount: 0 };
+      state.relogio.stock += params[1];
+      return { rowCount: 1 };
+    }
+    if (s.startsWith('INSERT INTO order_status_history')) {
+      state.historico.push({
+        de_status: params[1], para_status: params[2],
+        motivo: params[3], estoque_devolvido: params[4]
+      });
+      return { rowCount: 1 };
+    }
+    if (s.startsWith('INSERT INTO stock_movements')) {
+      const mov = {
+        id: state.movimentos.length + 1, watch_id: params[0], delta: params[1],
+        motivo: params[2], admin_user_id: params[3], created_at: 'agora'
+      };
+      state.movimentos.push(mov);
+      return { rows: [mov], rowCount: 1 };
+    }
+    if (s.startsWith('INSERT INTO admin_audit_log')) {
+      state.auditoria.push({
+        id: state.auditoria.length + 1, admin_user_id: params[0], action: params[1],
+        entity_type: params[2], entity_id: params[3],
+        before: params[4] && JSON.parse(params[4]), after: params[5] && JSON.parse(params[5]),
+        ip: params[6], user_agent: params[7], created_at: 'agora'
+      });
+      return { rowCount: 1 };
+    }
+    if (s.startsWith('SELECT *, COUNT(*) OVER()::int AS total FROM admin_audit_log'))
+      return { rows: state.auditoria.map(a => ({ ...a, total: state.auditoria.length })) };
+    if (s.startsWith('SELECT * FROM watches WHERE id = $1 FOR UPDATE'))
+      return { rows: state.relogio ? [{ ...state.relogio }] : [] };
+    if (s.startsWith('UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1 AND stock + $2 >= 0 RETURNING *')) {
+      if (!state.relogio || state.relogio.stock + params[1] < 0) return { rows: [] };
+      state.relogio.stock += params[1];
+      return { rows: [{ ...state.relogio }] };
+    }
+    if (s.startsWith('SELECT 1 FROM watches')) return { rows: state.relogio ? [{}] : [] };
+    if (s.startsWith('INSERT INTO watches')) {
+      state.relogio = {
+        id: params[0], name: params[1], description: params[2], price_cents: params[3],
+        image_url: params[4], case_size: params[5], stock: params[6],
+        featured: params[7], active: true, updated_at: 'agora'
+      };
+      return { rows: [{ ...state.relogio }] };
+    }
+    if (s.startsWith('UPDATE watches SET') && s.includes('RETURNING *')) {
+      for (const [, col, n] of s.matchAll(/(\w+) = \$(\d+)/g)) state.relogio[col] = params[Number(n) - 1];
+      state.relogio.updated_at = 'agora';
+      return { rows: [{ ...state.relogio }] };
+    }
+    return { rows: [], rowCount: 0 };
+  };
+
+  return { query, state, publicId };
+}
+
+const rejeita = (promise, statusCode, trecho) => assert.rejects(promise, (e) => {
+  assert.equal(e.statusCode, statusCode);
+  if (trecho) assert.match(e.message, trecho);
+  return true;
+});
+
+test('transicao: regras de status do MVP', () => {
+  assert.deepEqual(transicao('aguardando_pagamento', 'pago'), { ok: true, para: 'pago', campo: 'pago_em' });
+  assert.equal(transicao('pago', 'pago').idempotente, true);
+  assert.equal(transicao('pago', 'cancelado').campo, 'cancelado_em');
+  assert.equal(transicao('pago', 'devolvido').campo, 'devolvido_em');
+  assert.equal(transicao('aguardando_pagamento', 'devolvido').ok, false);
+  assert.equal(transicao('cancelado', 'pago').ok, false);
+  assert.equal(transicao('devolvido', 'cancelado').ok, false);
+  assert.equal(transicao('pago', 'sumiu').ok, false);
+});
+
+test('pagar grava histórico e auditoria', async () => {
+  const db = fakeDb({ status: 'aguardando_pagamento' });
+  const r = await transitionStatus(db.publicId, 'pago', { adminUserId: 'adm-1' }, { db });
+
+  assert.equal(r.status, 'pago');
+  assert.equal(db.state.pedido.status, 'pago');
+  assert.deepEqual(
+    { de: db.state.historico[0].de_status, para: db.state.historico[0].para_status },
+    { de: 'aguardando_pagamento', para: 'pago' }
+  );
+  assert.equal(db.state.auditoria[0].action, 'pedido.pago');
+  assert.deepEqual(db.state.auditoria[0].after, { status: 'pago', estoqueDevolvido: false });
+});
+
+test('pagar de novo é idempotente: sem histórico e sem auditoria', async () => {
+  const db = fakeDb({ status: 'pago' });
+  const r = await transitionStatus(db.publicId, 'pago', { adminUserId: 'adm-1' }, { db });
+
+  assert.equal(r.status, 'pago');
+  assert.equal(db.state.historico.length, 0);
+  assert.equal(db.state.auditoria.length, 0);
+});
+
+test('transição inválida retorna 409 sem alterar o pedido', async () => {
+  const db = fakeDb({ status: 'cancelado' });
+  await rejeita(transitionStatus(db.publicId, 'pago', {}, { db }), 409, /Não é possível/);
+
+  assert.equal(db.state.pedido.status, 'cancelado');
+  assert.equal(db.state.auditoria.length, 0);
+});
+
+test('cancelar com devolução devolve estoque uma vez e audita', async () => {
+  const db = fakeDb({
+    status: 'pago',
+    itens: [{ watch_id: 'w1', quantity: 2 }],
+    relogio: { id: 'w1', stock: 5 }
+  });
+  const r = await transitionStatus(
+    db.publicId, 'cancelado',
+    { motivo: 'Cliente desistiu', devolverEstoque: true, adminUserId: 'adm-1' },
+    { db }
+  );
+
+  assert.equal(r.status, 'cancelado');
+  assert.equal(r.estoqueDevolvido, true);
+  assert.equal(db.state.relogio.stock, 7);
+  assert.equal(db.state.movimentos.length, 1);
+  assert.equal(db.state.movimentos[0].delta, 2);
+  assert.equal(db.state.historico[0].estoque_devolvido, true);
+  assert.equal(db.state.auditoria[0].action, 'pedido.cancelado');
+});
+
+test('cancelar pedido já enviado é bloqueado e orienta devolução', async () => {
+  const db = fakeDb({
+    status: 'pago',
+    itens: [{ watch_id: 'w1', quantity: 2 }],
+    relogio: { id: 'w1', stock: 5 }
+  });
+  await rejeita(
+    transitionStatus(
+      db.publicId, 'cancelado',
+      { motivo: 'Já enviado', devolverEstoque: false },
+      { db }
+    ),
+    409, /Registrar devolução/
+  );
+
+  assert.equal(db.state.pedido.status, 'pago');
+  assert.equal(db.state.relogio.stock, 5);
+  assert.equal(db.state.historico.length, 0);
+  assert.equal(db.state.auditoria.length, 0);
+});
+
+test('dupla devolução é bloqueada pelo histórico', async () => {
+  const db = fakeDb({
+    status: 'pago',
+    historico: [{ estoque_devolvido: true }],
+    itens: [{ watch_id: 'w1', quantity: 1 }],
+    relogio: { id: 'w1', stock: 5 }
+  });
+  await rejeita(
+    transitionStatus(
+      db.publicId, 'cancelado',
+      { motivo: 'Tentativa repetida', devolverEstoque: true },
+      { db }
+    ),
+    409, /já devolvido/
+  );
+
+  assert.equal(db.state.pedido.status, 'pago');
+  assert.equal(db.state.relogio.stock, 5);
+  assert.equal(db.state.historico.length, 1);
+});
+
+test('devolver só a partir de pago e volta ao estoque', async () => {
+  const db = fakeDb({
+    status: 'pago',
+    itens: [{ watch_id: 'w1', quantity: 1 }],
+    relogio: { id: 'w1', stock: 5 }
+  });
+  const r = await transitionStatus(
+    db.publicId, 'devolvido',
+    { motivo: 'Arrependeu', devolverEstoque: true },
+    { db }
+  );
+
+  assert.equal(r.status, 'devolvido');
+  assert.equal(r.estoqueDevolvido, true);
+  assert.equal(db.state.relogio.stock, 6);
+  assert.equal(db.state.auditoria[0].action, 'pedido.devolvido');
+
+  const aguardando = fakeDb({ status: 'aguardando_pagamento' });
+  await rejeita(
+    transitionStatus(aguardando.publicId, 'devolvido', { motivo: 'Cedo demais' }, { db: aguardando }),
+    409
+  );
+});
+
+test('cancelar/devolver exigem motivo', async () => {
+  const db = fakeDb({ status: 'pago' });
+  for (const para of ['cancelado', 'devolvido']) {
+    await rejeita(transitionStatus(db.publicId, para, {}, { db }), 400, /Motivo obrigatório/);
+  }
+});
+
+test('pedido inexistente retorna 404', async () => {
+  const db = fakeDb();
+  db.state.pedido = null;
+  await rejeita(transitionStatus(db.publicId, 'pago', {}, { db }), 404);
+});
+
+test('ajuste de estoque grava movimento e auditoria', async () => {
+  const db = fakeDb({ relogio: { id: 'w1', stock: 5 } });
+  const r = await adjustStock('w1', { delta: 3, motivo: 'Reposição', adminUserId: 'adm-1' }, { db });
+
+  assert.equal(db.state.relogio.stock, 8);
+  assert.equal(r.movimento.delta, 3);
+  assert.equal(r.relogio.stock, 8);
+  assert.equal(db.state.movimentos.length, 1);
+  assert.equal(db.state.auditoria[0].action, 'relogio.estoque');
+  assert.deepEqual(db.state.auditoria[0].after, { stock: 8, delta: 3 });
+});
+
+test('ajuste de estoque não deixa negativo e exige delta/motivo', async () => {
+  const db = fakeDb({ relogio: { id: 'w1', stock: 2 } });
+
+  await rejeita(adjustStock('w1', { delta: -3, motivo: 'Ajuste' }, { db }), 409, /insuficiente/);
+  assert.equal(db.state.relogio.stock, 2);
+  assert.equal(db.state.movimentos.length, 0);
+
+  await rejeita(adjustStock('w1', { delta: 0, motivo: 'x' }, { db }), 400);
+  await rejeita(adjustStock('w1', { delta: 1 }, { db }), 400, /Motivo/);
+});
+
+test('criar relógio valida campos e audita', async () => {
+  const db = fakeDb();
+  await rejeita(createWatch({
+    name: 'X', priceCents: 0, caseSize: '', imageUrl: 'ftp://x', stock: -1, featured: 'sim'
+  }, {}, { db }), 400);
+
+  const ok = await createWatch({
+    name: 'Novo', priceCents: 10000, caseSize: '40mm',
+    imageUrl: 'https://exemplo.com/relogio.png', stock: 2, featured: false
+  }, { adminUserId: 'adm-1' }, { db });
+
+  assert.equal(ok.active, true);
+  assert.equal(ok.priceCents, 10000);
+  assert.equal(db.state.auditoria[0].action, 'relogio.criar');
+});
+
+test('update desativa com soft delete e guarda antes/depois', async () => {
+  const db = fakeDb({ relogio: { id: 'w1', name: 'Antigo', price_cents: 100, stock: 2 } });
+  const r = await updateWatch('w1', { active: false }, { adminUserId: 'adm-1' }, { db });
+
+  assert.equal(r.active, false);
+  assert.equal(db.state.auditoria[0].before.active, true);
+  assert.equal(db.state.auditoria[0].after.active, false);
+});
+
+test('listAudit mapeia eventos e pagina', async () => {
+  const db = fakeDb({ relogio: { id: 'w1', stock: 5 } });
+  await adjustStock('w1', { delta: 1, motivo: 'Entrada', adminUserId: 'adm-1' }, { db });
+
+  const r = await listAudit({ action: 'relogio.estoque' }, { db });
+  assert.equal(r.total, 1);
+  assert.equal(r.eventos[0].adminUserId, 'adm-1');
+  assert.equal(r.eventos[0].entityType, 'watch');
+  assert.equal(r.page, 1);
 });
