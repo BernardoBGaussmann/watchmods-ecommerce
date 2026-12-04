@@ -4,7 +4,61 @@ import { BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/u
 
 const PAGE_SIZE = 20;
 
-/** Auditoria: listagem simples e somente leitura dos eventos. */
+/** Gera descrição legível do evento de auditoria. */
+function descreverEvento(evento) {
+  const { action, entityType, entityId, before, after, adminUserId, criadoEm } = evento;
+  const admin = adminUserId ? adminUserId.slice(0, 8) : 'sistema';
+
+  // Pedidos
+  if (entityType === 'order' || action?.startsWith('pedido.')) {
+    const statusAntes = before?.status;
+    const statusDepois = after?.status;
+    const estoqueDevolvido = after?.estoqueDevolvido;
+
+    if (action === 'pedido.pago') {
+      return `Pedido ${entityId} marcado como pago por ${admin}`;
+    }
+    if (action === 'pedido.cancelado') {
+      const extra = estoqueDevolvido ? ' (estoque devolvido)' : '';
+      return `Pedido ${entityId} cancelado por ${admin}${extra}`;
+    }
+    if (action === 'pedido.devolvido') {
+      const extra = estoqueDevolvido ? ' (estoque devolvido)' : ' (sem devolução de estoque)';
+      return `Pedido ${entityId} devolvido por ${admin}${extra}`;
+    }
+  }
+
+  // Catálogo (relógios)
+  if (entityType === 'watch' || action?.startsWith('relogio.')) {
+    const nome = after?.name ?? before?.name ?? entityId ?? 'relógio';
+
+    if (action === 'relogio.criar') {
+      return `Relógio "${nome}" criado por ${admin}`;
+    }
+    if (action === 'relogio.atualizar') {
+      const mudancas = [];
+      if (before?.name !== after?.name) mudancas.push('nome');
+      if (before?.priceCents !== after?.priceCents) mudancas.push('preço');
+      if (before?.caseSize !== after?.caseSize) mudancas.push('caixa');
+      if (before?.imageUrl !== after?.imageUrl) mudancas.push('imagem');
+      if (before?.description !== after?.description) mudancas.push('descrição');
+      if (before?.featured !== after?.featured) mudancas.push('destaque');
+      if (before?.active !== after?.active) mudancas.push(after?.active ? 'reativado' : 'desativado');
+      const oq = mudancas.length ? ` (${mudancas.join(', ')})` : '';
+      return `Relógio "${nome}" editado por ${admin}${oq}`;
+    }
+    if (action === 'relogio.estoque') {
+      const delta = after?.delta ?? before?.delta ?? 0;
+      const sinal = delta > 0 ? '+' : '';
+      return `Estoque de "${nome}" ajustado por ${admin} (${sinal}${delta}) — ${after?.motivo ?? before?.motivo ?? ''}`;
+    }
+  }
+
+  // Fallback genérico
+  return `${action ?? 'ação'} em ${entityType ?? 'entidade'} ${entityId ? `(${entityId})` : ''} por ${admin}`;
+}
+
+/** Auditoria: listagem legível para quem trabalha com relógios. */
 export default function AdminAudit() {
   const [filtros, setFiltros] = useState({ action: '', entityType: '' });
   const [busca, setBusca] = useState({ action: '', entityType: '' });
@@ -51,21 +105,12 @@ export default function AdminAudit() {
           <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-200 dark:border-gray-700">
             {eventos.map((evento) => (
               <li key={evento.id} className="p-4 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium text-gray-900 dark:text-white">{evento.action}</p>
-                  <p className="text-gray-500 dark:text-gray-400">{fmtDate(evento.criadoEm)}</p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <p className="font-medium text-gray-900 dark:text-white flex-1 min-w-[200px]">
+                    {descreverEvento(evento)}
+                  </p>
+                  <time className="text-gray-500 dark:text-gray-400 whitespace-nowrap">{fmtDate(evento.criadoEm)}</time>
                 </div>
-                <p className="text-gray-600 dark:text-gray-400">
-                  {evento.entityType ?? '—'}{evento.entityId ? ` · ${evento.entityId}` : ''}
-                </p>
-                {(evento.before || evento.after) && (
-                  <details className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    <summary className="cursor-pointer">Ver before/after</summary>
-                    <pre className="mt-1 overflow-x-auto rounded bg-gray-50 dark:bg-gray-800 p-2">
-                      {JSON.stringify({ before: evento.before, after: evento.after }, null, 2)}
-                    </pre>
-                  </details>
-                )}
               </li>
             ))}
             {eventos.length === 0 && (
