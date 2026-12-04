@@ -30,7 +30,7 @@ export async function getWatchById(id) {
  * @returns {string} Preço formatado (ex: "R$ 12.500,00")
  */
 export function formatPrice(price) {
-  return price.toLocaleString('pt-BR', {
+  return (price / 100).toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
   });
