@@ -1,0 +1,122 @@
+// routes/admin.js
+// Rotas /api/admin/* — guard JWT+admin_users e services injetáveis
+
+import { requireAdmin as requireAdminPadrao, httpError } from '../lib/adminAuth.js';
+import * as s from '../schemas/admin.js';
+
+// Contrato dos services (CORE-2/3):
+// admin: listAdminOrders(query), getAdminOrder(id), transitionStatus(id,destino,opts), listAudit(query)
+// catalogAdmin: listAdminWatches(query), createWatch(body,ctx), updateWatch(id,body,ctx), adjustStock(id,opts,ctx)
+const de = (modulo, fn) => async (...args) => (await import(`../services/${modulo}.js`))[fn](...args);
+const admin = (fn) => de('admin', fn);
+const catalogo = (fn) => de('catalogAdmin', fn);
+
+const erros = {
+  400: s.erroSchema, 401: s.erroSchema, 403: s.erroSchema,
+  404: s.erroSchema, 409: s.erroSchema, 429: s.erroSchema, 500: s.erroSchema
+};
+
+const meta = (request) => ({
+  adminUserId: request.admin.userId,
+  ip: request.ip,
+  userAgent: request.headers['user-agent']
+});
+
+export async function adminRoutes(fastify, {
+  requireAdmin = requireAdminPadrao,
+  listAdminOrders = admin('listAdminOrders'),
+  getAdminOrder = admin('getAdminOrder'),
+  transitionStatus = admin('transitionStatus'),
+  listAudit = admin('listAudit'),
+  listAdminWatches = catalogo('listAdminWatches'),
+  createWatch = catalogo('createWatch'),
+  updateWatch = catalogo('updateWatch'),
+  adjustStock = catalogo('adjustStock')
+} = {}) {
+  const rota = (method, url, schema, handler) => fastify.route({
+    method,
+    url,
+    config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+    preHandler: async (request) => { request.admin = await requireAdmin(request); },
+    schema,
+    handler
+  });
+
+  rota('GET', '/api/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
+    ({ role: request.admin.role, active: request.admin.active })
+  );
+
+  rota('GET', '/api/admin/pedidos', {
+    querystring: s.pedidosQuerySchema,
+    response: { 200: s.pedidosListaSchema, ...erros }
+  }, async (request) => listAdminOrders(request.query));
+
+  rota('GET', '/api/admin/pedidos/:publicId', {
+    params: s.pedidoParamsSchema,
+    response: { 200: s.pedidoDetalheSchema, ...erros }
+  }, async (request) => {
+    const pedido = await getAdminOrder(request.params.publicId);
+    if (!pedido) throw httpError(404, 'Pedido não encontrado');
+    return pedido;
+  });
+
+  rota('POST', '/api/admin/pedidos/:publicId/pagar', {
+    params: s.pedidoParamsSchema,
+    response: { 200: s.statusPedidoSchema, ...erros }
+  }, async (request) => transitionStatus(request.params.publicId, 'pago', meta(request)));
+
+  rota('POST', '/api/admin/pedidos/:publicId/cancelar', {
+    params: s.pedidoParamsSchema,
+    body: s.cancelarBodySchema,
+    response: { 200: s.statusPedidoSchema, ...erros }
+  }, async (request) => {
+    const { motivo, devolverEstoque } = request.body;
+    return transitionStatus(
+      request.params.publicId, 'cancelado', { motivo, devolverEstoque, ...meta(request) }
+    );
+  });
+
+  rota('POST', '/api/admin/pedidos/:publicId/devolver', {
+    params: s.pedidoParamsSchema,
+    body: s.devolverBodySchema,
+    response: { 200: s.statusPedidoSchema, ...erros }
+  }, async (request) => {
+    const { motivo, voltarAoEstoque } = request.body;
+    return transitionStatus(
+      request.params.publicId, 'devolvido', { motivo, devolverEstoque: voltarAoEstoque, ...meta(request) }
+    );
+  });
+
+  rota('GET', '/api/admin/relogios', {
+    querystring: s.relogiosQuerySchema,
+    response: { 200: s.relogiosListaSchema, ...erros }
+  }, async (request) => listAdminWatches(request.query));
+
+  rota('POST', '/api/admin/relogios', {
+    body: s.relogioCreateSchema,
+    response: { 201: s.relogioEnvelopeSchema, ...erros }
+  }, async (request, reply) =>
+    reply.code(201).send({ relogio: await createWatch(request.body, meta(request)) })
+  );
+
+  rota('PATCH', '/api/admin/relogios/:id', {
+    params: s.relogioParamsSchema,
+    body: s.relogioPatchSchema,
+    response: { 200: s.relogioEnvelopeSchema, ...erros }
+  }, async (request) => ({
+    relogio: await updateWatch(request.params.id, request.body, meta(request))
+  }));
+
+  rota('POST', '/api/admin/relogios/:id/estoque', {
+    params: s.relogioParamsSchema,
+    body: s.estoqueBodySchema,
+    response: { 200: s.estoqueResponseSchema, ...erros }
+  }, async (request) =>
+    adjustStock(request.params.id, { ...request.body, ...meta(request) })
+  );
+
+  rota('GET', '/api/admin/audit', {
+    querystring: s.auditQuerySchema,
+    response: { 200: s.auditListaSchema, ...erros }
+  }, async (request) => listAudit(request.query));
+}
