@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -6,6 +6,8 @@ import Hero from './components/Hero';
 import WatchGrid from './components/WatchGrid';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/admin/AdminRoute';
+import AdminLayout from './components/admin/AdminLayout';
 import AuthProvider from './context/AuthContext';
 import WatchDetails from './pages/WatchDetails';
 import Cart from './pages/Cart';
@@ -17,6 +19,9 @@ import Account from './pages/Account';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
+import AdminOrders from './pages/admin/AdminOrders';
+import AdminWatches from './pages/admin/AdminWatches';
+import AdminAudit from './pages/admin/AdminAudit';
 import { getWatches, reconcileCart } from './data/watches';
 
 /**
@@ -175,6 +180,13 @@ function App() {
             <Route path="/termos" element={<Legal page="termos" />} />
             <Route path="/privacidade" element={<Legal page="privacidade" />} />
             <Route path="/trocas" element={<Legal page="trocas" />} />
+            {/* Painel admin (só para admin ativo) */}
+            <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+              <Route index element={<Navigate to="/admin/pedidos" replace />} />
+              <Route path="pedidos" element={<AdminOrders />} />
+              <Route path="relogios" element={<AdminWatches />} />
+              <Route path="auditoria" element={<AdminAudit />} />
+            </Route>
             {/* Rota inexistente */}
             <Route path="*" element={<NotFound />} />
           </Routes>
