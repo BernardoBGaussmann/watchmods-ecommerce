@@ -7,7 +7,8 @@ const PAGE_SIZE = 20;
 /** Gera descrição legível do evento de auditoria. */
 function descreverEvento(evento) {
   const { action, entityType, entityId, before, after, adminUserId, criadoEm } = evento;
-  const admin = adminUserId ? adminUserId.slice(0, 8) : 'sistema';
+  const adminEmail = after?.adminEmail ?? before?.adminEmail ?? (adminUserId ? adminUserId.slice(0, 8) : 'sistema');
+  const relogios = after?.relogios ?? before?.relogios ?? null;
 
   // Pedidos
   if (entityType === 'order' || action?.startsWith('pedido.')) {
@@ -15,16 +16,18 @@ function descreverEvento(evento) {
     const statusDepois = after?.status;
     const estoqueDevolvido = after?.estoqueDevolvido;
 
+    const relogioStr = relogios ? `Pedido de ${relogios}` : `Pedido ${entityId}`;
+
     if (action === 'pedido.pago') {
-      return `Pedido ${entityId} marcado como pago por ${admin}`;
+      return { principal: `${relogioStr} pago`, detalhe: `por ${adminEmail}` };
     }
     if (action === 'pedido.cancelado') {
       const extra = estoqueDevolvido ? ' (estoque devolvido)' : '';
-      return `Pedido ${entityId} cancelado por ${admin}${extra}`;
+      return { principal: `${relogioStr} cancelado${extra}`, detalhe: `por ${adminEmail}` };
     }
     if (action === 'pedido.devolvido') {
       const extra = estoqueDevolvido ? ' (estoque devolvido)' : ' (sem devolução de estoque)';
-      return `Pedido ${entityId} devolvido por ${admin}${extra}`;
+      return { principal: `${relogioStr} devolvido${extra}`, detalhe: `por ${adminEmail}` };
     }
   }
 
@@ -33,7 +36,7 @@ function descreverEvento(evento) {
     const nome = after?.name ?? before?.name ?? entityId ?? 'relógio';
 
     if (action === 'relogio.criar') {
-      return `Relógio "${nome}" criado por ${admin}`;
+      return { principal: `Relógio "${nome}" criado`, detalhe: `por ${adminEmail}` };
     }
     if (action === 'relogio.atualizar') {
       const mudancas = [];
@@ -45,17 +48,18 @@ function descreverEvento(evento) {
       if (before?.featured !== after?.featured) mudancas.push('destaque');
       if (before?.active !== after?.active) mudancas.push(after?.active ? 'reativado' : 'desativado');
       const oq = mudancas.length ? ` (${mudancas.join(', ')})` : '';
-      return `Relógio "${nome}" editado por ${admin}${oq}`;
+      return { principal: `Relógio "${nome}" editado${oq}`, detalhe: `por ${adminEmail}` };
     }
     if (action === 'relogio.estoque') {
-      const delta = after?.delta ?? before?.delta ?? 0;
+      const delta = after?.delta ?? 0;
       const sinal = delta > 0 ? '+' : '';
-      return `Estoque de "${nome}" ajustado por ${admin} (${sinal}${delta}) — ${after?.motivo ?? before?.motivo ?? ''}`;
+      const motivo = after?.motivo ?? '';
+      return { principal: `Estoque de "${nome}" ajustado (${sinal}${delta})`, detalhe: `${motivo ? `${motivo} — ` : ''}por ${adminEmail}` };
     }
   }
 
   // Fallback genérico
-  return `${action ?? 'ação'} em ${entityType ?? 'entidade'} ${entityId ? `(${entityId})` : ''} por ${admin}`;
+  return { principal: `${action ?? 'ação'} em ${entityType ?? 'entidade'} ${entityId ? `(${entityId})` : ''}`, detalhe: `por ${adminEmail}` };
 }
 
 /** Auditoria: listagem legível para quem trabalha com relógios. */
@@ -103,16 +107,18 @@ export default function AdminAudit() {
       {data && (
         <>
           <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-200 dark:border-gray-700">
-            {eventos.map((evento) => (
-              <li key={evento.id} className="p-4 text-sm">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="font-medium text-gray-900 dark:text-white flex-1 min-w-[200px]">
-                    {descreverEvento(evento)}
-                  </p>
-                  <time className="text-gray-500 dark:text-gray-400 whitespace-nowrap">{fmtDate(evento.criadoEm)}</time>
-                </div>
-              </li>
-            ))}
+            {eventos.map((evento) => {
+              const { principal, detalhe } = descreverEvento(evento);
+              return (
+                <li key={evento.id} className="p-4 text-sm">
+                  <div className="flex flex-col gap-1">
+                    <p className="font-medium text-gray-900 dark:text-white">{principal}</p>
+                    <p className="text-gray-500 dark:text-gray-400 text-xs">{detalhe}</p>
+                    <time className="text-gray-400 dark:text-gray-500 text-xs">{fmtDate(evento.criadoEm)}</time>
+                  </div>
+                </li>
+              );
+            })}
             {eventos.length === 0 && (
               <li className="p-4 text-center text-gray-500 dark:text-gray-400">Nenhum evento.</li>
             )}

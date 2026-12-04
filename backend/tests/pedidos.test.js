@@ -275,7 +275,7 @@ test('pagar grava histórico e auditoria', async () => {
     { de: 'aguardando_pagamento', para: 'pago' }
   );
   assert.equal(db.state.auditoria[0].action, 'pedido.pago');
-  assert.deepEqual(db.state.auditoria[0].after, { status: 'pago', estoqueDevolvido: false });
+  assert.deepEqual(db.state.auditoria[0].after, { status: 'pago', estoqueDevolvido: false, relogios: '—', adminEmail: null });
 });
 
 test('pagar de novo é idempotente: sem histórico e sem auditoria', async () => {
@@ -404,7 +404,7 @@ test('ajuste de estoque grava movimento e auditoria', async () => {
   assert.equal(r.relogio.stock, 8);
   assert.equal(db.state.movimentos.length, 1);
   assert.equal(db.state.auditoria[0].action, 'relogio.estoque');
-  assert.deepEqual(db.state.auditoria[0].after, { stock: 8, delta: 3 });
+  assert.deepEqual(db.state.auditoria[0].after, { stock: 8, delta: 3, motivo: 'Reposição', adminEmail: null });
 });
 
 test('ajuste de estoque não deixa negativo e exige delta/motivo', async () => {

@@ -63,8 +63,15 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
       [id, dados.name.trim(), dados.description ?? null, dados.priceCents,
         dados.imageUrl.trim(), dados.caseSize.trim(), dados.stock, dados.featured]
     );
+    // Buscar email do admin
+    let adminEmail = null;
+    if (ctx.adminUserId) {
+      const { rows: [adm] } = await exec.query('SELECT email FROM auth.users WHERE id = $1', [ctx.adminUserId]);
+      adminEmail = adm?.email ?? null;
+    }
     await writeAudit(exec, {
-      ...ctx, action: 'relogio.criar', entityType: 'watch', entityId: id, after: mapRelogio(relogio)
+      ...ctx, action: 'relogio.criar', entityType: 'watch', entityId: id,
+      after: { ...mapRelogio(relogio), adminEmail }
     });
     return mapRelogio(relogio);
   }, db);
@@ -86,9 +93,15 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
       `UPDATE watches SET ${sets.join(', ')}, updated_at = now() WHERE id = $1 RETURNING *`,
       [id, ...valores]
     );
+    // Buscar email do admin
+    let adminEmail = null;
+    if (ctx.adminUserId) {
+      const { rows: [adm] } = await exec.query('SELECT email FROM auth.users WHERE id = $1', [ctx.adminUserId]);
+      adminEmail = adm?.email ?? null;
+    }
     await writeAudit(exec, {
       ...ctx, action: 'relogio.atualizar', entityType: 'watch', entityId: id,
-      before: mapRelogio(antes), after: mapRelogio(depois)
+      before: { ...mapRelogio(antes), adminEmail }, after: { ...mapRelogio(depois), adminEmail }
     });
     return mapRelogio(depois);
   }, db);
@@ -115,9 +128,15 @@ export async function adjustStock(id, opts = {}, { db } = {}) {
        VALUES ($1,$2,$3,$4) RETURNING *`,
       [id, delta, motivo.trim(), ctx.adminUserId ?? null]
     );
+    // Buscar email do admin
+    let adminEmail = null;
+    if (ctx.adminUserId) {
+      const { rows: [adm] } = await exec.query('SELECT email FROM auth.users WHERE id = $1', [ctx.adminUserId]);
+      adminEmail = adm?.email ?? null;
+    }
     await writeAudit(exec, {
       ...ctx, action: 'relogio.estoque', entityType: 'watch', entityId: id,
-      before: { stock: relogio.stock - delta }, after: { stock: relogio.stock, delta }
+      before: { stock: relogio.stock - delta, adminEmail }, after: { stock: relogio.stock, delta, motivo, adminEmail }
     });
     return { relogio: mapRelogio(relogio), movimento: mapMovimento(movimento) };
   }, db);

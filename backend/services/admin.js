@@ -114,10 +114,29 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
       [pedido.id, pedido.status, para, motivoLimpo, devolvido, adminUserId ?? null]
     );
 
+    // Buscar nome(s) do(s) relógio(s) do pedido para auditoria legível
+    const { rows: itensPedido } = await exec.query(
+      `SELECT w.name FROM order_items oi
+       JOIN watches w ON w.id = oi.watch_id
+       WHERE oi.order_id = $1`,
+      [pedido.id]
+    );
+    const relogios = itensPedido.map(r => r.name).join(', ') || '—';
+
+    // Buscar email do admin (se houver)
+    let adminEmail = null;
+    if (adminUserId) {
+      const { rows: [adm] } = await exec.query(
+        'SELECT email FROM auth.users WHERE id = $1', [adminUserId]
+      );
+      adminEmail = adm?.email ?? null;
+    }
+
     await writeAudit(exec, {
       adminUserId, ip, userAgent, action: `pedido.${para}`, entityType: 'order',
-      entityId: pedido.public_id, before: { status: pedido.status },
-      after: { status: para, estoqueDevolvido: devolvido }
+      entityId: pedido.public_id,
+      before: { status: pedido.status, relogios, adminEmail },
+      after: { status: para, estoqueDevolvido: devolvido, relogios, adminEmail }
     });
 
     return { pedidoId: pedido.public_id, status: para, estoqueDevolvido: devolvido };
