@@ -28,6 +28,7 @@ export async function adminRoutes(fastify, {
   getAdminOrder = admin('getAdminOrder'),
   transitionStatus = admin('transitionStatus'),
   listAudit = admin('listAudit'),
+  getAdminDashboard = admin('getAdminDashboard'),
   listAdminWatches = catalogo('listAdminWatches'),
   createWatch = catalogo('createWatch'),
   updateWatch = catalogo('updateWatch'),
@@ -45,6 +46,10 @@ export async function adminRoutes(fastify, {
   rota('GET', '/api/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
     ({ role: request.admin.role, active: request.admin.active })
   );
+
+  rota('GET', '/api/admin/dashboard', {
+    response: { 200: s.dashboardSchema, ...erros }
+  }, async () => getAdminDashboard());
 
   rota('GET', '/api/admin/pedidos', {
     querystring: s.pedidosQuerySchema,
