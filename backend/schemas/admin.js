@@ -243,6 +243,54 @@ export const auditQuerySchema = {
   }
 };
 
+export const dashboardSchema = {
+  type: 'object',
+  required: ['cards', 'precisaAcao'],
+  properties: {
+    cards: {
+      type: 'object',
+      required: ['aguardandoPagamento', 'pagos', 'canceladosOuDevolvidos', 'estoqueBaixo'],
+      properties: {
+        aguardandoPagamento: { type: 'integer' },
+        pagos: { type: 'integer' },
+        canceladosOuDevolvidos: { type: 'integer' },
+        estoqueBaixo: { type: 'integer' }
+      }
+    },
+    precisaAcao: {
+      type: 'object',
+      required: ['pedidosAguardando', 'relogiosEstoqueBaixo'],
+      properties: {
+        pedidosAguardando: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['pedidoId', 'clienteNome', 'total', 'criadoEm'],
+            properties: {
+              pedidoId: { type: 'string' },
+              clienteNome: { type: ['string', 'null'] },
+              total: { type: 'integer' },
+              criadoEm: { type: 'string' }
+            }
+          }
+        },
+        relogiosEstoqueBaixo: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['id', 'name', 'stock'],
+            properties: {
+              id: { type: 'string' },
+              name: { type: 'string' },
+              stock: { type: 'integer' }
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
 export const auditListaSchema = {
   type: 'object',
   required: ['eventos', 'total', 'page', 'limit'],
