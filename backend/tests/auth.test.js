@@ -260,6 +260,25 @@ test('admin: visitante 401, cliente 403, admin 200 em /api/admin/me', async () =
   await app.close();
 });
 
+test('admin: dashboard exige admin e devolve contrato', async () => {
+  const dashboard = {
+    cards: { aguardandoPagamento: 2, pagos: 3, canceladosOuDevolvidos: 1, estoqueBaixo: 1 },
+    precisaAcao: {
+      pedidosAguardando: [{ pedidoId: 'PED-1', clienteNome: 'Ana', total: 10000, criadoEm: CRIADO }],
+      relogiosEstoqueBaixo: [{ id: 'w1', name: 'Relógio', stock: 1 }]
+    }
+  };
+  const app = appAdmin(adminDeps({ getAdminDashboard: async () => dashboard }));
+  const sem = await app.inject({ method: 'GET', url: '/api/admin/dashboard' });
+  const cliente = await app.inject({ method: 'GET', url: '/api/admin/dashboard', headers: await auth(CLIENTE) });
+  const ok = await app.inject({ method: 'GET', url: '/api/admin/dashboard', headers: await auth(ADMIN) });
+  assert.equal(sem.statusCode, 401);
+  assert.equal(cliente.statusCode, 403);
+  assert.equal(ok.statusCode, 200);
+  assert.deepEqual(ok.json(), dashboard);
+  await app.close();
+});
+
 test('admin: lista sem PII, detalhe com PII e histórico', async () => {
   const app = appAdmin(adminDeps());
   const headers = await auth(ADMIN);
