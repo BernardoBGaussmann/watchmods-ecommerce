@@ -256,3 +256,30 @@ export async function listAudit({ action, entityType, page = 1, limit = 20 } = {
     total: rows[0]?.total ?? 0, page: p, limit: l
   };
 }
+
+/** Cards + "precisa de ação" (10 itens por lista). */
+export async function getAdminDashboard({ db } = {}) {
+  const run = db ? (sql, args) => db.query(sql, args) : query;
+  const { rows: [c] } = await run(
+    `SELECT COUNT(*) FILTER (WHERE status = 'aguardando_pagamento')::int AS "aguardandoPagamento",
+            COUNT(*) FILTER (WHERE status = 'pago')::int AS "pagos",
+            COUNT(*) FILTER (WHERE status IN ('cancelado', 'devolvido'))::int AS "canceladosOuDevolvidos"
+     FROM orders`
+  );
+  const { rows: [baixo] } = await run(
+    'SELECT COUNT(*)::int AS n FROM watches WHERE stock <= 2 AND active = true'
+  );
+  const { rows: pedidosAguardando } = await run(
+    `SELECT public_id AS "pedidoId", cliente_nome AS "clienteNome",
+            total_cents AS "total", criado_em AS "criadoEm"
+     FROM orders WHERE status = 'aguardando_pagamento' ORDER BY criado_em ASC LIMIT 10`
+  );
+  const { rows: relogiosEstoqueBaixo } = await run(
+    `SELECT id, name, stock FROM watches
+     WHERE stock <= 2 AND active = true ORDER BY stock ASC, name ASC LIMIT 10`
+  );
+  return {
+    cards: { ...c, estoqueBaixo: baixo.n },
+    precisaAcao: { pedidosAguardando, relogiosEstoqueBaixo }
+  };
+}
