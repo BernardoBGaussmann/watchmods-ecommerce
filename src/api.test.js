@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createOrder, fetchOrder, adminCancelOrder, adminListOrders } from './api.js';
+import { createOrder, fetchOrder, adminCancelOrder, adminListOrders, getAdminDashboard } from './api.js';
 import { getAccessToken } from './lib/supabase';
 
 vi.mock('./lib/supabase', () => ({ getAccessToken: vi.fn(async () => null) }));
@@ -49,5 +49,10 @@ describe('api do admin', () => {
     expect(url).toContain('/api/admin/pedidos/PED-1/cancelar');
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body)).toEqual({ motivo: 'teste', devolverEstoque: true });
+  });
+
+  it('getAdminDashboard chama /api/admin/dashboard', async () => {
+    await getAdminDashboard();
+    expect(fetch.mock.calls[0][0]).toContain('/api/admin/dashboard');
   });
 });
