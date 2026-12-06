@@ -6,6 +6,7 @@ import { splitInstallments, calculateTotalWithInstallments } from '../utils/inst
 import { validateStock, decrementStock } from './catalog.js';
 import { query, getClient } from '../db/pool.js';
 import { env } from '../config/env.js';
+import { sendOrderConfirmation } from './email.js';
 
 export const STATUS_INICIAL = 'aguardando_pagamento';
 
@@ -205,9 +206,7 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
 
     await client.query('COMMIT');
 
-    return {
-      success: true,
-      pedido: {
+    const pedido = {
         pedidoId: inserido.public_id ?? publicId,
         status: STATUS_INICIAL,
         total: totalComJuros,
@@ -223,8 +222,12 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
         endereco,
         criadoEm,
         accessToken // único momento em que o token em claro é devolvido
-      }
     };
+    // Best effort: não bloqueia a resposta nem falha o pedido
+    // shortcut: fire-and-forget pode ser cortado se o processo encerrar antes do fetch; aguardar/fila se necessário
+    sendOrderConfirmation({ to: cliente.email, order: pedido, accessToken })
+      .catch((e) => console.warn('[email] confirmação não enviada:', e.message));
+    return { success: true, pedido };
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});
     // Concorrência: outro request gravou a mesma chave entre o SELECT e o INSERT
