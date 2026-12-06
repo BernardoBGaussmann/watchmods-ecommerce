@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -19,6 +19,7 @@ import Account from './pages/Account';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminWatches from './pages/admin/AdminWatches';
 import AdminAudit from './pages/admin/AdminAudit';
@@ -182,7 +183,7 @@ function App() {
             <Route path="/trocas" element={<Legal page="trocas" />} />
             {/* Painel admin (só para admin ativo) */}
             <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
-              <Route index element={<Navigate to="/admin/pedidos" replace />} />
+              <Route index element={<AdminDashboard />} />
               <Route path="pedidos" element={<AdminOrders />} />
               <Route path="relogios" element={<AdminWatches />} />
               <Route path="auditoria" element={<AdminAudit />} />
