@@ -17,6 +17,7 @@ function OrderConfirmation() {
   const [token, setToken] = useState(() => location.state?.token || new URLSearchParams(location.search).get('token') || '');
   const [manualToken, setManualToken] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [copied, setCopied] = useState(false);
   const [result, setResult] = useState({ key: null, order: null, status: null });
 
   // Token recebido por query sai da URL: segredo não fica no histórico
@@ -51,7 +52,7 @@ function OrderConfirmation() {
         <div className="max-w-md mx-auto">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Consultar pedido</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-8">
-            Informe o token de acesso enviado quando o pedido foi criado.
+            Informe o token de acesso do pedido para ver o comprovante.
           </p>
           <form onSubmit={search} className="space-y-4">
             <div>
@@ -126,6 +127,18 @@ function OrderConfirmation() {
   const order = result.order;
   const parcelamento = order.parcelamento;
   const metodo = parcelamento?.metodo === 'credito' ? 'Cartão de crédito' : 'Pix';
+  // Link só é compartilhável quando o token está em mãos (veio do checkout ou foi digitado).
+  const link = token ? `${window.location.origin}/pedido/${encodeURIComponent(order.pedidoId)}?token=${encodeURIComponent(token)}` : '';
+  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      setCopied(false); // input abaixo permite copiar manualmente
+    }
+  };
 
   return (
     <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
@@ -134,6 +147,9 @@ function OrderConfirmation() {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Comprovante do pedido</h1>
           <p className="text-gray-600 dark:text-gray-400">
             Pedido <strong>{order.pedidoId}</strong> — {new Date(order.criadoEm).toLocaleString('pt-BR')}
+          </p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Se você informou e-mail, enviamos a confirmação.
           </p>
         </div>
 
@@ -182,6 +198,37 @@ function OrderConfirmation() {
             {order.endereco && <p>Entrega: {order.endereco.cidade}/{order.endereco.estado}</p>}
           </div>
         </div>
+
+        {link && (
+          <div className="mt-6 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Guarde o link do seu pedido</h2>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              Este link é a sua chave de acesso. Guarde-o para acompanhar o pedido depois.
+            </p>
+            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
+              <img src={qr} alt="QR code do link do pedido" width="160" height="160" className="rounded-lg bg-white p-1" />
+              <div className="w-full flex-1">
+                <label htmlFor="order-link" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Link do pedido
+                </label>
+                <input
+                  id="order-link"
+                  readOnly
+                  value={link}
+                  onFocus={(e) => e.target.select()}
+                  className={inputClass}
+                />
+                <button
+                  type="button"
+                  onClick={copyLink}
+                  className="mt-2 w-full sm:w-auto px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors"
+                >
+                  {copied ? 'Link copiado!' : 'Copiar link'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="text-center mt-8">
           <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
