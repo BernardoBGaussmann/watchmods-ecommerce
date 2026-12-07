@@ -241,7 +241,7 @@ const adminDeps = (over = {}) => ({
 const appAdmin = (deps = {}) => {
   const app = Fastify({ logger: false, ajv: { customOptions: { removeAdditional: false } } });
   app.register(adminRoutes, {
-    requireAdmin: (request) => requireAdmin(request, { findAdmin: adminAtivo }),
+    requireAdmin: (request) => requireAdmin(request, { findAdmin: adminAtivo, verifyMfa: () => true }),
     ...deps
   });
   app.setErrorHandler(errorHandler);
