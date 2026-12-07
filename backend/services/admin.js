@@ -84,7 +84,7 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
     if (!pedido) throw erro(404, 'Pedido não encontrado');
 
     if (para === 'cancelado' && devolver !== true) {
-      const msg = pedido.status === 'pago'
+      const msg = (pedido.status === 'pago' || pedido.status === 'confirmado')
         ? 'Pedido já enviado: use "Registrar devolução"'
         : 'Cancelamento de pedido não pago requer devolução de estoque reservado';
       throw erro(409, msg);
