@@ -87,7 +87,10 @@ function query(params) {
 async function adminFetch(path, { method = 'GET', body } = {}) {
   const res = await fetch(`${API_BASE}/api/admin${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    headers: {
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(await authHeaders())
+    },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   if (!res.ok) await throwApiError(res, 'Falha na operação administrativa');
