@@ -5,7 +5,7 @@ import OrderActionModal from '../../components/admin/OrderActionModal';
 import StatusBadge from '../../components/admin/StatusBadge';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
 
-const STATUSES = ['aguardando_pagamento', 'pago', 'confirmado', 'cancelado', 'devolvido'];
+const STATUSES = ['aguardando_pagamento', 'pago', 'confirmado', 'enviado', 'entregue', 'cancelado', 'devolvido'];
 const PAGE_SIZE = 20;
 
 /** Pedidos: lista com filtros, detalhe com PII/histórico e ações Pagar/Cancelar/Devolver. */
@@ -138,10 +138,16 @@ export default function AdminOrders() {
                 {detail.status === 'aguardando_pagamento' && (
                   <button onClick={() => setAction('pagar')} className={BTN_PRIMARY}>Marcar como pago</button>
                 )}
+                {['pago', 'confirmado'].includes(detail.status) && (
+                  <button onClick={() => setAction('enviar')} className={BTN_PRIMARY}>Marcar como enviado</button>
+                )}
+                {detail.status === 'enviado' && (
+                  <button onClick={() => setAction('entregar')} className={BTN_PRIMARY}>Marcar como entregue</button>
+                )}
                 {['aguardando_pagamento', 'pago', 'confirmado'].includes(detail.status) && (
                   <button onClick={() => setAction('cancelar')} className={BTN_DANGER}>Cancelar pedido</button>
                 )}
-                {['pago', 'confirmado'].includes(detail.status) && (
+                {['pago', 'confirmado', 'entregue'].includes(detail.status) && (
                   <button onClick={() => setAction('devolver')} className={BTN_GHOST}>Registrar devolução</button>
                 )}
               </div>
@@ -164,6 +170,14 @@ export default function AdminOrders() {
                   ) : <p>—</p>}
                 </div>
               </div>
+
+              {(detail.envio?.previsaoEntrega || detail.envio?.observacao) && (
+                <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                  <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Envio</h3>
+                  {detail.envio.previsaoEntrega && <p>Previsão: {detail.envio.previsaoEntrega}</p>}
+                  {detail.envio.observacao && <p>Observação: {detail.envio.observacao}</p>}
+                </div>
+              )}
 
               <h3 className="mb-2 mt-6 font-semibold text-gray-900 dark:text-white">Itens</h3>
               <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
