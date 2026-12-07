@@ -92,6 +92,20 @@ export async function adminRoutes(fastify, {
     );
   });
 
+  rota('POST', '/api/admin/pedidos/:publicId/enviar', {
+    params: s.pedidoParamsSchema,
+    body: s.enviarBodySchema,
+    response: { 200: s.statusPedidoSchema, ...erros }
+  }, async (request) => {
+    const { previsaoEntrega, observacao } = request.body;
+    return transitionStatus(request.params.publicId, 'enviado', { previsaoEntrega, observacao, ...meta(request) });
+  });
+
+  rota('POST', '/api/admin/pedidos/:publicId/entregar', {
+    params: s.pedidoParamsSchema,
+    response: { 200: s.statusPedidoSchema, ...erros }
+  }, async (request) => transitionStatus(request.params.publicId, 'entregue', meta(request)));
+
   rota('GET', '/api/admin/relogios', {
     querystring: s.relogiosQuerySchema,
     response: { 200: s.relogiosListaSchema, ...erros }
