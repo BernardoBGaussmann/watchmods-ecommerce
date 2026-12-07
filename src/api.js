@@ -107,6 +107,10 @@ export function getAdminDashboard() {
   return adminFetch('/dashboard');
 }
 
+export function adminRunBackup() {
+  return adminFetch('/backup', { method: 'POST' });
+}
+
 export function adminListOrders({ status = '', q = '', page = 1, limit = 20 } = {}) {
   return adminFetch(`/pedidos?${query({ status, q, page, limit })}`);
 }
