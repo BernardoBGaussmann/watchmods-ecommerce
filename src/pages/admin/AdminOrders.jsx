@@ -138,10 +138,10 @@ export default function AdminOrders() {
                 {detail.status === 'aguardando_pagamento' && (
                   <button onClick={() => setAction('pagar')} className={BTN_PRIMARY}>Marcar como pago</button>
                 )}
-                {['aguardando_pagamento', 'pago'].includes(detail.status) && (
+                {['aguardando_pagamento', 'pago', 'confirmado'].includes(detail.status) && (
                   <button onClick={() => setAction('cancelar')} className={BTN_DANGER}>Cancelar pedido</button>
                 )}
-                {detail.status === 'pago' && (
+                {['pago', 'confirmado'].includes(detail.status) && (
                   <button onClick={() => setAction('devolver')} className={BTN_GHOST}>Registrar devolução</button>
                 )}
               </div>
