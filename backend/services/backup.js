@@ -9,7 +9,9 @@ async function exportTables(run) {
   const data = {};
   for (const table of TABLES) {
     const { rows } = await run(`SELECT * FROM ${table}`);
-    data[table] = rows;
+    data[table] = table === 'admin_users'
+      ? rows.map(({ password_hash, ...rest }) => rest)
+      : rows;
   }
   return data;
 }
