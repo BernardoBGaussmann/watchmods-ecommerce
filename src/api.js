@@ -137,6 +137,17 @@ export function adminReturnOrder(publicId, { motivo, voltarAoEstoque }) {
   });
 }
 
+export function adminShipOrder(publicId, { previsaoEntrega, observacao }) {
+  return adminFetch(`/pedidos/${encodeURIComponent(publicId)}/enviar`, {
+    method: 'POST',
+    body: { previsaoEntrega, ...(observacao ? { observacao } : {}) }
+  });
+}
+
+export function adminDeliverOrder(publicId) {
+  return adminFetch(`/pedidos/${encodeURIComponent(publicId)}/entregar`, { method: 'POST' });
+}
+
 export function adminListWatches({ includeInactive = true, page = 1, limit = 20 } = {}) {
   return adminFetch(`/relogios?${query({ includeInactive, page, limit })}`);
 }
