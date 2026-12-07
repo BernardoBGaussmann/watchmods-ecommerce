@@ -63,7 +63,7 @@ export const pedidoResponseSchema = {
   type: 'object',
   properties: {
     pedidoId: { type: 'string' },
-    status: { type: 'string', enum: ['aguardando_pagamento', 'confirmado'] },
+    status: { type: 'string', enum: ['aguardando_pagamento', 'confirmado', 'pago', 'cancelado', 'devolvido', 'enviado', 'entregue'] },
     accessToken: { type: 'string' },
     total: { type: 'integer', minimum: 0 },
     itens: {
@@ -108,6 +108,26 @@ export const pedidoResponseSchema = {
         bairro: { type: 'string' },
         cidade: { type: 'string' },
         estado: { type: 'string' }
+      }
+    },
+    envio: {
+      type: 'object',
+      properties: {
+        previsaoEntrega: { type: ['string', 'null'] },
+        observacao: { type: ['string', 'null'] },
+        enviadoEm: { type: ['string', 'null'] },
+        entregueEm: { type: ['string', 'null'] }
+      }
+    },
+    timeline: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          status: { type: 'string' },
+          criadoEm: { type: 'string' },
+          motivo: { type: ['string', 'null'] }
+        }
       }
     },
     criadoEm: { type: 'string', format: 'date-time' }
