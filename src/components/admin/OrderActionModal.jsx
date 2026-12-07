@@ -1,14 +1,22 @@
 import { useState } from 'react';
-import { adminCancelOrder, adminPayOrder, adminReturnOrder } from '../../api.js';
+import { adminCancelOrder, adminDeliverOrder, adminPayOrder, adminReturnOrder, adminShipOrder } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import Modal from './Modal';
 import { BTN_GHOST, BTN_PRIMARY, INPUT } from './ui';
 
-const TITLES = { pagar: 'Marcar como pago', cancelar: 'Cancelar pedido', devolver: 'Registrar devolução' };
+const TITLES = {
+  pagar: 'Marcar como pago',
+  cancelar: 'Cancelar pedido',
+  devolver: 'Registrar devolução',
+  enviar: 'Marcar como enviado',
+  entregar: 'Marcar como entregue'
+};
 
-/** Modal com as perguntas e o motivo obrigatório definidos no contrato. */
+/** Modal de ações do pedido (contrato admin). */
 export default function OrderActionModal({ type, order, onClose, onSuccess }) {
   const [motivo, setMotivo] = useState('');
+  const [previsaoEntrega, setPrevisaoEntrega] = useState('');
+  const [observacao, setObservacao] = useState('');
   const [enviado, setEnviado] = useState(true);  // cancelar: "ainda não foi enviado?" (padrão Sim)
   const [venda, setVenda] = useState(false);     // devolver: "voltou em condições de venda?" (padrão Não)
   const [error, setError] = useState(null);
@@ -18,14 +26,17 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (type !== 'pagar' && motivo.trim().length < 3) { setError('Informe o motivo (mín. 3 caracteres).'); return; }
+    if (['cancelar', 'devolver'].includes(type) && motivo.trim().length < 3) { setError('Informe o motivo (mín. 3 caracteres).'); return; }
+    if (type === 'enviar' && previsaoEntrega.trim().length < 2) { setError('Informe a previsão de entrega.'); return; }
     setSaving(true);
     setError(null);
     try {
       const result =
         type === 'pagar' ? await adminPayOrder(order.pedidoId)
         : type === 'cancelar' ? await adminCancelOrder(order.pedidoId, { motivo: motivo.trim(), devolverEstoque: true })
-        : await adminReturnOrder(order.pedidoId, { motivo: motivo.trim(), voltarAoEstoque: venda });
+        : type === 'devolver' ? await adminReturnOrder(order.pedidoId, { motivo: motivo.trim(), voltarAoEstoque: venda })
+        : type === 'enviar' ? await adminShipOrder(order.pedidoId, { previsaoEntrega: previsaoEntrega.trim(), observacao: observacao.trim() })
+        : await adminDeliverOrder(order.pedidoId);
       onSuccess(result);
     } catch (err) {
       setError(err.message);
@@ -43,6 +54,7 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
         </p>
 
         {type === 'pagar' && <p className="text-gray-700 dark:text-gray-300">Confirmar o pagamento deste pedido?</p>}
+        {type === 'entregar' && <p className="text-gray-700 dark:text-gray-300">Confirmar que este pedido foi entregue?</p>}
 
         {type === 'cancelar' && (
           <fieldset className="space-y-2">
@@ -73,7 +85,20 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
           </fieldset>
         )}
 
-        {type !== 'pagar' && (
+        {type === 'enviar' && (
+          <>
+            <div>
+              <label htmlFor="previsaoEntrega" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Previsão de entrega *</label>
+              <input id="previsaoEntrega" value={previsaoEntrega} onChange={(event) => setPrevisaoEntrega(event.target.value)} className={INPUT} placeholder="Ex.: 3 a 5 dias úteis" required />
+            </div>
+            <div>
+              <label htmlFor="observacao" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Observação (opcional)</label>
+              <input id="observacao" value={observacao} onChange={(event) => setObservacao(event.target.value)} className={INPUT} placeholder="Ex.: Enviado pelos Correios" />
+            </div>
+          </>
+        )}
+
+        {['cancelar', 'devolver'].includes(type) && (
           <div>
             <label htmlFor="motivo" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Motivo *</label>
             <textarea id="motivo" value={motivo} onChange={(event) => setMotivo(event.target.value)} rows={3} className={INPUT} required />
