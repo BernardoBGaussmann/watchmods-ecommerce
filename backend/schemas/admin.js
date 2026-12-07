@@ -21,6 +21,45 @@ export const adminMeSchema = {
   properties: { role: { type: 'string' }, active: { type: 'boolean' } }
 };
 
+export const mfaStatusSchema = {
+  type: 'object',
+  required: ['enabled', 'pendingSetup'],
+  properties: { enabled: { type: 'boolean' }, pendingSetup: { type: 'boolean' } }
+};
+
+export const mfaSetupStartSchema = {
+  type: 'object',
+  required: ['otpauthUrl', 'secret'],
+  properties: { otpauthUrl: { type: 'string' }, secret: { type: 'string' } }
+};
+
+export const mfaCodeBodySchema = {
+  type: 'object',
+  required: ['code'],
+  additionalProperties: false,
+  properties: { code: { type: 'string', minLength: 6, maxLength: 32 } }
+};
+
+export const mfaConfirmSchema = {
+  type: 'object',
+  required: ['enabled', 'recoveryCodes', 'mfaToken'],
+  properties: {
+    enabled: { type: 'boolean' },
+    recoveryCodes: { type: 'array', items: { type: 'string' } },
+    mfaToken: { type: 'string' }
+  }
+};
+
+export const mfaVerifySchema = {
+  type: 'object',
+  required: ['ok', 'mfaToken'],
+  properties: {
+    ok: { type: 'boolean' },
+    mfaToken: { type: 'string' },
+    recoveryCodeUsed: { type: 'boolean' }
+  }
+};
+
 export const pedidoParamsSchema = {
   type: 'object',
   required: ['publicId'],

@@ -27,7 +27,7 @@ export async function startMfaSetup(userId, email, { db } = {}) {
 
   const secret = generateTotpSecret();
   await run('UPDATE admin_users SET mfa_secret = $2 WHERE user_id = $1', [userId, secret]);
-  return { otpauthUrl: otpauthUrl({ secret, email: email || userId }), secretMasked: `****${secret.slice(-4)}` };
+  return { otpauthUrl: otpauthUrl({ secret, email: email || userId }), secret };
 }
 
 export async function confirmMfaSetup(userId, code, { db } = {}) {

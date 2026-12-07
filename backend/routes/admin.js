@@ -1,9 +1,10 @@
 // routes/admin.js
 // Rotas /api/admin/* — guard JWT+admin_users e services injetáveis
 
-import { requireAdmin as requireAdminPadrao, httpError } from '../lib/adminAuth.js';
+import { requireAdmin as requireAdminPadrao, requireAdminAuth as requireAdminAuthPadrao, httpError } from '../lib/adminAuth.js';
 import * as s from '../schemas/admin.js';
 import { buildBackup, sendBackupEmail } from '../services/backup.js';
+import { getMfaStatus, startMfaSetup, confirmMfaSetup, verifyMfa } from '../services/adminMfa.js';
 
 // Contrato dos services (CORE-2/3):
 // admin: listAdminOrders(query), getAdminOrder(id), transitionStatus(id,destino,opts), listAudit(query)
@@ -25,6 +26,7 @@ const meta = (request) => ({
 
 export async function adminRoutes(fastify, {
   requireAdmin = requireAdminPadrao,
+  requireAdminAuth = requireAdminAuthPadrao,
   listAdminOrders = admin('listAdminOrders'),
   getAdminOrder = admin('getAdminOrder'),
   transitionStatus = admin('transitionStatus'),
@@ -35,6 +37,9 @@ export async function adminRoutes(fastify, {
   updateWatch = catalogo('updateWatch'),
   adjustStock = catalogo('adjustStock')
 } = {}) {
+  if (requireAdmin !== requireAdminPadrao && requireAdminAuth === requireAdminAuthPadrao) {
+    requireAdminAuth = requireAdmin;
+  }
   const rota = (method, url, schema, handler) => fastify.route({
     method,
     url,
@@ -43,9 +48,30 @@ export async function adminRoutes(fastify, {
     schema,
     handler
   });
+  const rotaAuth = (method, url, schema, handler) => fastify.route({
+    method,
+    url,
+    config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+    preHandler: async (request) => { request.admin = await requireAdminAuth(request); },
+    schema,
+    handler
+  });
 
-  rota('GET', '/api/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
+  rotaAuth('GET', '/api/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
     ({ role: request.admin.role, active: request.admin.active })
+  );
+
+  rotaAuth('GET', '/api/admin/mfa/status', { response: { 200: s.mfaStatusSchema, ...erros } },
+    async (request) => getMfaStatus(request.admin.userId)
+  );
+  rotaAuth('POST', '/api/admin/mfa/setup/start', { response: { 200: s.mfaSetupStartSchema, ...erros } },
+    async (request) => startMfaSetup(request.admin.userId, request.admin.email)
+  );
+  rotaAuth('POST', '/api/admin/mfa/setup/confirm', { body: s.mfaCodeBodySchema, response: { 200: s.mfaConfirmSchema, ...erros } },
+    async (request) => confirmMfaSetup(request.admin.userId, request.body.code)
+  );
+  rotaAuth('POST', '/api/admin/mfa/verify', { body: s.mfaCodeBodySchema, response: { 200: s.mfaVerifySchema, ...erros } },
+    async (request) => verifyMfa(request.admin.userId, request.body.code)
   );
 
   rota('GET', '/api/admin/dashboard', {
