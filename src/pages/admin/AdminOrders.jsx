@@ -5,7 +5,7 @@ import OrderActionModal from '../../components/admin/OrderActionModal';
 import StatusBadge from '../../components/admin/StatusBadge';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
 
-const STATUSES = ['aguardando_pagamento', 'pago', 'cancelado', 'devolvido'];
+const STATUSES = ['aguardando_pagamento', 'pago', 'confirmado', 'cancelado', 'devolvido'];
 const PAGE_SIZE = 20;
 
 /** Pedidos: lista com filtros, detalhe com PII/histórico e ações Pagar/Cancelar/Devolver. */
