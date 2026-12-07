@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { getAdminDashboard } from '../../api.js';
+import { adminRunBackup, getAdminDashboard } from '../../api.js';
 import { formatPrice } from '../../data/watches';
-import { fmtDate } from '../../components/admin/ui';
+import { BTN_GHOST, fmtDate } from '../../components/admin/ui';
 
 const CARDS = [
   ['aguardandoPagamento', 'Aguardando pagamento'],
@@ -16,6 +16,8 @@ const LIST = 'divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border b
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [backupMsg, setBackupMsg] = useState('');
+  const [backupLoading, setBackupLoading] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -25,6 +27,19 @@ export default function AdminDashboard() {
     return () => { alive = false; };
   }, []);
 
+  async function handleBackup() {
+    setBackupLoading(true);
+    setBackupMsg('');
+    try {
+      const result = await adminRunBackup();
+      setBackupMsg(`Backup enviado (${result.generatedAt?.slice(0, 10) || 'ok'}).`);
+    } catch (err) {
+      setBackupMsg(`Falha no backup: ${err.message}`);
+    } finally {
+      setBackupLoading(false);
+    }
+  }
+
   if (error) return <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>;
   if (!data) return <p className="text-gray-600 dark:text-gray-400">Carregando visão geral...</p>;
 
@@ -33,6 +48,12 @@ export default function AdminDashboard() {
 
   return (
     <div>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={handleBackup} disabled={backupLoading} className={BTN_GHOST}>
+          {backupLoading ? 'Gerando backup...' : 'Backup agora'}
+        </button>
+        {backupMsg && <p className="text-sm text-gray-600 dark:text-gray-400">{backupMsg}</p>}
+      </div>
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {CARDS.map(([key, label]) => (
           <div key={key} className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
