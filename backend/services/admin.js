@@ -6,16 +6,18 @@ import { withTx } from './tx.js';
 export const erro = (statusCode, message) => Object.assign(new Error(message), { statusCode });
 
 const TRANSICOES = {
-  pago:      { de: ['aguardando_pagamento'],            campo: 'pago_em' },
-  cancelado: { de: ['aguardando_pagamento', 'pago'],    campo: 'cancelado_em' },
-  devolvido: { de: ['pago'],                            campo: 'devolvido_em' }
+  pago:      { de: ['aguardando_pagamento', 'confirmado'], campo: 'pago_em' },
+  cancelado: { de: ['aguardando_pagamento', 'pago', 'confirmado'], campo: 'cancelado_em' },
+  devolvido: { de: ['pago', 'confirmado'],                 campo: 'devolvido_em' }
 };
 
 /** Regra pura status atual -> status destino; pagar repetido é idempotente. */
 export function transicao(status, para) {
   const t = TRANSICOES[para];
   if (!t) return { ok: false, erro: 'Status inválido' };
-  if (status === 'pago' && para === 'pago') return { ok: true, idempotente: true, para };
+  if (para === 'pago' && (status === 'pago' || status === 'confirmado')) {
+    return { ok: true, idempotente: true, para: 'pago' };
+  }
   if (!t.de.includes(status)) return { ok: false, erro: `Não é possível mudar de "${status}" para "${para}"` };
   return { ok: true, para, campo: t.campo };
 }
