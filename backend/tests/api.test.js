@@ -8,7 +8,7 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { pedidoRequestSchema, pedidoResponseSchema, pedidoPublicoSchema } from '../schemas/pedidos.js';
-import { errorHandler } from '../server.js';
+import { errorHandler, CORS_ALLOWED_HEADERS } from '../server.js';
 
 const erroSchema = {
   type: 'object',
@@ -41,7 +41,7 @@ const corpo = (overrides = {}) => ({
 function buildTestApp({ createOrder = async () => ({ success: true, pedido: pedido(), reused: false }), getOrder = async () => null } = {}) {
   const app = Fastify({ logger: false, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } } });
 
-  app.register(cors, { origin: 'http://localhost:5173', allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Order-Access-Token'] });
+  app.register(cors, { origin: 'http://localhost:5173', allowedHeaders: CORS_ALLOWED_HEADERS });
   app.register(helmet);
   app.register(rateLimit, { global: false });
 
@@ -175,6 +175,25 @@ test('GET /pedidos/:id aceita token por header e por query e remove dados sensí
     assert.equal(json.accessToken, undefined);
     assert.equal(json.cliente.email, undefined);
     assert.equal(json.endereco.rua, undefined);
+  }
+  await app.close();
+});
+
+test('preflight CORS libera os headers usados pelo front (inclui X-Admin-MFA)', async () => {
+  const app = buildTestApp();
+  const res = await app.inject({
+    method: 'OPTIONS',
+    url: '/pedidos',
+    headers: {
+      origin: 'http://localhost:5173',
+      'access-control-request-method': 'POST',
+      'access-control-request-headers': 'authorization,content-type,idempotency-key,x-admin-mfa'
+    }
+  });
+  assert.equal(res.statusCode, 204);
+  const liberados = String(res.headers['access-control-allow-headers']).toLowerCase();
+  for (const h of ['authorization', 'content-type', 'idempotency-key', 'x-admin-mfa']) {
+    assert.ok(liberados.includes(h), `header ${h} deveria estar liberado`);
   }
   await app.close();
 });
