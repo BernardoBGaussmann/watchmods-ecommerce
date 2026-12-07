@@ -141,12 +141,13 @@ export default function AdminAudit() {
           <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-200 dark:border-gray-700">
             {eventos.map((evento) => {
               const { principal, detalhe, numero } = descreverEvento(evento);
+              const idLabel = (evento.entityType === 'watch' || evento.action?.startsWith('relogio.')) ? 'Relógio' : 'Pedido';
               return (
                 <li key={evento.id} className="p-4 text-sm">
                   <div className="flex flex-col gap-1">
                     <p className="font-medium text-gray-900 dark:text-white">{principal}</p>
                     <p className="text-gray-500 dark:text-gray-400 text-xs">{detalhe}</p>
-                    <p className="text-gray-400 dark:text-gray-500 text-xs font-mono">{numero ? `Pedido: ${numero}` : ''}</p>
+                    <p className="text-gray-400 dark:text-gray-500 text-xs font-mono">{numero ? `${idLabel}: ${numero}` : ''}</p>
                     <time className="text-gray-400 dark:text-gray-500 text-xs">{fmtDate(evento.criadoEm)}</time>
                   </div>
                 </li>
