@@ -14,18 +14,41 @@ export async function sendOrderConfirmation({ to, order = {}, accessToken, baseU
   const appUrl = (baseUrl || process.env.APP_BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
   const link = `${appUrl}/pedido/${order.pedidoId}?token=${encodeURIComponent(accessToken ?? '')}`;
   const itens = order.itens ?? [];
-  const linhas = itens.map((i) => `- ${i.quantity}x ${i.name} — ${money(i.totalItem ?? i.precoUnitario ?? 0)}`).join('\n');
-  const htmlItens = itens.map((i) =>
-    `<li>${i.quantity}x ${esc(i.name)} — ${money(i.totalItem ?? i.precoUnitario ?? 0)}</li>`).join('');
+  const nome = order.cliente?.nome ?? '';
+  const pedidoId = order.pedidoId ?? '';
   const total = money(order.total ?? 0);
-  const texto = `Pedido ${order.pedidoId} recebido!\n\n${linhas}\n\nTotal: ${total}\n\nAcompanhe: ${link}\n\nGuarde este link.`;
-  const html = `<h1>Pedido ${esc(order.pedidoId)} recebido!</h1>
-<p>Olá, ${esc(order.cliente?.nome ?? '')}.</p>
-<ul>${htmlItens}</ul>
-<p><strong>Total: ${total}</strong></p>
-<p><a href="${esc(link)}">Acompanhar pedido</a></p>
-<p><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}" alt="QR do pedido"></p>
-<p>Guarde este link para consultar o pedido.</p>`;
+  const linhas = itens.map((i) => `- ${i.name}`).join('\n');
+  const htmlItens = itens.map((i) => `<li>${esc(i.name)}</li>`).join('');
+
+  const texto = [
+    `Olá, ${nome}.`,
+    '',
+    'A WatchModsBR agradece sua compra!',
+    '',
+    `Pedido: #${pedidoId}`,
+    '',
+    'Relógio(s):',
+    linhas,
+    '',
+    `Total: ${total}`,
+    '',
+    `Acompanhar pedido: ${link}`,
+    '',
+    'Estamos preparando seu pedido com carinho. Se precisar de ajuda, é só responder este e-mail.'
+  ].join('\n');
+
+  const html = `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#111">
+  <h1 style="margin:0 0 16px">WatchModsBR agradece sua compra!</h1>
+  <p>Olá, ${esc(nome)}.</p>
+  <p>A WatchModsBR agradece sua compra! Recebemos seu pedido e em breve ele será preparado.</p>
+  <p><strong>Pedido:</strong> #${esc(pedidoId)}</p>
+  <p><strong>Relógio(s):</strong></p>
+  <ul>${htmlItens}</ul>
+  <p><strong>Total:</strong> ${total}</p>
+  <p><a href="${esc(link)}">Acompanhar pedido</a></p>
+  <p><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}" alt="QR do pedido"></p>
+  <p>Estamos preparando seu pedido com carinho. Se precisar de ajuda, é só responder este e-mail.</p>
+</div>`;
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -34,7 +57,7 @@ export async function sendOrderConfirmation({ to, order = {}, accessToken, baseU
       body: JSON.stringify({
         from: process.env.EMAIL_FROM || 'WatchModsBR <contato@bernardogaussmann.com.br>',
         to: [to],
-        subject: `Pedido ${order.pedidoId} recebido — WatchModsBR`,
+        subject: `WatchModsBR agradece sua compra! Pedido #${pedidoId}`,
         html,
         text: texto
       })
