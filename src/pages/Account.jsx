@@ -5,6 +5,18 @@ import { fetchMyOrders } from '../api.js';
 import { formatPrice } from '../data/watches';
 import AddressBook from '../components/AddressBook';
 
+const STATUS_LABELS = {
+  aguardando_pagamento: 'Aguardando pagamento',
+  pago: 'Pagamento confirmado',
+  confirmado: 'Pagamento confirmado',
+  enviado: 'Enviado',
+  entregue: 'Entregue',
+  cancelado: 'Cancelado',
+  devolvido: 'Devolvido',
+};
+
+const statusLabel = (status) => STATUS_LABELS[status] || status;
+
 /** Minha conta - dados da sessão e histórico de pedidos do cliente. */
 function Account() {
   const { user, signOut } = useAuth();
@@ -58,7 +70,7 @@ function Account() {
                 <div className="text-right">
                   <p className="font-medium text-gray-900 dark:text-white">{formatPrice(order.total)}</p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {order.status === 'aguardando_pagamento' ? 'Aguardando pagamento (simulação)' : order.status}
+                    {statusLabel(order.status)}{order.status === 'aguardando_pagamento' ? ' (simulação)' : ''}
                   </p>
                 </div>
               </li>
