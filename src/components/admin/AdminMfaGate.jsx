@@ -1,14 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adminMfaSetupStart, adminMfaSetupConfirm, adminMfaVerify, setMfaToken } from '../../api.js';
 import { BTN_PRIMARY, INPUT } from './ui';
 
 export default function AdminMfaGate({ mode, onDone }) {
   const [step, setStep] = useState(mode === 'setup' ? 'start' : 'verify');
   const [setup, setSetup] = useState(null);
+  const [qrUrl, setQrUrl] = useState('');
   const [code, setCode] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // QR desenhado no próprio navegador: o segredo não vai para serviço externo.
+  // Import dinâmico: a lib só é baixada na tela de MFA, não na loja.
+  useEffect(() => {
+    if (!setup?.otpauthUrl) return undefined;
+    let cancelado = false;
+    import('qrcode')
+      .then(({ default: QRCode }) => QRCode.toDataURL(setup.otpauthUrl, { margin: 1, width: 220 }))
+      .then((url) => { if (!cancelado) setQrUrl(url); })
+      .catch(() => { if (!cancelado) setQrUrl(''); });
+    return () => { cancelado = true; };
+  }, [setup]);
 
   async function startSetup() {
     setLoading(true); setError(null);
@@ -52,9 +65,14 @@ export default function AdminMfaGate({ mode, onDone }) {
 
         {step === 'confirm' && setup && (
           <form onSubmit={confirmSetup} className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Adicione esta chave no seu app autenticador e digite o código de 6 dígitos.</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Abra o app autenticador e leia o QR code abaixo. Se preferir, digite a chave manualmente.</p>
+            {qrUrl && (
+              <div className="flex justify-center">
+                <img src={qrUrl} alt="QR code para configurar o app autenticador" width={220} height={220} className="rounded-lg bg-white p-2" />
+              </div>
+            )}
             <div className="rounded-lg bg-gray-50 dark:bg-gray-900 p-3 text-sm">
-              <p className="text-gray-500 dark:text-gray-400">Chave (se não usar QR/link):</p>
+              <p className="text-gray-500 dark:text-gray-400">Chave (se não usar QR):</p>
               <p className="font-mono break-all text-gray-900 dark:text-white">{setup.secret}</p>
               <p className="mt-2 text-gray-500 dark:text-gray-400">Link otpauth:</p>
               <p className="font-mono break-all text-xs text-gray-700 dark:text-gray-300">{setup.otpauthUrl}</p>
