@@ -93,7 +93,8 @@ export const pedidosListaSchema = {
           total: { type: 'integer' },
           criadoEm: { type: 'string' },
           itens: { type: 'integer' },
-          clienteNome: { type: ['string', 'null'] }
+          clienteNome: { type: ['string', 'null'] },
+          relogios: { type: ['string', 'null'] }
         }
       }
     },

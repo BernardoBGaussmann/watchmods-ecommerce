@@ -208,7 +208,7 @@ const CRIADO = '2026-01-01T00:00:00.000Z';
 const adminAtivo = async (userId) => userId === ADMIN ? { role: 'superadmin', active: true } : null;
 
 const listaPedidos = {
-  pedidos: [{ pedidoId: 'PED-1', status: 'pago', total: 10000, criadoEm: CRIADO, itens: 2, clienteNome: 'Ana', cliente: { email: 'ana@example.com' } }],
+  pedidos: [{ pedidoId: 'PED-1', status: 'pago', total: 10000, criadoEm: CRIADO, itens: 2, clienteNome: 'Ana', cliente: { email: 'ana@example.com' }, relogios: 'Submariner Black' }],
   total: 1, page: 1, limit: 20
 };
 
