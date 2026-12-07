@@ -3,6 +3,7 @@
 
 import { requireAdmin as requireAdminPadrao, httpError } from '../lib/adminAuth.js';
 import * as s from '../schemas/admin.js';
+import { buildBackup, sendBackupEmail } from '../services/backup.js';
 
 // Contrato dos services (CORE-2/3):
 // admin: listAdminOrders(query), getAdminOrder(id), transitionStatus(id,destino,opts), listAudit(query)
@@ -133,6 +134,17 @@ export async function adminRoutes(fastify, {
   }, async (request) =>
     adjustStock(request.params.id, { ...request.body, ...meta(request) })
   );
+
+  rota('POST', '/api/admin/backup', {
+    response: { 200: { type: 'object', properties: { sent: { type: 'boolean' }, generatedAt: { type: 'string' }, counts: { type: 'object', additionalProperties: true } } }, ...erros }
+  }, async () => {
+    const to = process.env.BACKUP_TO;
+    if (!to) throw httpError(400, 'BACKUP_TO não configurado');
+    const backup = await buildBackup();
+    const result = await sendBackupEmail({ to, backup });
+    if (!result.sent) throw httpError(500, 'Falha ao enviar backup');
+    return { sent: true, generatedAt: backup.generatedAt, counts: backup.counts };
+  });
 
   rota('GET', '/api/admin/audit', {
     querystring: s.auditQuerySchema,
