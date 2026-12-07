@@ -3,6 +3,7 @@ import { adminGetOrder, adminListOrders } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import OrderActionModal from '../../components/admin/OrderActionModal';
 import OrderDetail from '../../components/admin/OrderDetail';
+import Modal from '../../components/admin/Modal';
 import StatusBadge from '../../components/admin/StatusBadge';
 import { BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
 
@@ -49,6 +50,7 @@ export default function AdminOrders() {
   };
 
   const closeDetail = () => {
+    if (action) return;
     setSelectedId(null);
     setDetail(null);
     setDetailError(null);
@@ -129,13 +131,9 @@ export default function AdminOrders() {
       )}
 
       {selectedId && (
-        <div className="mt-8 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Detalhe do pedido</h2>
-            <button onClick={closeDetail} className={BTN_GHOST}>Fechar</button>
-          </div>
+        <Modal title="Detalhe do pedido" onClose={closeDetail} wide>
           <OrderDetail order={detail} error={detailError} onAction={setAction} />
-        </div>
+        </Modal>
       )}
 
       {action && detail && (
