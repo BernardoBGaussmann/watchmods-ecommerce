@@ -4,6 +4,7 @@ import { formatPrice, calculateInstallments } from '../data/watches';
 import { createOrder } from '../api.js';
 import { useAuth } from '../lib/auth';
 import { getDefaultAddress, saveAddress } from '../lib/addresses';
+import { shippingEstimate } from '../utils/shippingEstimate';
 
 /**
  * Checkout - Página de finalização de pedido
@@ -63,6 +64,7 @@ function Checkout({ cart, onClearCart }) {
   const creditOption = formData.paymentMethod === 'credito' ? installmentOptions.find((opt) => opt.installments === parcelas) : null;
   const totalFinal = creditOption ? creditOption.totalAmount : subtotal;
   const hasUnavailable = cart.some((item) => item.unavailable);
+  const estimate = shippingEstimate(formData.state);
 
   // Busca CEP via ViaCEP
   const fetchCep = async (cepValue) => {
@@ -270,6 +272,11 @@ function Checkout({ cart, onClearCart }) {
                   <input id="cep" name="cep" value={formData.cep} onChange={handleCepChange} onBlur={handleCepBlur} maxLength={9} className={`${inputClass} ${errors.cep ? errorClass : normalClass} pr-12`} placeholder="00000-000" aria-invalid={errors.cep ? 'true' : 'false'} />
                   {isLoadingCep && <span className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-purple-600">⟳</span>}
                   {errors.cep && <p className="mt-1 text-sm text-red-500" role="alert">{errors.cep}</p>}
+                  {estimate && (
+                    <p className="mt-2 text-sm text-green-700 dark:text-green-400">
+                      Frete grátis — prazo estimado: {estimate.min} a {estimate.max} dias úteis
+                    </p>
+                  )}
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="street" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rua <span className="text-red-500">*</span></label>
