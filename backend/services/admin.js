@@ -6,9 +6,11 @@ import { withTx } from './tx.js';
 export const erro = (statusCode, message) => Object.assign(new Error(message), { statusCode });
 
 const TRANSICOES = {
-  pago:      { de: ['aguardando_pagamento', 'confirmado'], campo: 'pago_em' },
+  pago:      { de: ['aguardando_pagamento', 'confirmado'],        campo: 'pago_em' },
   cancelado: { de: ['aguardando_pagamento', 'pago', 'confirmado'], campo: 'cancelado_em' },
-  devolvido: { de: ['pago', 'confirmado'],                 campo: 'devolvido_em' }
+  devolvido: { de: ['pago', 'confirmado', 'entregue'],            campo: 'devolvido_em' },
+  enviado:   { de: ['pago', 'confirmado'],                        campo: 'enviado_em' },
+  entregue:  { de: ['enviado'],                                    campo: 'entregue_em' }
 };
 
 /** Regra pura status atual -> status destino; pagar repetido é idempotente. */
