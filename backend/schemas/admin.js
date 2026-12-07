@@ -32,7 +32,7 @@ export const pedidosQuerySchema = {
   type: 'object',
   additionalProperties: false,
   properties: {
-    status: { type: 'string', enum: ['aguardando_pagamento', 'pago', 'cancelado', 'devolvido', 'confirmado'] },
+    status: { type: 'string', enum: ['aguardando_pagamento', 'pago', 'confirmado', 'cancelado', 'devolvido', 'enviado', 'entregue'] },
     q: { type: 'string', maxLength: 120 },
     page,
     limit
