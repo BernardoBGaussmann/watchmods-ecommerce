@@ -176,9 +176,12 @@ export async function listAdminOrders({ status, q, page = 1, limit = 20 } = {}, 
   const run = db ? (sql, args) => db.query(sql, args) : query;
   const { rows } = await run(
     `SELECT o.public_id, o.status, o.total_cents, o.criado_em, o.cliente_nome,
-            COALESCE(SUM(oi.quantity), 0)::int AS itens, COUNT(*) OVER()::int AS total
+            COALESCE(SUM(oi.quantity), 0)::int AS itens,
+            STRING_AGG(DISTINCT w.name, ', ') AS relogios,
+            COUNT(*) OVER()::int AS total
      FROM orders o
      LEFT JOIN order_items oi ON oi.order_id = o.id
+     LEFT JOIN watches w ON w.id = oi.watch_id
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      GROUP BY o.id
      ORDER BY o.criado_em DESC
@@ -189,7 +192,8 @@ export async function listAdminOrders({ status, q, page = 1, limit = 20 } = {}, 
   return {
     pedidos: rows.map(r => ({
       pedidoId: r.public_id, status: r.status, total: r.total_cents,
-      criadoEm: r.criado_em, itens: r.itens, clienteNome: r.cliente_nome
+      criadoEm: r.criado_em, itens: r.itens, clienteNome: r.cliente_nome,
+      relogios: r.relogios ?? '—'
     })),
     total: rows[0]?.total ?? 0, page: p, limit: l
   };

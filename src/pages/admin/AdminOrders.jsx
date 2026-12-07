@@ -92,7 +92,7 @@ export default function AdminOrders() {
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-600 dark:bg-gray-800 dark:text-gray-400">
                 <tr>
-                  <th className="px-4 py-3">Pedido</th>
+                  <th className="px-4 py-3">Relógio</th>
                   <th className="px-4 py-3">Cliente</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Total</th>
@@ -103,8 +103,9 @@ export default function AdminOrders() {
                 {pedidos.map((pedido) => (
                   <tr key={pedido.pedidoId} className="text-gray-800 dark:text-gray-200">
                     <td className="px-4 py-3">
-                      <button onClick={() => { setDetail(null); setDetailError(null); setSelectedId(pedido.pedidoId); }} className="font-medium text-purple-600 dark:text-purple-400 hover:underline">
-                        {pedido.pedidoId}
+                      <button onClick={() => { setDetail(null); setDetailError(null); setSelectedId(pedido.pedidoId); }} className="text-left w-full hover:underline">
+                        <span className="font-medium text-purple-600 dark:text-purple-400 block">{pedido.relogios ?? '—'}</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">#{pedido.pedidoId}</span>
                       </button>
                     </td>
                     <td className="px-4 py-3">{pedido.clienteNome ?? pedido.cliente?.nome ?? '—'}</td>
