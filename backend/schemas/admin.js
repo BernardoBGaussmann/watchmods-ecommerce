@@ -135,8 +135,18 @@ export const statusPedidoSchema = {
   required: ['pedidoId', 'status'],
   properties: {
     pedidoId: { type: 'string' },
-    status: { type: 'string', enum: ['pago', 'cancelado', 'devolvido'] },
+    status: { type: 'string', enum: ['pago', 'cancelado', 'devolvido', 'enviado', 'entregue'] },
     estoqueDevolvido: { type: 'boolean' }
+  }
+};
+
+export const enviarBodySchema = {
+  type: 'object',
+  required: ['previsaoEntrega'],
+  additionalProperties: false,
+  properties: {
+    previsaoEntrega: { type: 'string', minLength: 2, maxLength: 120 },
+    observacao: { type: 'string', maxLength: 500 }
   }
 };
 
