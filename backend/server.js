@@ -11,6 +11,10 @@ import { relogiosRoutes } from './routes/relogios.js';
 import { pedidosRoutes } from './routes/pedidos.js';
 import { adminRoutes } from './routes/admin.js';
 
+// Headers aceitos pelo navegador (preflight CORS). Ah, e todo header custom novo
+// usado pelo front precisa entrar aqui, senão o fetch falha com "Failed to fetch".
+export const CORS_ALLOWED_HEADERS = ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Order-Access-Token', 'X-Admin-MFA'];
+
 // Mensagens de validação em pt-BR (AJV keyword -> texto)
 const TRADUCOES = {
   required: v => `Campo obrigatório: ${v.params.missingProperty}`,
@@ -50,7 +54,7 @@ export function buildApp(opts = {}) {
 
   app.register(cors, {
     origin: env.corsOrigins, methods: ['GET', 'POST', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Order-Access-Token']
+    allowedHeaders: CORS_ALLOWED_HEADERS
   });
   app.register(helmet);
   app.register(rateLimit, {
