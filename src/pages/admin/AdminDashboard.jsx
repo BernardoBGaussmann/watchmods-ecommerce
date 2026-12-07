@@ -5,7 +5,7 @@ import { fmtDate } from '../../components/admin/ui';
 
 const CARDS = [
   ['aguardandoPagamento', 'Aguardando pagamento'],
-  ['pagos', 'Pagos'],
+  ['pagos', 'Confirmado/Pago'],
   ['canceladosOuDevolvidos', 'Cancelados/devolvidos'],
   ['estoqueBaixo', 'Estoque baixo (≤ 2)']
 ];
