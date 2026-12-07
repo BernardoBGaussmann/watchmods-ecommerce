@@ -84,8 +84,14 @@ function query(params) {
 }
 
 const MFA_TOKEN_KEY = 'admin_mfa_token';
-export function getMfaToken() { return localStorage.getItem(MFA_TOKEN_KEY) || ''; }
-export function setMfaToken(token) { if (token) localStorage.setItem(MFA_TOKEN_KEY, token); else localStorage.removeItem(MFA_TOKEN_KEY); }
+/** localStorage só existe no navegador; em teste/SSR não há sessão. */
+function mfaStore() { return typeof localStorage === 'undefined' ? null : localStorage; }
+export function getMfaToken() { return mfaStore()?.getItem(MFA_TOKEN_KEY) || ''; }
+export function setMfaToken(token) {
+  const store = mfaStore();
+  if (!store) return;
+  if (token) store.setItem(MFA_TOKEN_KEY, token); else store.removeItem(MFA_TOKEN_KEY);
+}
 
 /** Requisição às rotas /api/admin/* com o Bearer do Supabase (nunca em localStorage). */
 async function adminFetch(path, { method = 'GET', body, skipMfa = false } = {}) {

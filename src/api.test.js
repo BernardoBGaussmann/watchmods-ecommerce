@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createOrder, fetchOrder, adminCancelOrder, adminListOrders, adminPayOrder, getAdminDashboard } from './api.js';
+import { createOrder, fetchOrder, adminCancelOrder, adminListOrders, adminPayOrder, getAdminDashboard, adminMfaVerify, getMfaToken } from './api.js';
 import { getAccessToken } from './lib/supabase';
 
 vi.mock('./lib/supabase', () => ({ getAccessToken: vi.fn(async () => null) }));
@@ -63,5 +63,26 @@ describe('api do admin', () => {
     expect(init.method).toBe('POST');
     expect(init.body).toBeUndefined();
     expect(init.headers['Content-Type']).toBeUndefined();
+  });
+});
+
+describe('api do admin: mfa', () => {
+  it('getMfaToken não quebra sem localStorage', () => {
+    expect(getMfaToken()).toBe('');
+  });
+
+  it('envia X-Admin-MFA quando há token temporário', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'temp-123', setItem: vi.fn(), removeItem: vi.fn() });
+    await adminPayOrder('PED-1');
+    expect(fetch.mock.calls[0][1].headers['X-Admin-MFA']).toBe('temp-123');
+  });
+
+  it('adminMfaVerify envia o código sem exigir MFA prévio', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'temp-123', setItem: vi.fn(), removeItem: vi.fn() });
+    await adminMfaVerify('123456');
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toContain('/api/admin/mfa/verify');
+    expect(init.headers['X-Admin-MFA']).toBeUndefined();
+    expect(JSON.parse(init.body)).toEqual({ code: '123456' });
   });
 });

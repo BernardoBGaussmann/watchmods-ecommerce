@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { adminMfaSetupStart, adminMfaSetupConfirm, adminMfaVerify, setMfaToken } from '../../api.js';
-import { BTN_GHOST, BTN_PRIMARY, INPUT } from './ui';
+import { BTN_PRIMARY, INPUT } from './ui';
 
 export default function AdminMfaGate({ mode, onDone }) {
   const [step, setStep] = useState(mode === 'setup' ? 'start' : 'verify');
