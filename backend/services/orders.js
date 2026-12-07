@@ -55,6 +55,12 @@ async function pedidoDoBanco(exec, row, publico = false) {
       valorUltimaParcela: row.valor_ultima_parcela_cents,
       totalComJuros: row.total_com_juros_cents
     },
+    envio: {
+      previsaoEntrega: row.previsao_entrega ?? null,
+      observacao: row.observacao_envio ?? null,
+      enviadoEm: row.enviado_em ?? null,
+      entregueEm: row.entregue_em ?? null
+    },
     criadoEm: row.criado_em
   };
 
