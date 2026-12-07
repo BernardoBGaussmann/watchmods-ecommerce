@@ -241,6 +241,12 @@ export async function getAdminOrder(publicId, { db } = {}) {
     pagoEm: o.pago_em,
     canceladoEm: o.cancelado_em,
     devolvidoEm: o.devolvido_em,
+    enviadoEm: o.enviado_em,
+    entregueEm: o.entregue_em,
+    envio: {
+      previsaoEntrega: o.previsao_entrega ?? null,
+      observacao: o.observacao_envio ?? null
+    },
     notaInterna: o.nota_interna,
     historico
   };
