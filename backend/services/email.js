@@ -23,7 +23,7 @@ export async function sendOrderConfirmation({ to, order = {}, accessToken, baseU
   const texto = [
     `Olá, ${nome}.`,
     '',
-    'A WatchModsBR agradece sua compra!',
+    'Obrigado pela sua compra! Recebemos seu pedido e em breve ele será preparado.',
     '',
     `Pedido: #${pedidoId}`,
     '',
@@ -34,20 +34,20 @@ export async function sendOrderConfirmation({ to, order = {}, accessToken, baseU
     '',
     `Acompanhar pedido: ${link}`,
     '',
-    'Estamos preparando seu pedido com carinho. Se precisar de ajuda, é só responder este e-mail.'
+    'Se precisar de ajuda, é só responder este e-mail.'
   ].join('\n');
 
   const html = `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#111">
-  <h1 style="margin:0 0 16px">WatchModsBR agradece sua compra!</h1>
+  <h1 style="margin:0 0 16px">Obrigado pela sua compra!</h1>
   <p>Olá, ${esc(nome)}.</p>
-  <p>A WatchModsBR agradece sua compra! Recebemos seu pedido e em breve ele será preparado.</p>
+  <p>Recebemos seu pedido e em breve ele será preparado.</p>
   <p><strong>Pedido:</strong> #${esc(pedidoId)}</p>
   <p><strong>Relógio(s):</strong></p>
   <ul>${htmlItens}</ul>
   <p><strong>Total:</strong> ${total}</p>
   <p><a href="${esc(link)}">Acompanhar pedido</a></p>
   <p><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}" alt="QR do pedido"></p>
-  <p>Estamos preparando seu pedido com carinho. Se precisar de ajuda, é só responder este e-mail.</p>
+  <p>Se precisar de ajuda, é só responder este e-mail.</p>
 </div>`;
 
   try {
