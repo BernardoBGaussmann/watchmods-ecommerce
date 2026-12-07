@@ -71,13 +71,14 @@ export async function devolverEstoque(exec, orderId, motivo, adminUserId = null)
 }
 
 /**
- * Pagar/cancelar/devolver em transação.
+ * Pagar/cancelar/devolver/enviar/entregar em transação.
  * `opts.devolverEstoque` vale para cancelar e devolver (a rota mapeia voltarAoEstoque).
  */
 export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
-  const { motivo, devolverEstoque: devolver, adminUserId, ip, userAgent } = opts;
+  const { motivo, devolverEstoque: devolver, adminUserId, ip, userAgent, previsaoEntrega, observacao } = opts;
 
-  if (para !== 'pago' && !motivoValido(motivo)) throw erro(400, 'Motivo obrigatório');
+  if (para === 'enviado' && !motivoValido(previsaoEntrega)) throw erro(400, 'Previsão de entrega obrigatória');
+  if (!['pago', 'enviado', 'entregue'].includes(para) && !motivoValido(motivo)) throw erro(400, 'Motivo obrigatório');
 
   return withTx(async (exec) => {
     const { rows: [pedido] } = await exec.query(
@@ -101,11 +102,23 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
     if (devolver === true && await jaDevolveu(exec, pedido.id))
       throw erro(409, 'Estoque já devolvido para este pedido');
 
-    const motivoLimpo = motivoValido(motivo) ? motivo.trim() : null;
-    await exec.query(
-      `UPDATE orders SET status = $2, ${t.campo} = now() WHERE id = $1`,
-      [pedido.id, para]
-    );
+    const previsao = motivoValido(previsaoEntrega) ? previsaoEntrega.trim() : null;
+    const obs = motivoValido(observacao) ? observacao.trim() : null;
+    const motivoLimpo = motivoValido(motivo)
+      ? motivo.trim()
+      : (para === 'enviado' ? [previsao, obs].filter(Boolean).join(' — ') : null);
+
+    if (para === 'enviado') {
+      await exec.query(
+        `UPDATE orders SET status = $2, ${t.campo} = now(), previsao_entrega = $3, observacao_envio = $4 WHERE id = $1`,
+        [pedido.id, para, previsao, obs]
+      );
+    } else {
+      await exec.query(
+        `UPDATE orders SET status = $2, ${t.campo} = now() WHERE id = $1`,
+        [pedido.id, para]
+      );
+    }
 
     const devolvido = devolver === true
       ? await devolverEstoque(exec, pedido.id, motivoLimpo, adminUserId)
