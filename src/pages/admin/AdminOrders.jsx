@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { adminGetOrder, adminListOrders } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import OrderActionModal from '../../components/admin/OrderActionModal';
+import OrderDetail from '../../components/admin/OrderDetail';
 import StatusBadge from '../../components/admin/StatusBadge';
-import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
+import { BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
 
 const STATUSES = ['aguardando_pagamento', 'pago', 'confirmado', 'enviado', 'entregue', 'cancelado', 'devolvido'];
 const PAGE_SIZE = 20;
@@ -45,6 +46,12 @@ export default function AdminOrders() {
     event.preventDefault();
     setPage(1);
     setQ(busca.trim());
+  };
+
+  const closeDetail = () => {
+    setSelectedId(null);
+    setDetail(null);
+    setDetailError(null);
   };
 
   const afterAction = (result) => {
@@ -125,88 +132,9 @@ export default function AdminOrders() {
         <div className="mt-8 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Detalhe do pedido</h2>
-            <button onClick={() => { setSelectedId(null); setDetail(null); }} className={BTN_GHOST}>Fechar</button>
+            <button onClick={closeDetail} className={BTN_GHOST}>Fechar</button>
           </div>
-
-          {detailError && <p role="alert" className="text-red-600 dark:text-red-400">{detailError}</p>}
-          {!detail && !detailError && <p className="text-gray-600 dark:text-gray-400">Carregando...</p>}
-
-          {detail && (
-            <>
-              <div className="mb-4 flex flex-wrap items-center gap-3">
-                <StatusBadge status={detail.status} />
-                {detail.status === 'aguardando_pagamento' && (
-                  <button onClick={() => setAction('pagar')} className={BTN_PRIMARY}>Marcar como pago</button>
-                )}
-                {['pago', 'confirmado'].includes(detail.status) && (
-                  <button onClick={() => setAction('enviar')} className={BTN_PRIMARY}>Marcar como enviado</button>
-                )}
-                {detail.status === 'enviado' && (
-                  <button onClick={() => setAction('entregar')} className={BTN_PRIMARY}>Marcar como entregue</button>
-                )}
-                {['aguardando_pagamento', 'pago', 'confirmado'].includes(detail.status) && (
-                  <button onClick={() => setAction('cancelar')} className={BTN_DANGER}>Cancelar pedido</button>
-                )}
-                {['pago', 'confirmado', 'entregue'].includes(detail.status) && (
-                  <button onClick={() => setAction('devolver')} className={BTN_GHOST}>Registrar devolução</button>
-                )}
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Cliente</h3>
-                  <p>{detail.cliente?.nome ?? '—'}</p>
-                  <p>{detail.cliente?.email ?? '—'}</p>
-                  <p>{detail.cliente?.whatsapp ?? '—'}</p>
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Endereço</h3>
-                  {detail.endereco ? (
-                    <>
-                      <p>{detail.endereco.rua}, {detail.endereco.numero}{detail.endereco.complemento ? ` — ${detail.endereco.complemento}` : ''}</p>
-                      <p>{detail.endereco.bairro} — {detail.endereco.cidade}/{detail.endereco.estado}</p>
-                      <p>CEP {detail.endereco.cep}</p>
-                    </>
-                  ) : <p>—</p>}
-                </div>
-              </div>
-
-              {(detail.envio?.previsaoEntrega || detail.envio?.observacao) && (
-                <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                  <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Envio</h3>
-                  {detail.envio.previsaoEntrega && <p>Previsão: {detail.envio.previsaoEntrega}</p>}
-                  {detail.envio.observacao && <p>Observação: {detail.envio.observacao}</p>}
-                </div>
-              )}
-
-              <h3 className="mb-2 mt-6 font-semibold text-gray-900 dark:text-white">Itens</h3>
-              <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
-                {(detail.itens ?? []).map((item) => (
-                  <li key={item.id} className="flex justify-between gap-4">
-                    <span>{item.quantity}× {item.name}</span>
-                    <span>{formatPrice(item.totalItem)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-right font-bold text-gray-900 dark:text-white">Total: {formatPrice(detail.total)}</p>
-
-              <h3 className="mb-2 mt-6 font-semibold text-gray-900 dark:text-white">Histórico</h3>
-              {detail.historico?.length ? (
-                <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                  {detail.historico.map((h, index) => (
-                    <li key={index} className="rounded-lg bg-gray-50 dark:bg-gray-700/40 p-3">
-                      <p>
-                        {h.de ? <StatusBadge status={h.de} /> : '—'} → <StatusBadge status={h.para} />
-                        <span className="ml-2">{fmtDate(h.criadoEm)}</span>
-                      </p>
-                      {h.motivo && <p className="mt-1">Motivo: {h.motivo}</p>}
-                      <p className="mt-1 text-xs">Estoque devolvido: {h.estoqueDevolvido ? 'Sim' : 'Não'}</p>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="text-sm text-gray-500 dark:text-gray-400">Sem histórico.</p>}
-            </>
-          )}
+          <OrderDetail order={detail} error={detailError} onAction={setAction} />
         </div>
       )}
 
