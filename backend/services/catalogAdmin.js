@@ -136,7 +136,8 @@ export async function adjustStock(id, opts = {}, { db } = {}) {
     }
     await writeAudit(exec, {
       ...ctx, action: 'relogio.estoque', entityType: 'watch', entityId: id,
-      before: { stock: relogio.stock - delta, adminEmail }, after: { stock: relogio.stock, delta, motivo, adminEmail }
+      before: { name: relogio.name, stock: relogio.stock - delta, adminEmail },
+      after: { name: relogio.name, stock: relogio.stock, delta, motivo, adminEmail }
     });
     return { relogio: mapRelogio(relogio), movimento: mapMovimento(movimento) };
   }, db);
