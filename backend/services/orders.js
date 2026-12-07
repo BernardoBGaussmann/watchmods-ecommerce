@@ -268,7 +268,13 @@ export async function getOrder(publicId, { token, userId } = {}) {
   const { rows } = await query('SELECT * FROM orders WHERE public_id = $1', [publicId]);
   if (!rows[0] || !canAccess(rows[0], { token, userId })) return null;
 
-  return pedidoDoBanco(query, rows[0], true);
+  const pedido = await pedidoDoBanco(query, rows[0], true);
+  const { rows: historico } = await query(
+    `SELECT para_status AS status, created_at AS "criadoEm", motivo
+     FROM order_status_history WHERE order_id = $1 ORDER BY id ASC`,
+    [rows[0].id]
+  );
+  return { ...pedido, timeline: historico };
 }
 
 /**
