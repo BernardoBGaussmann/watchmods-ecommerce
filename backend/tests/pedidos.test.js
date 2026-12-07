@@ -184,7 +184,7 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
     if (s.startsWith('SELECT * FROM orders WHERE public_id')) return { rows: state.pedido ? [{ ...state.pedido }] : [] };
     if (s.startsWith('SELECT EXISTS')) return { rows: [{ ja: state.historico.some(h => h.estoque_devolvido) }] };
     if (s.startsWith('UPDATE orders SET status')) {
-      state.pedido.status = params[1];
+      for (const [, col, n] of s.matchAll(/(\w+) = \$(\d+)/g)) state.pedido[col] = params[Number(n) - 1];
       return { rowCount: 1 };
     }
     if (s.startsWith('SELECT watch_id, quantity FROM order_items')) return { rows: state.itens };
@@ -258,9 +258,14 @@ test('transicao: regras de status do MVP', () => {
   assert.equal(transicao('pago', 'pago').idempotente, true);
   assert.equal(transicao('pago', 'cancelado').campo, 'cancelado_em');
   assert.equal(transicao('pago', 'devolvido').campo, 'devolvido_em');
+  assert.equal(transicao('pago', 'enviado').campo, 'enviado_em');
+  assert.equal(transicao('enviado', 'entregue').campo, 'entregue_em');
   assert.equal(transicao('aguardando_pagamento', 'devolvido').ok, false);
+  assert.equal(transicao('aguardando_pagamento', 'enviado').ok, false);
   assert.equal(transicao('cancelado', 'pago').ok, false);
   assert.equal(transicao('devolvido', 'cancelado').ok, false);
+  assert.equal(transicao('enviado', 'cancelado').ok, false);
+  assert.equal(transicao('pago', 'entregue').ok, false);
   assert.equal(transicao('pago', 'sumiu').ok, false);
 });
 
@@ -393,6 +398,51 @@ test('pedido inexistente retorna 404', async () => {
   const db = fakeDb();
   db.state.pedido = null;
   await rejeita(transitionStatus(db.publicId, 'pago', {}, { db }), 404);
+});
+
+test('enviar marca pedido como enviado com previsão e auditoria', async () => {
+  const db = fakeDb({ status: 'pago' });
+  const r = await transitionStatus(
+    db.publicId, 'enviado',
+    { previsaoEntrega: '3 a 5 dias úteis', observacao: 'Correios', adminUserId: 'adm-1' },
+    { db }
+  );
+
+  assert.equal(r.status, 'enviado');
+  assert.equal(db.state.pedido.status, 'enviado');
+  assert.equal(db.state.pedido.previsao_entrega, '3 a 5 dias úteis');
+  assert.equal(db.state.pedido.observacao_envio, 'Correios');
+  assert.equal(db.state.historico[0].para_status, 'enviado');
+  assert.match(db.state.historico[0].motivo, /3 a 5 dias úteis/);
+  assert.equal(db.state.auditoria[0].action, 'pedido.enviado');
+});
+
+test('enviar exige previsão de entrega', async () => {
+  const db = fakeDb({ status: 'pago' });
+  await rejeita(transitionStatus(db.publicId, 'enviado', {}, { db }), 400, /Previsão de entrega obrigatória/);
+  assert.equal(db.state.pedido.status, 'pago');
+});
+
+test('entregar só funciona após envio e registra auditoria', async () => {
+  const db = fakeDb({ status: 'enviado' });
+  const r = await transitionStatus(db.publicId, 'entregue', { adminUserId: 'adm-1' }, { db });
+
+  assert.equal(r.status, 'entregue');
+  assert.equal(db.state.pedido.status, 'entregue');
+  assert.equal(db.state.historico[0].para_status, 'entregue');
+  assert.equal(db.state.auditoria[0].action, 'pedido.entregue');
+
+  const pago = fakeDb({ status: 'pago' });
+  await rejeita(transitionStatus(pago.publicId, 'entregue', {}, { db: pago }), 409, /Não é possível/);
+});
+
+test('cancelar pedido com status enviado é bloqueado', async () => {
+  const db = fakeDb({ status: 'enviado' });
+  await rejeita(
+    transitionStatus(db.publicId, 'cancelado', { motivo: 'Desistiu', devolverEstoque: true }, { db }),
+    409, /Não é possível/
+  );
+  assert.equal(db.state.pedido.status, 'enviado');
 });
 
 test('ajuste de estoque grava movimento e auditoria', async () => {
