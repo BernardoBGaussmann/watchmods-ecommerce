@@ -2,6 +2,7 @@
 // Pedidos do painel admin: transições atômicas, devolução de estoque e auditoria
 import { query } from '../db/pool.js';
 import { withTx } from './tx.js';
+import { sendOrderPaid, sendOrderShipped, sendOrderDelivered, sendOrderCancelledOrReturned } from './email.js';
 
 export const erro = (statusCode, message) => Object.assign(new Error(message), { statusCode });
 
@@ -80,7 +81,7 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
   if (para === 'enviado' && !motivoValido(previsaoEntrega)) throw erro(400, 'Previsão de entrega obrigatória');
   if (!['pago', 'enviado', 'entregue'].includes(para) && !motivoValido(motivo)) throw erro(400, 'Motivo obrigatório');
 
-  return withTx(async (exec) => {
+  const result = await withTx(async (exec) => {
     const { rows: [pedido] } = await exec.query(
       'SELECT * FROM orders WHERE public_id = $1 FOR UPDATE', [publicId]
     );
@@ -156,8 +157,62 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
       after: { status: para, estoqueDevolvido: devolvido, relogios, adminEmail }
     });
 
-    return { pedidoId: pedido.public_id, status: para, estoqueDevolvido: devolvido };
+    // Dados para e-mail transacional (fora da transação)
+    const { rows: itensEmail } = await exec.query(
+      `SELECT w.name, oi.quantity, oi.preco_unitario_cents AS "precoUnitario", oi.total_item_cents AS "totalItem"
+       FROM order_items oi
+       LEFT JOIN watches w ON w.id = oi.watch_id
+       WHERE oi.order_id = $1`,
+      [pedido.id]
+    );
+
+    return {
+      pedidoId: pedido.public_id,
+      status: para,
+      estoqueDevolvido: devolvido,
+      total: pedido.total_cents,
+      // Para e-mails:
+      clienteEmail: pedido.cliente_email,
+      clienteNome: pedido.cliente_nome,
+      itens: itensEmail,
+      previsaoEntrega: pedido.previsao_entrega ?? null,
+      observacaoEnvio: pedido.observacao_envio ?? null,
+      motivo: motivoLimpo
+    };
   }, db);
+
+  // Disparar e-mail transacional (fire-and-forget, não derruba a transição)
+  if (result?.clienteEmail) {
+    const orderForEmail = {
+      pedidoId: result.pedidoId,
+      total: result.total, // vem do retorno do withTx
+      cliente: { nome: result.clienteNome },
+      itens: result.itens
+      // accessToken não disponível aqui; cliente usa link do e-mail de confirmação
+    };
+
+    if (para === 'pago') {
+      sendOrderPaid({ to: result.clienteEmail, order: orderForEmail }).catch(() => {});
+    } else if (para === 'enviado') {
+      sendOrderShipped({
+        to: result.clienteEmail,
+        order: orderForEmail,
+        previsaoEntrega: result.previsaoEntrega,
+        observacao: result.observacaoEnvio
+      }).catch(() => {});
+    } else if (para === 'entregue') {
+      sendOrderDelivered({ to: result.clienteEmail, order: orderForEmail }).catch(() => {});
+    } else if (para === 'cancelado' || para === 'devolvido') {
+      sendOrderCancelledOrReturned({
+        to: result.clienteEmail,
+        order: orderForEmail,
+        tipo: para,
+        motivo: result.motivo
+      }).catch(() => {});
+    }
+  }
+
+  return { pedidoId: result.pedidoId, status: result.status, estoqueDevolvido: result.estoqueDevolvido };
 }
 
 export async function listAdminOrders({ status, q, page = 1, limit = 20 } = {}, { db } = {}) {
