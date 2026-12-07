@@ -262,7 +262,7 @@ export async function getAdminDashboard({ db } = {}) {
   const run = db ? (sql, args) => db.query(sql, args) : query;
   const { rows: [c] } = await run(
     `SELECT COUNT(*) FILTER (WHERE status = 'aguardando_pagamento')::int AS "aguardandoPagamento",
-            COUNT(*) FILTER (WHERE status = 'pago')::int AS "pagos",
+            COUNT(*) FILTER (WHERE status IN ('pago', 'confirmado'))::int AS "pagos",
             COUNT(*) FILTER (WHERE status IN ('cancelado', 'devolvido'))::int AS "canceladosOuDevolvidos"
      FROM orders`
   );
