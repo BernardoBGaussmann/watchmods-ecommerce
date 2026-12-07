@@ -83,23 +83,48 @@ function query(params) {
   return search.toString();
 }
 
+const MFA_TOKEN_KEY = 'admin_mfa_token';
+export function getMfaToken() { return localStorage.getItem(MFA_TOKEN_KEY) || ''; }
+export function setMfaToken(token) { if (token) localStorage.setItem(MFA_TOKEN_KEY, token); else localStorage.removeItem(MFA_TOKEN_KEY); }
+
 /** Requisição às rotas /api/admin/* com o Bearer do Supabase (nunca em localStorage). */
-async function adminFetch(path, { method = 'GET', body } = {}) {
+async function adminFetch(path, { method = 'GET', body, skipMfa = false } = {}) {
+  const mfa = skipMfa ? '' : getMfaToken();
   const res = await fetch(`${API_BASE}/api/admin${path}`, {
     method,
     headers: {
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      ...(await authHeaders())
+      ...(await authHeaders()),
+      ...(mfa ? { 'X-Admin-MFA': mfa } : {})
     },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
-  if (!res.ok) await throwApiError(res, 'Falha na operação administrativa');
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 403 && data.error === 'MFA_REQUIRED') setMfaToken('');
+    const error = new Error(data.error || data.errors?.join(', ') || 'Falha na operação administrativa');
+    error.status = res.status;
+    throw error;
+  }
   return res.status === 204 ? null : res.json();
 }
 
 /** GET /api/admin/me — libera a rota /admin quando role + active. */
 export function adminMe() {
-  return adminFetch('/me');
+  return adminFetch('/me', { skipMfa: true });
+}
+
+export function adminMfaStatus() {
+  return adminFetch('/mfa/status', { skipMfa: true });
+}
+export function adminMfaSetupStart() {
+  return adminFetch('/mfa/setup/start', { method: 'POST', skipMfa: true });
+}
+export function adminMfaSetupConfirm(code) {
+  return adminFetch('/mfa/setup/confirm', { method: 'POST', body: { code }, skipMfa: true });
+}
+export function adminMfaVerify(code) {
+  return adminFetch('/mfa/verify', { method: 'POST', body: { code }, skipMfa: true });
 }
 
 /** GET /api/admin/dashboard — cards e listas "precisa de ação". */
