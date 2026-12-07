@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createOrder, fetchOrder, adminCancelOrder, adminListOrders, getAdminDashboard } from './api.js';
+import { createOrder, fetchOrder, adminCancelOrder, adminListOrders, adminPayOrder, getAdminDashboard } from './api.js';
 import { getAccessToken } from './lib/supabase';
 
 vi.mock('./lib/supabase', () => ({ getAccessToken: vi.fn(async () => null) }));
@@ -54,5 +54,14 @@ describe('api do admin', () => {
   it('getAdminDashboard chama /api/admin/dashboard', async () => {
     await getAdminDashboard();
     expect(fetch.mock.calls[0][0]).toContain('/api/admin/dashboard');
+  });
+
+  it('adminPayOrder envia POST sem body JSON vazio', async () => {
+    await adminPayOrder('PED-1');
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toContain('/api/admin/pedidos/PED-1/pagar');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBeUndefined();
+    expect(init.headers['Content-Type']).toBeUndefined();
   });
 });
