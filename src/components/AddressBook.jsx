@@ -3,7 +3,7 @@ import { listAddresses, saveAddress, removeAddress, setPrincipalAddress, forgetL
 
 const EMPTY = { label: '', cep: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '' };
 const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
-const inputClass = 'w-full px-3 py-2 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-primary focus:border-transparent';
+const inputClass = 'w-full px-3 py-2 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent';
 
 /** Formulário de criação/edição de um endereço. */
 function AddressForm({ address, onDone, onCancel }) {
