@@ -9,7 +9,7 @@ const PAGE_SIZE = 20;
 function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
+      <span className="mb-1 block text-sm font-medium text-fg">{label}</span>
       {children}
     </label>
   );
@@ -79,11 +79,11 @@ function WatchFormModal({ watch, onClose, onSaved }) {
         </div>
         <Field label="Caixa *"><input name="caseSize" value={form.caseSize} onChange={set} className={INPUT} required /></Field>
         <Field label="URL da imagem *"><input name="imageUrl" value={form.imageUrl} onChange={set} className={INPUT} required /></Field>
-        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+        <label className="flex items-center gap-2 text-sm text-fg">
           <input type="checkbox" name="featured" checked={form.featured} onChange={set} /> Destaque na vitrine
         </label>
         {!create && (
-          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <label className="flex items-center gap-2 text-sm text-fg">
             <input type="checkbox" name="active" checked={form.active} onChange={set} /> Ativo
           </label>
         )}
@@ -124,7 +124,7 @@ function StockModal({ watch, onClose, onSaved }) {
   return (
     <Modal title={`Estoque — ${watch.name}`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
-        <p className="text-sm text-gray-600 dark:text-gray-400">Estoque atual: <strong className="text-gray-900 dark:text-white">{watch.stock}</strong></p>
+        <p className="text-sm text-muted">Estoque atual: <strong className="text-fg">{watch.stock}</strong></p>
         <Field label="Ajuste (use negativo para baixar) *"><input type="number" value={delta} onChange={(event) => setDelta(event.target.value)} className={INPUT} required /></Field>
         <Field label="Motivo *"><textarea value={motivo} onChange={(event) => setMotivo(event.target.value)} rows={3} className={INPUT} required /></Field>
         {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -178,7 +178,7 @@ export default function AdminWatches() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
-        <p className="text-sm text-gray-600 dark:text-gray-400">{data ? `${data.total} relógio(s)` : 'Carregando...'}</p>
+        <p className="text-sm text-muted">{data ? `${data.total} relógio(s)` : 'Carregando...'}</p>
         <button onClick={() => setFormFor({})} className={BTN_PRIMARY}>Novo relógio</button>
       </div>
 
@@ -187,9 +187,9 @@ export default function AdminWatches() {
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700">
+          <div className="overflow-x-auto rounded-2xl border border-border">
             <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+              <thead className="bg-bg text-left text-muted">
                 <tr>
                   <th className="px-4 py-3">Nome</th>
                   <th className="px-4 py-3">Preço</th>
@@ -198,14 +198,14 @@ export default function AdminWatches() {
                   <th className="px-4 py-3">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {relogios.map((watch) => (
-                  <tr key={watch.id} className="text-gray-800 dark:text-gray-200">
+                  <tr key={watch.id} className="text-fg">
                     <td className="px-4 py-3">{watch.name}</td>
                     <td className="px-4 py-3">{formatPrice(Number(watch.priceCents ?? watch.price ?? 0))}</td>
                     <td className="px-4 py-3">{watch.stock}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${watch.active === false ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${watch.active === false ? 'bg-border text-fg' : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>
                         {watch.active === false ? 'Inativo' : 'Ativo'}
                       </span>
                     </td>
@@ -221,7 +221,7 @@ export default function AdminWatches() {
                   </tr>
                 ))}
                 {relogios.length === 0 && (
-                  <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">Nenhum relógio cadastrado.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-6 text-center text-muted">Nenhum relógio cadastrado.</td></tr>
                 )}
               </tbody>
             </table>
@@ -230,7 +230,7 @@ export default function AdminWatches() {
           {totalPages > 1 && (
             <div className="mt-4 flex items-center justify-between">
               <button disabled={page <= 1} onClick={() => setPage((n) => n - 1)} className={BTN_GHOST}>Anterior</button>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Página {page} de {totalPages}</span>
+              <span className="text-sm text-muted">Página {page} de {totalPages}</span>
               <button disabled={page >= totalPages} onClick={() => setPage((n) => n + 1)} className={BTN_GHOST}>Próxima</button>
             </div>
           )}
