@@ -279,8 +279,8 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 onClick={handleBuyNow}
                 className={`w-full py-4 px-6 text-lg font-semibold rounded-xl transition-all ${
                   watch.stock && watch.stock > 0
-                    ? 'bg-purple-600 text-white hover:bg-purple-700 focus:ring-4 focus:ring-purple-500/30'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                    ? 'bg-primary text-primary-foreground hover:bg-primary-hover focus:ring-4 focus:ring-primary/30'
+                    : 'bg-accent-sand text-muted cursor-not-allowed'
                 }`}
                 disabled={!watch.stock || watch.stock <= 0}
                 aria-label={watch.stock && watch.stock > 0 ? `Comprar ${watch.name} agora` : `${watch.name} fora de estoque`}
@@ -293,8 +293,8 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 onClick={handleAddToCart}
                 className={`w-full py-4 px-6 text-lg font-semibold rounded-xl transition-all ${
                   watch.stock && watch.stock > 0
-                    ? 'border-2 border-purple-600 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 focus:ring-4 focus:ring-purple-500/30'
-                    : 'border-2 border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                    ? 'border-2 border-primary text-primary hover:bg-accent-sand focus:ring-4 focus:ring-primary/30'
+                    : 'border-2 border-border text-muted cursor-not-allowed'
                 }`}
                 disabled={!watch.stock || watch.stock <= 0}
                 aria-label={watch.stock && watch.stock > 0 ? `Adicionar ${watch.name} ao carrinho` : `${watch.name} fora de estoque`}
