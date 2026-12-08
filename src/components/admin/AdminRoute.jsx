@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/auth';
 import { adminMe, adminMfaStatus, getMfaToken } from '../../api.js';
 import AdminMfaGate from './AdminMfaGate';
 
-const SHELL = 'min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6 text-center';
+const SHELL = 'min-h-screen flex items-center justify-center bg-bg px-6 text-center';
 
 /** Exige sessão, admin ativo e MFA verificado. */
 export default function AdminRoute({ children }) {
@@ -34,7 +34,7 @@ export default function AdminRoute({ children }) {
   }, [admin, user]);
 
   if (loading || (user && admin === null)) {
-    return <section className={SHELL}><p className="text-gray-600 dark:text-gray-400">Carregando...</p></section>;
+    return <section className={SHELL}><p className="text-muted">Carregando...</p></section>;
   }
   if (!user) return <Navigate to="/entrar" replace state={{ from: location.pathname }} />;
   if (admin === 'error') {
@@ -44,15 +44,15 @@ export default function AdminRoute({ children }) {
     return (
       <section className={SHELL}>
         <div>
-          <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">Acesso restrito</h1>
-          <p className="text-gray-600 dark:text-gray-400">Esta área é exclusiva para administradores.</p>
+          <h1 className="mb-2 text-2xl font-bold text-fg">Acesso restrito</h1>
+          <p className="text-muted">Esta área é exclusiva para administradores.</p>
         </div>
       </section>
     );
   }
 
   if (mfa.id !== user.id || mfa.value === null) {
-    return <section className={SHELL}><p className="text-gray-600 dark:text-gray-400">Verificando segurança...</p></section>;
+    return <section className={SHELL}><p className="text-muted">Verificando segurança...</p></section>;
   }
   if (mfa.value === 'error') {
     return <section className={SHELL}><p role="alert" className="text-red-600 dark:text-red-400">Não foi possível verificar o MFA. Recarregue a página.</p></section>;
