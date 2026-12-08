@@ -5,7 +5,7 @@ import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, fmtDate } from './ui';
 /** Conteúdo do pedido: status, ações, cliente, endereço, itens e histórico. */
 export default function OrderDetail({ order, error, onAction }) {
   if (error) return <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>;
-  if (!order) return <p className="text-gray-600 dark:text-gray-400">Carregando...</p>;
+  if (!order) return <p className="text-muted">Carregando...</p>;
 
   return (
     <>
@@ -29,14 +29,14 @@ export default function OrderDetail({ order, error, onAction }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="text-sm text-gray-600 dark:text-gray-400">
-          <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Cliente</h3>
+        <div className="text-sm text-muted">
+          <h3 className="mb-1 font-semibold text-fg">Cliente</h3>
           <p>{order.cliente?.nome ?? '—'}</p>
           <p>{order.cliente?.email ?? '—'}</p>
           <p>{order.cliente?.whatsapp ?? '—'}</p>
         </div>
-        <div className="text-sm text-gray-600 dark:text-gray-400">
-          <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Endereço</h3>
+        <div className="text-sm text-muted">
+          <h3 className="mb-1 font-semibold text-fg">Endereço</h3>
           {order.endereco ? (
             <>
               <p>{order.endereco.rua}, {order.endereco.numero}{order.endereco.complemento ? ` — ${order.endereco.complemento}` : ''}</p>
@@ -48,15 +48,15 @@ export default function OrderDetail({ order, error, onAction }) {
       </div>
 
       {(order.envio?.previsaoEntrega || order.envio?.observacao) && (
-        <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          <h3 className="mb-1 font-semibold text-gray-900 dark:text-white">Envio</h3>
+        <div className="mt-4 text-sm text-muted">
+          <h3 className="mb-1 font-semibold text-fg">Envio</h3>
           {order.envio.previsaoEntrega && <p>Previsão: {order.envio.previsaoEntrega}</p>}
           {order.envio.observacao && <p>Observação: {order.envio.observacao}</p>}
         </div>
       )}
 
-      <h3 className="mb-2 mt-6 font-semibold text-gray-900 dark:text-white">Itens</h3>
-      <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+      <h3 className="mb-2 mt-6 font-semibold text-fg">Itens</h3>
+      <ul className="space-y-1 text-sm text-fg">
         {(order.itens ?? []).map((item) => (
           <li key={item.id} className="flex justify-between gap-4">
             <span>{item.quantity}× {item.name}</span>
@@ -64,13 +64,13 @@ export default function OrderDetail({ order, error, onAction }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-right font-bold text-gray-900 dark:text-white">Total: {formatPrice(order.total)}</p>
+      <p className="mt-2 text-right font-bold text-fg">Total: {formatPrice(order.total)}</p>
 
-      <h3 className="mb-2 mt-6 font-semibold text-gray-900 dark:text-white">Histórico</h3>
+      <h3 className="mb-2 mt-6 font-semibold text-fg">Histórico</h3>
       {order.historico?.length ? (
-        <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+        <ul className="space-y-2 text-sm text-muted">
           {order.historico.map((h, index) => (
-            <li key={index} className="rounded-lg bg-gray-50 dark:bg-gray-700/40 p-3">
+            <li key={index} className="rounded-lg bg-bg p-3">
               <p>
                 {h.de ? <StatusBadge status={h.de} /> : '—'} → <StatusBadge status={h.para} />
                 <span className="ml-2">{fmtDate(h.criadoEm)}</span>
@@ -80,7 +80,7 @@ export default function OrderDetail({ order, error, onAction }) {
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-gray-500 dark:text-gray-400">Sem histórico.</p>}
+      ) : <p className="text-sm text-muted">Sem histórico.</p>}
     </>
   );
 }
