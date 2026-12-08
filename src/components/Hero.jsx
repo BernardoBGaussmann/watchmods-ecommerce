@@ -17,7 +17,7 @@ function Hero() {
             </span>
             <h1 id="hero-title" className="text-4xl sm:text-5xl lg:text-6xl font-bold text-fg leading-tight mb-6">
               Relógios Mecânicos<br />
-              <span className="text-primary">Customizados Sob Medida</span>
+              <span className="text-gold">Customizados Sob Medida</span>
             </h1>
             <p className="text-lg sm:text-xl text-muted mb-8 max-w-xl mx-auto lg:mx-0">
               Cada peça é única. Movimentos suíços, acabamento artesanal e design exclusivo para quem valoriza o tempo.
@@ -37,19 +37,19 @@ function Hero() {
             {/* Indicadores de confiança */}
             <div className="mt-12 flex flex-wrap items-center justify-center lg:justify-start gap-8 text-sm text-muted">
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Entrega Segurada</span>
               </div>
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Garantia 1 Ano</span>
               </div>
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Devolução Grátis</span>
