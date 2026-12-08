@@ -10,7 +10,7 @@ const CARDS = [
   ['estoqueBaixo', 'Estoque baixo (≤ 2)']
 ];
 
-const LIST = 'divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-200 dark:border-gray-700';
+const LIST = 'divide-y divide-border rounded-2xl border border-border';
 
 /** Visão geral: cards operacionais e listas do que precisa de ação. */
 export default function AdminDashboard() {
@@ -41,7 +41,7 @@ export default function AdminDashboard() {
   }
 
   if (error) return <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>;
-  if (!data) return <p className="text-gray-600 dark:text-gray-400">Carregando visão geral...</p>;
+  if (!data) return <p className="text-muted">Carregando visão geral...</p>;
 
   const pedidos = data.precisaAcao?.pedidosAguardando ?? [];
   const relogios = data.precisaAcao?.relogiosEstoqueBaixo ?? [];
@@ -52,43 +52,43 @@ export default function AdminDashboard() {
         <button type="button" onClick={handleBackup} disabled={backupLoading} className={BTN_GHOST}>
           {backupLoading ? 'Gerando backup...' : 'Backup agora'}
         </button>
-        {backupMsg && <p className="text-sm text-gray-600 dark:text-gray-400">{backupMsg}</p>}
+        {backupMsg && <p className="text-sm text-muted">{backupMsg}</p>}
       </div>
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {CARDS.map(([key, label]) => (
-          <div key={key} className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>
-            <p className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">{data.cards?.[key] ?? 0}</p>
+          <div key={key} className="rounded-2xl border border-border p-4">
+            <p className="text-sm text-muted">{label}</p>
+            <p className="mt-1 text-3xl font-bold text-fg">{data.cards?.[key] ?? 0}</p>
           </div>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">Precisa de ação — pedidos aguardando</h2>
+          <h2 className="mb-3 text-lg font-semibold text-fg">Precisa de ação — pedidos aguardando</h2>
           <ul className={LIST}>
             {pedidos.map((pedido) => (
               <li key={pedido.pedidoId} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                <span className="font-medium text-gray-900 dark:text-white">{pedido.pedidoId}</span>
-                <span className="text-gray-600 dark:text-gray-400">{pedido.clienteNome ?? '—'}</span>
-                <span className="text-gray-800 dark:text-gray-200">{formatPrice(pedido.total)}</span>
-                <span className="text-gray-500 dark:text-gray-400">{fmtDate(pedido.criadoEm)}</span>
+                <span className="font-medium text-fg">{pedido.pedidoId}</span>
+                <span className="text-muted">{pedido.clienteNome ?? '—'}</span>
+                <span className="text-fg">{formatPrice(pedido.total)}</span>
+                <span className="text-muted">{fmtDate(pedido.criadoEm)}</span>
               </li>
             ))}
-            {pedidos.length === 0 && <li className="p-3 text-sm text-gray-500 dark:text-gray-400">Nenhum pedido aguardando.</li>}
+            {pedidos.length === 0 && <li className="p-3 text-sm text-muted">Nenhum pedido aguardando.</li>}
           </ul>
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">Precisa de ação — estoque baixo</h2>
+          <h2 className="mb-3 text-lg font-semibold text-fg">Precisa de ação — estoque baixo</h2>
           <ul className={LIST}>
             {relogios.map((watch) => (
               <li key={watch.id} className="flex items-center justify-between gap-2 p-3 text-sm">
-                <span className="font-medium text-gray-900 dark:text-white">{watch.name}</span>
-                <span className="text-gray-600 dark:text-gray-400">{watch.stock} em estoque</span>
+                <span className="font-medium text-fg">{watch.name}</span>
+                <span className="text-muted">{watch.stock} em estoque</span>
               </li>
             ))}
-            {relogios.length === 0 && <li className="p-3 text-sm text-gray-500 dark:text-gray-400">Nenhum relógio com estoque baixo.</li>}
+            {relogios.length === 0 && <li className="p-3 text-sm text-muted">Nenhum relógio com estoque baixo.</li>}
           </ul>
         </section>
       </div>
