@@ -48,7 +48,7 @@ function Header({ cartCount = 0 }) {
           {/* Logo - Esquerda */}
           <Link 
             to="/" 
-            className="text-2xl font-bold tracking-wider text-fg hover:text-primary transition-colors shrink-0"
+            className="text-2xl font-bold tracking-wider text-fg hover:text-gold transition-colors shrink-0"
             aria-label="WatchModsBR - Página inicial"
           >
             WATCHMODSBR
@@ -56,9 +56,9 @@ function Header({ cartCount = 0 }) {
 
           {/* Navegação - Centro (Desktop) */}
           <div className="hidden md:flex md:items-center md:gap-6 flex-1 justify-center">
-            <Link to="/" className="text-sm font-medium text-fg hover:text-primary transition-colors" onClick={closeMobileMenu}>Início</Link>
-            <Link to="/relogios" className="text-sm font-medium text-fg hover:text-primary transition-colors" onClick={closeMobileMenu}>Relógios</Link>
-            <Link to="/contato" className="text-sm font-medium text-fg hover:text-primary transition-colors" onClick={closeMobileMenu}>Contato</Link>
+            <Link to="/" className="text-sm font-medium text-fg hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
+            <Link to="/relogios" className="text-sm font-medium text-fg hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
+            <Link to="/contato" className="text-sm font-medium text-fg hover:text-gold transition-colors" onClick={closeMobileMenu}>Contato</Link>
           </div>
 
           {/* Ações - Direita (Desktop) */}
@@ -86,15 +86,15 @@ function Header({ cartCount = 0 }) {
             {/* Conta: visitante entra, cliente vê nome e sai */}
             {user ? (
               <>
-                <Link to="/minha-conta" className="max-w-32 truncate text-sm font-medium text-fg hover:text-primary transition-colors" title="Minha conta">{nome}</Link>
-                <button onClick={() => signOut()} className="text-sm font-medium text-fg hover:text-primary transition-colors">Sair</button>
+                <Link to="/minha-conta" className="max-w-32 truncate text-sm font-medium text-fg hover:text-gold transition-colors" title="Minha conta">{nome}</Link>
+                <button onClick={() => signOut()} className="text-sm font-medium text-fg hover:text-gold transition-colors">Sair</button>
               </>
             ) : (
-              <Link to="/entrar" className="text-sm font-medium text-fg hover:text-primary transition-colors">Entrar</Link>
+              <Link to="/entrar" className="text-sm font-medium text-fg hover:text-gold transition-colors">Entrar</Link>
             )}
             
             {/* Carrinho - SVG com tamanho fixo */}
-            <Link to="/carrinho" className="relative text-fg hover:text-primary transition-colors p-2 rounded-lg hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
+            <Link to="/carrinho" className="relative text-fg hover:text-gold transition-colors p-2 rounded-lg hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
               <svg className="w-6 h-6 shrink-0" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H5a2 2 0 00-2 2v7a2 2 0 002 2h2m4 0h10a2 2 0 002-2v-7a2 2 0 00-2-2H9a2 2 0 00-2 2v7a2 2 0 002 2h2m7-7a2 2 0 114 0 2 2 0 01-4 0z" />
               </svg>
@@ -115,26 +115,26 @@ function Header({ cartCount = 0 }) {
         {/* Mobile Menu */}
         <div id="mobile-menu" className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`} role="navigation">
           <div className="py-4 space-y-2 border-t border-border">
-            <Link to="/" className="block px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg" onClick={closeMobileMenu}>Início</Link>
-            <Link to="/relogios" className="block px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg" onClick={closeMobileMenu}>Relógios</Link>
+            <Link to="/" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>Início</Link>
+            <Link to="/relogios" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>Relógios</Link>
             <hr className="my-3 border-border" />
-            <Link to="/carrinho" className="block px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg flex items-center justify-between" onClick={closeMobileMenu}>
+            <Link to="/carrinho" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg flex items-center justify-between" onClick={closeMobileMenu}>
               Carrinho {cartCount > 0 && <span className="bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{cartCount > 9 ? '9+' : cartCount}</span>}
             </Link>
-            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
+            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
               Contato
             </Link>
             {user ? (
               <>
-                <Link to="/minha-conta" className="block px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
+                <Link to="/minha-conta" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
                   Minha conta ({nome})
                 </Link>
-                <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg">
+                <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg">
                   Sair
                 </button>
               </>
             ) : (
-              <Link to="/entrar" className="block px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
+              <Link to="/entrar" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
                 Entrar
               </Link>
             )}
@@ -142,7 +142,7 @@ function Header({ cartCount = 0 }) {
             <hr className="my-3 border-border" />
             <button
               onClick={toggleTheme}
-              className="w-full flex items-center justify-between px-2 py-2 text-base font-medium text-fg hover:text-primary hover:bg-bg rounded-lg"
+              className="w-full flex items-center justify-between px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg"
             >
               <span>{isDarkMode ? '☀️ Modo claro' : '🌙 Modo escuro'}</span>
             </button>
