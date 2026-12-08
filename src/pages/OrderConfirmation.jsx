@@ -5,7 +5,7 @@ import { formatPrice } from '../data/watches';
 import { useAuth } from '../lib/auth';
 import { Button } from '../components/ui';
 
-const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors';
+const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
 
 const STATUS_LABELS = {
   aguardando_pagamento: 'Aguardando pagamento',
@@ -94,9 +94,9 @@ function StatusBanner({ status }) {
 
   if (status === 'enviado') {
     return (
-      <div className="mb-6 p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800" role="status">
-        <p className="font-semibold text-blue-800 dark:text-blue-200">Pedido enviado</p>
-        <p className="text-sm text-blue-700 dark:text-blue-300">Seu pedido está a caminho.</p>
+      <div className="mb-6 p-4 rounded-xl bg-accent-sand/25 border border-accent-sand" role="status">
+        <p className="font-semibold text-fg">Pedido enviado</p>
+        <p className="text-sm text-muted">Seu pedido está a caminho.</p>
       </div>
     );
   }
@@ -139,15 +139,15 @@ function OrderTimeline({ order }) {
           const dotClass = cancelled
             ? 'bg-accent-sand border-border'
             : done
-              ? 'bg-green-500 border-green-500'
+              ? 'bg-accent-sage border-accent-sage'
               : current
-                ? 'bg-primary border-primary ring-4 ring-primary ring-primary/40'
+                ? 'bg-primary border-primary ring-4 ring-gold ring-gold/40'
                 : 'bg-card border-border';
 
           const lineClass = cancelled
             ? 'bg-accent-sand'
             : step.done
-              ? 'bg-green-500'
+              ? 'bg-accent-sage'
               : 'bg-accent-sand';
 
           const labelClass = cancelled
@@ -163,7 +163,7 @@ function OrderTimeline({ order }) {
               )}
               <span className={`relative z-10 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 ${dotClass}`} aria-hidden="true">
                 {done && (
-                  <svg className="h-3 w-3 text-bg" viewBox="0 0 12 12" fill="none">
+                  <svg className="h-3 w-3 text-accent-sage-foreground" viewBox="0 0 12 12" fill="none">
                     <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
@@ -288,7 +288,7 @@ function OrderConfirmation() {
             Não encontramos este pedido ou o token de acesso não é válido.
           </p>
           {user ? (
-            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors">
+            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors">
               Ver meus pedidos
             </Link>
           ) : (
@@ -409,7 +409,7 @@ function OrderConfirmation() {
         )}
 
         <div className="text-center mt-8">
-          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors">
+          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors">
             ← Continuar comprando
           </Link>
         </div>
