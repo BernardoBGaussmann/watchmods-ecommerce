@@ -42,10 +42,10 @@ function WatchDetails({ onAddToCart, cart = [] }) {
   // Loading state
   if (loading) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
         <div className="text-center">
-          <div className="animate-spin text-purple-600 text-4xl">⟳</div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Carregando relógio...</p>
+          <div className="animate-spin text-primary text-4xl">⟳</div>
+          <p className="mt-4 text-muted">Carregando relógio...</p>
         </div>
       </section>
     );
@@ -54,15 +54,15 @@ function WatchDetails({ onAddToCart, cart = [] }) {
   // Falha de rede/API não é "não encontrado"
   if (error) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
         <div className="text-center max-w-md" role="alert">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-3xl font-bold text-fg mb-4">
             Não foi possível carregar o relógio
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">Verifique sua conexão e tente novamente.</p>
+          <p className="text-muted mb-6">Verifique sua conexão e tente novamente.</p>
           <button
             onClick={() => setReloadKey((key) => key + 1)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-purple-700 transition-colors"
           >
             Tentar novamente
           </button>
@@ -74,17 +74,17 @@ function WatchDetails({ onAddToCart, cart = [] }) {
   // Relógio não encontrado
   if (!watch) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
         <div className="text-center max-w-md">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-3xl font-bold text-fg mb-4">
             Relógio não encontrado
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-muted mb-6">
             O relógio que você procura não existe ou foi removido.
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-purple-700 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -132,12 +132,12 @@ function WatchDetails({ onAddToCart, cart = [] }) {
   };
 
   return (
-    <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+    <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb / Voltar */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary transition-colors mb-8"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -148,7 +148,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
         {/* Grid principal: imagem à esquerda, info à direita */}
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           {/* Coluna da imagem */}
-          <div className="relative aspect-square bg-gray-100 dark:bg-gray-800 rounded-2xl overflow-hidden">
+          <div className="relative aspect-square bg-accent-sand rounded-2xl overflow-hidden">
             <img
               src={watch.imageUrl}
               alt={watch.name}
@@ -157,7 +157,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             {/* Badge fora de estoque */}
             {!watch.stock || watch.stock <= 0 ? (
               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                <span className="px-4 py-2 bg-red-600 text-white text-lg font-semibold rounded-lg">
+                <span className="px-4 py-2 bg-destructive text-destructive-foreground text-lg font-semibold rounded-lg">
                   Fora de estoque
                 </span>
               </div>
@@ -165,7 +165,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             {/* Badge destaque */}
             {watch.featured && (
               <div className="absolute top-4 left-4">
-                <span className="px-3 py-1 bg-purple-600 text-white text-sm font-bold rounded-full">
+                <span className="px-3 py-1 bg-primary text-primary-foreground text-sm font-bold rounded-full">
                   Destaque
                 </span>
               </div>
@@ -175,64 +175,64 @@ function WatchDetails({ onAddToCart, cart = [] }) {
           {/* Coluna das informações */}
           <div className="space-y-6">
             {/* Nome */}
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+            <h1 className="text-4xl font-bold text-fg">
               {watch.name}
             </h1>
 
             {/* Especificações */}
-            <div className="space-y-4 border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="space-y-4 border-t border-border pt-6">
               {/* Tamanho da caixa */}
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="p-2 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Tamanho da caixa</p>
-                  <p className="text-xl font-semibold text-gray-900 dark:text-white">{watch.caseSize}</p>
+                  <p className="text-sm text-muted">Tamanho da caixa</p>
+                  <p className="text-xl font-semibold text-fg">{watch.caseSize}</p>
                 </div>
               </div>
 
               {/* Movimento */}
-              <div className="flex items-center gap-3 border-t border-gray-200 dark:border-gray-700 pt-4">
-                <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <div className="flex items-center gap-3 border-t border-border pt-4">
+                <div className="p-2 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Movimento</p>
-                  <p className="text-xl font-semibold text-gray-900 dark:text-white">
+                  <p className="text-sm text-muted">Movimento</p>
+                  <p className="text-xl font-semibold text-fg">
                     {watch.movement || 'Mecânico Automático'}
                   </p>
                 </div>
               </div>
 
               {/* Preço com dropdown de parcelamento */}
-              <div className="flex items-center gap-3 border-t border-gray-200 dark:border-gray-700 pt-4">
-                <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <div className="flex items-center gap-3 border-t border-border pt-4">
+                <div className="p-2 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Preço</p>
+                  <p className="text-sm text-muted">Preço</p>
                   {/* Preço original sempre visível */}
-                  <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-                    {formatPrice(watch.price)} <span className="text-lg font-normal text-gray-600 dark:text-gray-400">à vista no Pix</span>
+                  <p className="text-3xl font-bold text-fg">
+                    {formatPrice(watch.price)} <span className="text-lg font-normal text-muted">à vista no Pix</span>
                   </p>
 
                   {/* Dropdown de parcelamento - fonte menor, sem total */}
                   <div className="mt-3">
-                    <label htmlFor="installments" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label htmlFor="installments" className="block text-sm font-medium text-fg mb-1">
                       Parcelamento
                     </label>
                     <select
                       id="installments"
                       value={selectedInstallments || ''}
                       onChange={(e) => setSelectedInstallments(e.target.value ? Number(e.target.value) : null)}
-                      className="w-full max-w-xs px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors"
+                      className="w-full max-w-xs px-3 py-2 rounded-lg border border-border bg-card text-sm text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
                     >
                       <option value="">À vista no Pix</option>
                       {installmentOptions.map((opt) => (
@@ -241,7 +241,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                         </option>
                       ))}
                     </select>
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <p className="mt-1 text-xs text-muted">
                       {selectedOption
                         ? `Total com juros: ${formatPrice(selectedOption.totalAmount)}`
                         : 'Sem juros no Pix'}
@@ -252,21 +252,21 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
               {/* Status de estoque */}
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="p-2 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Disponibilidade</p>
-                  <p className="text-xl font-semibold text-gray-900 dark:text-white">
+                  <p className="text-sm text-muted">Disponibilidade</p>
+                  <p className="text-xl font-semibold text-fg">
                     {watch.stock && watch.stock > 0 ? `Em estoque (${watch.stock} un.)` : 'Fora de estoque'}
                   </p>
                 </div>
               </div>
               {/* Aviso de estoque */}
               {stockWarning && (
-                <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-200 text-sm">
+                <div className="p-3 bg-accent-sand border border-gold rounded-lg text-fg text-sm">
                   {stockWarning}
                 </div>
               )}
@@ -304,23 +304,23 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
               {/* Trust badges */}
               <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 mx-auto text-gray-600 dark:text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="p-3 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 mx-auto text-muted mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">Envio Segurado</p>
+                  <p className="text-xs text-muted">Envio Segurado</p>
                 </div>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 mx-auto text-gray-600 dark:text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="p-3 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 mx-auto text-muted mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">Garantia 1 Ano</p>
+                  <p className="text-xs text-muted">Garantia 1 Ano</p>
                 </div>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <svg className="w-6 h-6 mx-auto text-gray-600 dark:text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="p-3 bg-accent-sand rounded-lg">
+                  <svg className="w-6 h-6 mx-auto text-muted mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">Suporte 9h-18h</p>
+                  <p className="text-xs text-muted">Suporte 9h-18h</p>
                 </div>
               </div>
             </div>
