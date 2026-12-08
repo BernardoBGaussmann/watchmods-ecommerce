@@ -50,7 +50,7 @@ function Checkout({ cart, onClearCart }) {
   const [errors, setErrors] = useState({});
 
   // Classes reutilizáveis para inputs
-  const inputClass = 'w-full px-4 py-3 rounded-lg border bg-card bg-card text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors';
+  const inputClass = 'w-full px-4 py-3 rounded-lg border bg-card bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
   const errorClass = 'border-destructive/40';
   const normalClass = 'border-border';
 
@@ -321,7 +321,7 @@ function Checkout({ cart, onClearCart }) {
                 name="saveAddress"
                 checked={formData.saveAddress}
                 onChange={handleChange}
-                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-gold"
               />
               <span className="text-sm text-muted">
                 Salvar endereço neste navegador para preencher o próximo checkout (opcional).
@@ -386,7 +386,7 @@ function Checkout({ cart, onClearCart }) {
                 name="termsAccepted"
                 checked={formData.termsAccepted}
                 onChange={handleChange}
-                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-gold"
                 aria-invalid={errors.termsAccepted ? 'true' : 'false'}
               />
               <label htmlFor="termsAccepted" className="text-sm text-muted">
