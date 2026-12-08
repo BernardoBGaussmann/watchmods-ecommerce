@@ -3,18 +3,18 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { supabase, traduzErro } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 
-const inputClass = 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors';
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
-const buttonClass = 'w-full py-3 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors';
-const linkClass = 'text-purple-600 dark:text-purple-400 hover:underline';
+const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors';
+const labelClass = 'block text-sm font-medium text-fg mb-1';
+const buttonClass = 'w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors';
+const linkClass = 'text-primary hover:underline';
 
 /** Estrutura comum das páginas de autenticação. */
 function Shell({ title, subtitle, children }) {
   return (
-    <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+    <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-md mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{title}</h1>
-        {subtitle && <p className="text-gray-600 dark:text-gray-400 mb-8">{subtitle}</p>}
+        <h1 className="text-3xl font-bold text-fg mb-2">{title}</h1>
+        {subtitle && <p className="text-muted mb-8">{subtitle}</p>}
         {children}
       </div>
     </section>
@@ -95,7 +95,7 @@ export function Login() {
     if (err) setError(traduzErro(err.message));
   };
 
-  if (loading) return <Shell title="Entrar"><p className="text-gray-600 dark:text-gray-400">Carregando...</p></Shell>;
+  if (loading) return <Shell title="Entrar"><p className="text-muted">Carregando...</p></Shell>;
   if (user) return <Navigate to={from} replace />;
   if (!supabase) return <Shell title="Entrar"><ConfigWarning /></Shell>;
 
@@ -107,16 +107,16 @@ export function Login() {
         <Field id="password" label="Senha" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <button type="submit" disabled={busy} className={buttonClass}>{busy ? 'Entrando...' : 'Entrar'}</button>
       </form>
-      <button type="button" onClick={google} className="w-full mt-3 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+      <button type="button" onClick={google} className="w-full mt-3 py-3 border border-border text-fg font-medium rounded-xl hover:bg-primary/10 transition-colors">
         Continuar com Google
       </button>
-      <p className="mt-6 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-6 text-sm text-muted">
         <Link to="/recuperar-senha" className={linkClass}>Esqueci minha senha</Link>
       </p>
-      <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-2 text-sm text-muted">
         Não tem conta? <Link to="/criar-conta" className={linkClass}>Criar conta</Link>
       </p>
-      <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+      <p className="mt-4 text-sm text-muted">
         Ou <Link to="/checkout" className={linkClass}>continue como visitante</Link>.
       </p>
     </Shell>
@@ -153,7 +153,7 @@ export function Register() {
     setInfo('Conta criada. Confira seu e-mail para confirmar antes de entrar.');
   };
 
-  if (loading) return <Shell title="Criar conta"><p className="text-gray-600 dark:text-gray-400">Carregando...</p></Shell>;
+  if (loading) return <Shell title="Criar conta"><p className="text-muted">Carregando...</p></Shell>;
   if (user) return <Navigate to="/minha-conta" replace />;
   if (!supabase) return <Shell title="Criar conta"><ConfigWarning /></Shell>;
 
@@ -167,7 +167,7 @@ export function Register() {
         <Field id="password" label="Senha" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={6} />
         <button type="submit" disabled={busy} className={buttonClass}>{busy ? 'Criando...' : 'Criar conta'}</button>
       </form>
-      <p className="mt-6 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-6 text-sm text-muted">
         Já tem conta? <Link to="/entrar" className={linkClass}>Entrar</Link>
       </p>
     </Shell>
@@ -203,7 +203,7 @@ export function ForgotPassword() {
         <Field id="email" label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         <button type="submit" disabled={busy} className={buttonClass}>{busy ? 'Enviando...' : 'Enviar link'}</button>
       </form>
-      <p className="mt-6 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-6 text-sm text-muted">
         <Link to="/entrar" className={linkClass}>Voltar para o login</Link>
       </p>
     </Shell>
@@ -227,7 +227,7 @@ export function ResetPassword() {
     navigate('/minha-conta', { replace: true });
   };
 
-  if (loading) return <Shell title="Nova senha"><p className="text-gray-600 dark:text-gray-400">Carregando...</p></Shell>;
+  if (loading) return <Shell title="Nova senha"><p className="text-muted">Carregando...</p></Shell>;
   if (!supabase) return <Shell title="Nova senha"><ConfigWarning /></Shell>;
 
   if (!user) {
@@ -297,7 +297,7 @@ export function AuthCallback() {
   if (loading) {
     return (
       <Shell title="Autenticando...">
-        <p className="text-gray-600 dark:text-gray-400 text-center">Processando login...</p>
+        <p className="text-muted text-center">Processando login...</p>
       </Shell>
     );
   }
