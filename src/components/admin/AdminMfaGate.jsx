@@ -51,13 +51,13 @@ export default function AdminMfaGate({ mode, onDone }) {
   }
 
   return (
-    <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6 py-10">
-      <div className="w-full max-w-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Verificação em 2 etapas</h1>
+    <section className="min-h-screen flex items-center justify-center bg-bg px-6 py-10">
+      <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6">
+        <h1 className="text-2xl font-bold text-fg mb-2">Verificação em 2 etapas</h1>
 
         {step === 'start' && (
           <>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Ative o MFA para proteger o painel admin. Você vai usar um app autenticador (Google Authenticator, Authy, etc.).</p>
+            <p className="text-sm text-muted mb-4">Ative o MFA para proteger o painel admin. Você vai usar um app autenticador (Google Authenticator, Authy, etc.).</p>
             {error && <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
             <button type="button" onClick={startSetup} disabled={loading} className={BTN_PRIMARY}>{loading ? 'Gerando...' : 'Configurar MFA'}</button>
           </>
@@ -65,20 +65,20 @@ export default function AdminMfaGate({ mode, onDone }) {
 
         {step === 'confirm' && setup && (
           <form onSubmit={confirmSetup} className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Abra o app autenticador e leia o QR code abaixo. Se preferir, digite a chave manualmente.</p>
+            <p className="text-sm text-muted">Abra o app autenticador e leia o QR code abaixo. Se preferir, digite a chave manualmente.</p>
             {qrUrl && (
               <div className="flex justify-center">
-                <img src={qrUrl} alt="QR code para configurar o app autenticador" width={220} height={220} className="rounded-lg bg-white p-2" />
+                <img src={qrUrl} alt="QR code para configurar o app autenticador" width={220} height={220} className="rounded-lg bg-card p-2" />
               </div>
             )}
-            <div className="rounded-lg bg-gray-50 dark:bg-gray-900 p-3 text-sm">
-              <p className="text-gray-500 dark:text-gray-400">Chave (se não usar QR):</p>
-              <p className="font-mono break-all text-gray-900 dark:text-white">{setup.secret}</p>
-              <p className="mt-2 text-gray-500 dark:text-gray-400">Link otpauth:</p>
-              <p className="font-mono break-all text-xs text-gray-700 dark:text-gray-300">{setup.otpauthUrl}</p>
+            <div className="rounded-lg bg-bg p-3 text-sm">
+              <p className="text-muted">Chave (se não usar QR):</p>
+              <p className="font-mono break-all text-fg">{setup.secret}</p>
+              <p className="mt-2 text-muted">Link otpauth:</p>
+              <p className="font-mono break-all text-xs text-fg">{setup.otpauthUrl}</p>
             </div>
             <div>
-              <label htmlFor="mfa-code" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Código de 6 dígitos</label>
+              <label htmlFor="mfa-code" className="mb-1 block text-sm font-medium text-fg">Código de 6 dígitos</label>
               <input id="mfa-code" value={code} onChange={(e) => setCode(e.target.value)} className={INPUT} inputMode="numeric" autoComplete="one-time-code" required />
             </div>
             {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -88,8 +88,8 @@ export default function AdminMfaGate({ mode, onDone }) {
 
         {step === 'recovery' && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">MFA ativado. Guarde estes códigos de recuperação em local seguro. Cada um só pode ser usado uma vez.</p>
-            <div className="rounded-lg bg-gray-50 dark:bg-gray-900 p-3 font-mono text-sm text-gray-900 dark:text-white grid grid-cols-2 gap-2">
+            <p className="text-sm text-muted">MFA ativado. Guarde estes códigos de recuperação em local seguro. Cada um só pode ser usado uma vez.</p>
+            <div className="rounded-lg bg-bg p-3 font-mono text-sm text-fg grid grid-cols-2 gap-2">
               {(recoveryCodes || []).map((c) => <span key={c}>{c}</span>)}
             </div>
             <button type="button" onClick={onDone} className={BTN_PRIMARY}>Concluir</button>
@@ -98,9 +98,9 @@ export default function AdminMfaGate({ mode, onDone }) {
 
         {step === 'verify' && (
           <form onSubmit={verify} className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Digite o código do seu app autenticador ou um código de recuperação.</p>
+            <p className="text-sm text-muted">Digite o código do seu app autenticador ou um código de recuperação.</p>
             <div>
-              <label htmlFor="mfa-code" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Código</label>
+              <label htmlFor="mfa-code" className="mb-1 block text-sm font-medium text-fg">Código</label>
               <input id="mfa-code" value={code} onChange={(e) => setCode(e.target.value)} className={INPUT} autoComplete="one-time-code" required />
             </div>
             {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
