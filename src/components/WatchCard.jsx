@@ -18,9 +18,9 @@ function WatchCard({ watch }) {
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block">
-      <article className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 hover:shadow-lg">
+      <article className="group bg-card rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
       {/* Imagem do relógio - aspect-square object-cover */}
-      <div className="aspect-square relative bg-gray-100 dark:bg-gray-900 overflow-hidden">
+      <div className="aspect-square relative bg-bg overflow-hidden">
         <img
           src={watch.imageUrl}
           alt={watch.name}
@@ -30,7 +30,7 @@ function WatchCard({ watch }) {
         {/* Badge fora de estoque */}
         {!inStock && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="px-3 py-1 bg-red-600 text-white text-sm font-semibold rounded-lg">
+            <span className="px-3 py-1 bg-destructive text-destructive-foreground text-sm font-semibold rounded-lg">
               Fora de estoque
             </span>
           </div>
@@ -38,7 +38,7 @@ function WatchCard({ watch }) {
         {/* Badge destaque */}
         {watch.featured && (
           <div className="absolute top-2 left-2">
-            <span className="px-2 py-1 bg-purple-600 text-white text-xs font-bold rounded-full">
+            <span className="px-2 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
               Destaque
             </span>
           </div>
@@ -48,12 +48,12 @@ function WatchCard({ watch }) {
       {/* Informações do relógio */}
       <div className="p-4 space-y-2">
         {/* Nome */}
-        <h3 className="text-base font-semibold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors line-clamp-1">
+        <h3 className="text-base font-semibold text-fg group-hover:text-primary transition-colors line-clamp-1">
           {watch.name}
         </h3>
 
         {/* Tamanho da caixa */}
-        <div className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-1.5 text-sm text-muted">
           <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -61,11 +61,11 @@ function WatchCard({ watch }) {
         </div>
 
         {/* Preço formatado BRL + botão Ver Detalhes */}
-        <div className="pt-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
-          <span className="text-lg font-bold text-gray-900 dark:text-white">
+        <div className="pt-2 border-t border-border flex items-center justify-between">
+          <span className="text-lg font-bold text-fg">
             {formatPrice(watch.price)}
           </span>
-          <span className="px-3 py-1.5 text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors">
+          <span className="px-3 py-1.5 text-sm font-medium text-primary hover:text-primary transition-colors">
             Ver Detalhes
           </span>
         </div>
