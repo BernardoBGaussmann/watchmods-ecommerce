@@ -139,7 +139,7 @@ function OrderTimeline({ order }) {
           const dotClass = cancelled
             ? 'bg-accent-sand border-border'
             : done
-              ? 'bg-accent-sage border-accent-sage'
+              ? 'bg-primary border-primary'
               : current
                 ? 'bg-primary border-primary ring-4 ring-gold ring-gold/40'
                 : 'bg-card border-border';
@@ -147,7 +147,7 @@ function OrderTimeline({ order }) {
           const lineClass = cancelled
             ? 'bg-accent-sand'
             : step.done
-              ? 'bg-accent-sage'
+              ? 'bg-primary'
               : 'bg-accent-sand';
 
           const labelClass = cancelled
@@ -163,7 +163,7 @@ function OrderTimeline({ order }) {
               )}
               <span className={`relative z-10 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 ${dotClass}`} aria-hidden="true">
                 {done && (
-                  <svg className="h-3 w-3 text-accent-sage-foreground" viewBox="0 0 12 12" fill="none">
+                  <svg className="h-3 w-3 text-primary-foreground" viewBox="0 0 12 12" fill="none">
                     <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
