@@ -48,19 +48,19 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
   return (
     <Modal title={TITLES[type]} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Pedido <strong className="text-gray-900 dark:text-white">{order.pedidoId}</strong>
+        <p className="text-sm text-muted">
+          Pedido <strong className="text-fg">{order.pedidoId}</strong>
           {order.total != null && ` — ${formatPrice(order.total)}`}
         </p>
 
-        {type === 'pagar' && <p className="text-gray-700 dark:text-gray-300">Confirmar o pagamento deste pedido?</p>}
-        {type === 'entregar' && <p className="text-gray-700 dark:text-gray-300">Confirmar que este pedido foi entregue?</p>}
+        {type === 'pagar' && <p className="text-fg">Confirmar o pagamento deste pedido?</p>}
+        {type === 'entregar' && <p className="text-fg">Confirmar que este pedido foi entregue?</p>}
 
         {type === 'cancelar' && (
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-gray-700 dark:text-gray-300">O relógio ainda não foi enviado?</legend>
+            <legend className="text-sm font-medium text-fg">O relógio ainda não foi enviado?</legend>
             {[[true, 'Sim'], [false, 'Não']].map(([value, label]) => (
-              <label key={label} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <label key={label} className="flex items-center gap-2 text-sm text-fg">
                 <input type="radio" name="enviado" checked={enviado === value} onChange={() => setEnviado(value)} />
                 {label}
               </label>
@@ -75,9 +75,9 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
 
         {type === 'devolver' && (
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-gray-700 dark:text-gray-300">O relógio voltou em condições de venda?</legend>
+            <legend className="text-sm font-medium text-fg">O relógio voltou em condições de venda?</legend>
             {[[false, 'Não'], [true, 'Sim']].map(([value, label]) => (
-              <label key={label} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <label key={label} className="flex items-center gap-2 text-sm text-fg">
                 <input type="radio" name="venda" checked={venda === value} onChange={() => setVenda(value)} />
                 {label}
               </label>
@@ -88,11 +88,11 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
         {type === 'enviar' && (
           <>
             <div>
-              <label htmlFor="previsaoEntrega" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Previsão de entrega *</label>
+              <label htmlFor="previsaoEntrega" className="mb-1 block text-sm font-medium text-fg">Previsão de entrega *</label>
               <input id="previsaoEntrega" value={previsaoEntrega} onChange={(event) => setPrevisaoEntrega(event.target.value)} className={INPUT} placeholder="Ex.: 3 a 5 dias úteis" required />
             </div>
             <div>
-              <label htmlFor="observacao" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Observação (opcional)</label>
+              <label htmlFor="observacao" className="mb-1 block text-sm font-medium text-fg">Observação (opcional)</label>
               <input id="observacao" value={observacao} onChange={(event) => setObservacao(event.target.value)} className={INPUT} placeholder="Ex.: Enviado pelos Correios" />
             </div>
           </>
@@ -100,7 +100,7 @@ export default function OrderActionModal({ type, order, onClose, onSuccess }) {
 
         {['cancelar', 'devolver'].includes(type) && (
           <div>
-            <label htmlFor="motivo" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Motivo *</label>
+            <label htmlFor="motivo" className="mb-1 block text-sm font-medium text-fg">Motivo *</label>
             <textarea id="motivo" value={motivo} onChange={(event) => setMotivo(event.target.value)} rows={3} className={INPUT} required />
           </div>
         )}
