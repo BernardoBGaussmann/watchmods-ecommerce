@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice } from '../data/watches';
+import { Button } from '../components/ui';
 
 /**
  * Cart - Página do carrinho de compras
@@ -35,18 +36,18 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
   // Carrinho vazio
   if (cart.length === 0) {
     return (
-      <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6 flex items-center justify-center">
+      <section className="min-h-screen bg-bg py-16 px-6 flex items-center justify-center">
         <div className="text-center max-w-md">
           <p className="text-6xl mb-4">🛒</p>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-3xl font-bold text-fg mb-4">
             Seu carrinho está vazio
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">
+          <p className="text-muted mb-8">
             Adicione relógios incríveis ao seu carrinho para começar.
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors"
           >
             ← Voltar para a vitrine
           </Link>
@@ -57,18 +58,18 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
   // Carrinho com itens
   return (
-    <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+    <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb / Voltar */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary transition-colors mb-8"
         >
           ← Voltar para a vitrine
         </Link>
 
         {/* Título */}
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
+        <h1 className="text-3xl font-bold text-fg mb-8">
           Carrinho de Compras
         </h1>
 
@@ -78,10 +79,10 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
             {cart.map((item) => (
               <article
                 key={item.id}
-                className="flex gap-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4"
+                className="flex gap-4 bg-card rounded-2xl border border-border p-4"
               >
                 {/* Imagem pequena */}
-                <div className="w-24 h-24 flex-shrink-0 bg-gray-100 dark:bg-gray-700 rounded-xl overflow-hidden">
+                <div className="w-24 h-24 flex-shrink-0 bg-accent-sand rounded-xl overflow-hidden">
                   <img
                     src={item.imageUrl}
                     alt={item.name}
@@ -91,16 +92,16 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
                 {/* Info do item */}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-gray-900 dark:text-white truncate">
+                  <h3 className="font-semibold text-fg truncate">
                     {item.name}
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  <p className="text-sm text-muted mt-1">
                     {item.caseSize}
                   </p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-white mt-2">
+                  <p className="text-lg font-bold text-fg mt-2">
                     {formatPrice(getItemPrice(item))}
                     {item.installments && (
-                      <span className="ml-2 text-sm font-normal text-purple-600 dark:text-purple-400">
+                      <span className="ml-2 text-sm font-normal text-primary">
                         ({item.installments}x)
                       </span>
                     )}
@@ -111,7 +112,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                     <button
                       onClick={() => handleUpdateQuantity(item, -1)}
                       disabled={item.quantity <= 1}
-                      className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                      className="w-10 h-10 rounded-lg border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Diminuir quantidade de ${item.name}`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -119,14 +120,14 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                       </svg>
                     </button>
 
-                    <span className="w-12 text-center text-lg font-medium text-gray-900 dark:text-white">
+                    <span className="w-12 text-center text-lg font-medium text-fg">
                       {item.quantity}
                     </span>
 
                     <button
                       onClick={() => handleUpdateQuantity(item, 1)}
                       disabled={atStockLimit(item)}
-                      className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                      className="w-10 h-10 rounded-lg border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Aumentar quantidade de ${item.name}`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -136,7 +137,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="ml-auto w-10 h-10 rounded-lg border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex items-center justify-center"
+                      className="ml-auto w-10 h-10 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors flex items-center justify-center"
                       aria-label={`Remover ${item.name} do carrinho`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -146,12 +147,12 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                   </div>
 
                   {/* Parcelamento será selecionado no checkout (aplicado ao total do pedido) */}
-                  <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                  <p className="mt-3 text-xs text-muted">
                     Parcelamento será escolhido no checkout (aplicado ao total)
                   </p>
                   {/* Avisos persistentes de catálogo e estoque */}
                   {item.unavailable && (
-                    <p className="mt-2 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 p-2 rounded-lg" role="alert">
+                    <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-lg" role="alert">
                       Indisponível no momento — remova este item para finalizar.
                     </p>
                   )}
@@ -169,7 +170,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
                 {/* Preço total do item */}
                 <div className="flex items-center">
-                  <p className="text-xl font-bold text-gray-900 dark:text-white w-32 text-right">
+                  <p className="text-xl font-bold text-fg w-32 text-right">
                     {formatPrice(getItemPrice(item) * item.quantity)}
                   </p>
                 </div>
@@ -179,45 +180,39 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
           {/* Resumo do pedido - 1/3 da largura */}
           <div className="lg:col-span-1">
-            <aside className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 sticky top-24">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+            <aside className="bg-card rounded-2xl border border-border p-6 sticky top-24">
+              <h2 className="text-xl font-bold text-fg mb-6">
                 Resumo do Pedido
               </h2>
 
               <div className="space-y-4">
-                <div className="flex justify-between text-gray-700 dark:text-gray-300">
+                <div className="flex justify-between text-fg">
                   <span>Subtotal ({cart.reduce((sum, item) => sum + item.quantity, 0)} itens)</span>
                   <span className="font-medium">{formatPrice(subtotal)}</span>
                 </div>
 
-                <div className="flex justify-between text-gray-700 dark:text-gray-300">
+                <div className="flex justify-between text-fg">
                   <span>Frete</span>
                   <span className="font-medium text-green-600 dark:text-green-400">Grátis</span>
                 </div>
 
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                  <div className="flex justify-between text-lg font-bold text-gray-900 dark:text-white">
+                <div className="border-t border-border pt-4">
+                  <div className="flex justify-between text-lg font-bold text-fg">
                     <span>Total</span>
                     <span>{formatPrice(subtotal)}</span>
                   </div>
                 </div>
               </div>
 
-              <button
-                onClick={handleCheckout}
-                disabled={cart.length === 0 || hasUnavailable}
-                className="w-full mt-6 py-4 px-6 text-lg font-semibold rounded-xl bg-purple-600 text-white hover:bg-purple-700 focus:ring-4 focus:ring-purple-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Finalizar Pedido
-              </button>
+              <Button size="lg" className="w-full mt-6" onClick={handleCheckout} disabled={cart.length === 0 || hasUnavailable}>Finalizar Pedido</Button>
 
               {hasUnavailable && (
-                <p className="text-center text-xs text-red-600 dark:text-red-400 mt-4" role="alert">
+                <p className="text-center text-xs text-destructive mt-4" role="alert">
                   Remova os itens indisponíveis para continuar.
                 </p>
               )}
 
-              <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-4">
+              <p className="text-center text-xs text-muted mt-4">
                 Pagamento seguro via Pix ou Cartão de Crédito
               </p>
             </aside>
