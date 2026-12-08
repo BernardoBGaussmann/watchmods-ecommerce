@@ -69,14 +69,14 @@ export default function AdminOrders() {
     <div>
       <form onSubmit={search} className="mb-6 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="mb-1 block text-sm text-gray-600 dark:text-gray-400">Status</span>
+          <span className="mb-1 block text-sm text-muted">Status</span>
           <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className={INPUT}>
             <option value="">Todos</option>
             {STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
           </select>
         </label>
         <label className="block flex-1 min-w-48">
-          <span className="mb-1 block text-sm text-gray-600 dark:text-gray-400">Buscar</span>
+          <span className="mb-1 block text-sm text-muted">Buscar</span>
           <input value={busca} onChange={(event) => setBusca(event.target.value)} placeholder="ID ou nome do cliente" className={INPUT} />
         </label>
         <button type="submit" className={BTN_PRIMARY}>Buscar</button>
@@ -84,13 +84,13 @@ export default function AdminOrders() {
 
       {notice && <p role="status" className="mb-4 rounded-lg bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
-      {!data && !error && <p className="text-gray-600 dark:text-gray-400">Carregando pedidos...</p>}
+      {!data && !error && <p className="text-muted">Carregando pedidos...</p>}
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700">
+          <div className="overflow-x-auto rounded-2xl border border-border">
             <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+              <thead className="bg-bg text-left text-muted">
                 <tr>
                   <th className="px-4 py-3">Relógio</th>
                   <th className="px-4 py-3">Cliente</th>
@@ -99,13 +99,13 @@ export default function AdminOrders() {
                   <th className="px-4 py-3">Data</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {pedidos.map((pedido) => (
-                  <tr key={pedido.pedidoId} className="text-gray-800 dark:text-gray-200">
+                  <tr key={pedido.pedidoId} className="text-fg">
                     <td className="px-4 py-3">
                       <button onClick={() => { setDetail(null); setDetailError(null); setSelectedId(pedido.pedidoId); }} className="text-left w-full hover:underline">
-                        <span className="font-medium text-purple-600 dark:text-purple-400 block">{pedido.relogios ?? '—'}</span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">#{pedido.pedidoId}</span>
+                        <span className="font-medium text-primary block">{pedido.relogios ?? '—'}</span>
+                        <span className="text-xs text-muted">#{pedido.pedidoId}</span>
                       </button>
                     </td>
                     <td className="px-4 py-3">{pedido.clienteNome ?? pedido.cliente?.nome ?? '—'}</td>
@@ -115,7 +115,7 @@ export default function AdminOrders() {
                   </tr>
                 ))}
                 {pedidos.length === 0 && (
-                  <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">Nenhum pedido encontrado.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-6 text-center text-muted">Nenhum pedido encontrado.</td></tr>
                 )}
               </tbody>
             </table>
@@ -124,7 +124,7 @@ export default function AdminOrders() {
           {totalPages > 1 && (
             <div className="mt-4 flex items-center justify-between">
               <button disabled={page <= 1} onClick={() => setPage((n) => n - 1)} className={BTN_GHOST}>Anterior</button>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Página {page} de {totalPages}</span>
+              <span className="text-sm text-muted">Página {page} de {totalPages}</span>
               <button disabled={page >= totalPages} onClick={() => setPage((n) => n + 1)} className={BTN_GHOST}>Próxima</button>
             </div>
           )}
