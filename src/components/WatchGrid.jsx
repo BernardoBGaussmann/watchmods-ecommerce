@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getWatches } from '../data/watches';
 import WatchCard from './WatchCard';
 import { Link } from 'react-router-dom';
+import { Button } from './ui';
 
 /**
  * WatchGrid - Grid de relógios em destaque (home page)
@@ -35,10 +36,10 @@ function WatchGrid() {
 
   if (loading) {
     return (
-      <section id="relogios" className="py-16 px-6 bg-white dark:bg-gray-900">
+      <section id="relogios" className="py-16 px-6 bg-bg">
         <div className="max-w-7xl mx-auto text-center">
-          <div className="animate-spin text-purple-600 text-4xl">⟳</div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Carregando relógios...</p>
+          <div className="animate-spin text-primary text-4xl">⟳</div>
+          <p className="mt-4 text-muted">Carregando relógios...</p>
         </div>
       </section>
     );
@@ -47,23 +48,21 @@ function WatchGrid() {
   // Falha de carregamento não é vitrine vazia
   if (error) {
     return (
-      <section id="relogios" className="py-16 px-6 bg-white dark:bg-gray-900">
+      <section id="relogios" className="py-16 px-6 bg-bg">
         <div className="max-w-md mx-auto text-center" role="alert">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">Não foi possível carregar os destaques</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">Verifique sua conexão e tente novamente.</p>
-          <button onClick={retry} className="px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
-            Tentar novamente
-          </button>
+          <h2 className="text-2xl font-semibold text-fg mb-2">Não foi possível carregar os destaques</h2>
+          <p className="text-muted mb-6">Verifique sua conexão e tente novamente.</p>
+          <Button size="lg" onClick={retry}>Tentar novamente</Button>
         </div>
       </section>
     );
   }
 
   return (
-    <section id="relogios" className="py-16 px-6 bg-white dark:bg-gray-900">
+    <section id="relogios" className="py-16 px-6 bg-bg">
       <div className="max-w-7xl mx-auto">
         {/* Título da seção */}
-        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">
+        <h2 className="text-3xl font-bold text-center text-fg mb-12">
           Relógios em Destaque
         </h2>
 
@@ -78,7 +77,7 @@ function WatchGrid() {
         <div className="text-center mt-10">
           <Link
             to="/relogios"
-            className="inline-flex items-center gap-2 px-8 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-8 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors"
           >
             Ver todos os relógios
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
