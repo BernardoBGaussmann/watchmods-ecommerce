@@ -15,11 +15,11 @@ export default function Modal({ title, onClose, children, wide = false }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${wide ? 'max-w-2xl max-h-[88vh] overflow-y-auto' : 'max-w-lg'} rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800`}
+        className={`w-full ${wide ? 'max-w-2xl max-h-[88vh] overflow-y-auto' : 'max-w-lg'} rounded-2xl border border-border bg-card p-6`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h2>
+          <h2 className="text-lg font-semibold text-fg">{title}</h2>
           <button type="button" onClick={onClose} className={BTN_GHOST} aria-label="Fechar">Fechar</button>
         </div>
         {children}
