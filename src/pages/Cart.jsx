@@ -47,7 +47,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors"
           >
             ← Voltar para a vitrine
           </Link>
