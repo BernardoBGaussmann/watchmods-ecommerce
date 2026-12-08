@@ -8,8 +8,8 @@ function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
-        <p className="text-gray-600 dark:text-gray-400">Carregando...</p>
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
+        <p className="text-muted">Carregando...</p>
       </section>
     );
   }
