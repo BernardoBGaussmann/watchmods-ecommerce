@@ -123,45 +123,45 @@ export default function AdminAudit() {
     <div>
       <form onSubmit={search} className="mb-6 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="mb-1 block text-sm text-gray-600 dark:text-gray-400">Ação</span>
+          <span className="mb-1 block text-sm text-muted">Ação</span>
           <input value={busca.action} onChange={(event) => setBusca((b) => ({ ...b, action: event.target.value }))} placeholder="ex.: pedido.pago" className={INPUT} />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm text-gray-600 dark:text-gray-400">Entidade</span>
+          <span className="mb-1 block text-sm text-muted">Entidade</span>
           <input value={busca.entityType} onChange={(event) => setBusca((b) => ({ ...b, entityType: event.target.value }))} placeholder="ex.: order" className={INPUT} />
         </label>
         <button type="submit" className={BTN_PRIMARY}>Filtrar</button>
       </form>
 
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
-      {!data && !error && <p className="text-gray-600 dark:text-gray-400">Carregando eventos...</p>}
+      {!data && !error && <p className="text-muted">Carregando eventos...</p>}
 
       {data && (
         <>
-          <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-200 dark:border-gray-700">
+          <ul className="divide-y divide-border rounded-2xl border border-border">
             {eventos.map((evento) => {
               const { principal, detalhe, numero } = descreverEvento(evento);
               const idLabel = (evento.entityType === 'watch' || evento.action?.startsWith('relogio.')) ? 'Relógio' : 'Pedido';
               return (
                 <li key={evento.id} className="p-4 text-sm">
                   <div className="flex flex-col gap-1">
-                    <p className="font-medium text-gray-900 dark:text-white">{principal}</p>
-                    <p className="text-gray-500 dark:text-gray-400 text-xs">{detalhe}</p>
-                    <p className="text-gray-400 dark:text-gray-500 text-xs font-mono">{numero ? `${idLabel}: ${numero}` : ''}</p>
-                    <time className="text-gray-400 dark:text-gray-500 text-xs">{fmtDate(evento.criadoEm)}</time>
+                    <p className="font-medium text-fg">{principal}</p>
+                    <p className="text-muted text-xs">{detalhe}</p>
+                    <p className="text-muted text-xs font-mono">{numero ? `${idLabel}: ${numero}` : ''}</p>
+                    <time className="text-muted text-xs">{fmtDate(evento.criadoEm)}</time>
                   </div>
                 </li>
               );
             })}
             {eventos.length === 0 && (
-              <li className="p-4 text-center text-gray-500 dark:text-gray-400">Nenhum evento.</li>
+              <li className="p-4 text-center text-muted">Nenhum evento.</li>
             )}
           </ul>
 
           {totalPages > 1 && (
             <div className="mt-4 flex items-center justify-between">
               <button disabled={page <= 1} onClick={() => setPage((n) => n - 1)} className={BTN_GHOST}>Anterior</button>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Página {page} de {totalPages}</span>
+              <span className="text-sm text-muted">Página {page} de {totalPages}</span>
               <button disabled={page >= totalPages} onClick={() => setPage((n) => n + 1)} className={BTN_GHOST}>Próxima</button>
             </div>
           )}
