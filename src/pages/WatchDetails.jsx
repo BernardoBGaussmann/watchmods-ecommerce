@@ -62,7 +62,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
           <p className="text-muted mb-6">Verifique sua conexão e tente novamente.</p>
           <button
             onClick={() => setReloadKey((key) => key + 1)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors"
           >
             Tentar novamente
           </button>
@@ -84,7 +84,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -273,7 +273,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             </div>
 
             {/* Botões de ação + Trust badges */}
-            <div className="space-y-4 border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="space-y-4 border-t border-border pt-6">
               {/* Botão principal: Comprar Agora */}
               <button
                 onClick={handleBuyNow}
