@@ -3,8 +3,9 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { fetchOrder } from '../api.js';
 import { formatPrice } from '../data/watches';
 import { useAuth } from '../lib/auth';
+import { Button } from '../components/ui';
 
-const inputClass = 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors';
+const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors';
 
 const STATUS_LABELS = {
   aguardando_pagamento: 'Aguardando pagamento',
@@ -73,9 +74,9 @@ function StatusBanner({ status }) {
   if (status === 'cancelado' || status === 'devolvido') {
     const label = status === 'cancelado' ? 'Pedido cancelado' : 'Pedido devolvido';
     return (
-      <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800" role="status">
-        <p className="font-semibold text-red-800 dark:text-red-200">{label}</p>
-        <p className="text-sm text-red-700 dark:text-red-300">
+      <div className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/40" role="status">
+        <p className="font-semibold text-destructive">{label}</p>
+        <p className="text-sm text-destructive">
           Este pedido não seguirá para entrega. Se precisar de ajuda, entre em contato conosco.
         </p>
       </div>
@@ -126,8 +127,8 @@ function OrderTimeline({ order }) {
   const steps = buildTimeline(order);
 
   return (
-    <div className="mb-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-5">Acompanhamento</h2>
+    <div className="mb-6 bg-card rounded-2xl border border-border p-6">
+      <h2 className="text-lg font-semibold text-fg mb-5">Acompanhamento</h2>
       <ol className="relative">
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;
@@ -136,24 +137,24 @@ function OrderTimeline({ order }) {
           const reached = !cancelled && (step.done || step.current);
 
           const dotClass = cancelled
-            ? 'bg-gray-200 dark:bg-gray-700 border-gray-300 dark:border-gray-600'
+            ? 'bg-accent-sand border-border'
             : done
               ? 'bg-green-500 border-green-500'
               : current
-                ? 'bg-purple-600 border-purple-600 ring-4 ring-purple-100 dark:ring-purple-900/40'
-                : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600';
+                ? 'bg-primary border-primary ring-4 ring-primary ring-primary/40'
+                : 'bg-card border-border';
 
           const lineClass = cancelled
-            ? 'bg-gray-200 dark:bg-gray-700'
+            ? 'bg-accent-sand'
             : step.done
               ? 'bg-green-500'
-              : 'bg-gray-200 dark:bg-gray-700';
+              : 'bg-accent-sand';
 
           const labelClass = cancelled
-            ? 'text-gray-400 dark:text-gray-500'
+            ? 'text-muted dark:text-muted'
             : reached
-              ? 'text-gray-900 dark:text-white'
-              : 'text-gray-400 dark:text-gray-500';
+              ? 'text-fg'
+              : 'text-muted dark:text-muted';
 
           return (
             <li key={step.key} className={`relative flex gap-4 ${isLast ? '' : 'pb-6'}`}>
@@ -162,24 +163,24 @@ function OrderTimeline({ order }) {
               )}
               <span className={`relative z-10 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 ${dotClass}`} aria-hidden="true">
                 {done && (
-                  <svg className="h-3 w-3 text-white" viewBox="0 0 12 12" fill="none">
+                  <svg className="h-3 w-3 text-bg" viewBox="0 0 12 12" fill="none">
                     <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
-                {current && <span className="h-2 w-2 rounded-full bg-white" />}
+                {current && <span className="h-2 w-2 rounded-full bg-card" />}
               </span>
               <div className="min-w-0 pt-0.5">
                 <p className={`text-sm font-medium ${labelClass}`}>
                   {step.label}
-                  {current && <span className="ml-2 text-xs font-normal text-purple-600 dark:text-purple-400">(atual)</span>}
+                  {current && <span className="ml-2 text-xs font-normal text-primary">(atual)</span>}
                 </p>
                 {step.time && !cancelled && (
-                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{step.time}</p>
+                  <p className="mt-0.5 text-xs text-muted">{step.time}</p>
                 )}
                 {step.key === 'enviado' && reached && !cancelled && (order.envio?.previsaoEntrega || order.envio?.observacao) && (
-                  <div className="mt-2 text-xs text-gray-600 dark:text-gray-400 space-y-0.5">
+                  <div className="mt-2 text-xs text-muted space-y-0.5">
                     {order.envio.previsaoEntrega && (
-                      <p>Previsão de entrega: <span className="font-medium text-gray-800 dark:text-gray-200">{order.envio.previsaoEntrega}</span></p>
+                      <p>Previsão de entrega: <span className="font-medium text-fg">{order.envio.previsaoEntrega}</span></p>
                     )}
                     {order.envio.observacao && <p>{order.envio.observacao}</p>}
                   </div>
@@ -190,8 +191,8 @@ function OrderTimeline({ order }) {
         })}
       </ol>
       {cancelled && (
-        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-          Status atual: <span className="font-medium text-red-600 dark:text-red-400">{statusLabel(order.status)}</span>
+        <p className="mt-4 text-sm text-muted">
+          Status atual: <span className="font-medium text-destructive">{statusLabel(order.status)}</span>
         </p>
       )}
     </div>
@@ -240,15 +241,15 @@ function OrderConfirmation() {
 
   if (!access && !loading) {
     return (
-      <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+      <section className="min-h-screen bg-bg py-16 px-6">
         <div className="max-w-md mx-auto">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Consultar pedido</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">
+          <h1 className="text-3xl font-bold text-fg mb-2">Consultar pedido</h1>
+          <p className="text-muted mb-8">
             Informe o token de acesso do pedido para ver o comprovante.
           </p>
           <form onSubmit={search} className="space-y-4">
             <div>
-              <label htmlFor="token" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="token" className="block text-sm font-medium text-fg mb-1">
                 Token de acesso do pedido
               </label>
               <input
@@ -260,9 +261,7 @@ function OrderConfirmation() {
                 placeholder="Cole aqui o token do pedido"
               />
             </div>
-            <button type="submit" className="w-full py-3 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 transition-colors">
-              Ver comprovante
-            </button>
+            <Button type="submit" size="lg" className="w-full">Ver comprovante</Button>
           </form>
         </div>
       </section>
@@ -271,10 +270,10 @@ function OrderConfirmation() {
 
   if (loading) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
         <div className="text-center">
-          <div className="animate-spin text-purple-600 text-4xl">⟳</div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Carregando pedido...</p>
+          <div className="animate-spin text-primary text-4xl">⟳</div>
+          <p className="mt-4 text-muted">Carregando pedido...</p>
         </div>
       </section>
     );
@@ -282,20 +281,18 @@ function OrderConfirmation() {
 
   if (result.status === 404) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
         <div className="text-center max-w-md" role="alert">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Pedido não encontrado</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">
+          <h1 className="text-3xl font-bold text-fg mb-4">Pedido não encontrado</h1>
+          <p className="text-muted mb-8">
             Não encontramos este pedido ou o token de acesso não é válido.
           </p>
           {user ? (
-            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors">
               Ver meus pedidos
             </Link>
           ) : (
-            <button onClick={() => setToken('')} className="px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
-              Tentar outro token
-            </button>
+            <Button size="lg" onClick={() => setToken('')}>Tentar outro token</Button>
           )}
         </div>
       </section>
@@ -304,13 +301,11 @@ function OrderConfirmation() {
 
   if (result.status !== 200) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+      <section className="min-h-screen flex items-center justify-center bg-bg px-6">
         <div className="text-center max-w-md" role="alert">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Não foi possível carregar o pedido</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">Verifique sua conexão e tente novamente.</p>
-          <button onClick={() => setAttempt((n) => n + 1)} className="px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
-            Tentar novamente
-          </button>
+          <h1 className="text-3xl font-bold text-fg mb-4">Não foi possível carregar o pedido</h1>
+          <p className="text-muted mb-8">Verifique sua conexão e tente novamente.</p>
+          <Button size="lg" onClick={() => setAttempt((n) => n + 1)}>Tentar novamente</Button>
         </div>
       </section>
     );
@@ -333,14 +328,14 @@ function OrderConfirmation() {
   };
 
   return (
-    <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+    <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Comprovante do pedido</h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <h1 className="text-3xl font-bold text-fg mb-2">Comprovante do pedido</h1>
+          <p className="text-muted">
             Pedido <strong>{order.pedidoId}</strong> — {new Date(order.criadoEm).toLocaleString('pt-BR')}
           </p>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-muted">
             Se você informou e-mail, enviamos a confirmação.
           </p>
         </div>
@@ -349,55 +344,55 @@ function OrderConfirmation() {
 
         <OrderTimeline order={order} />
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-4">
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            <p>Status: <strong className="text-gray-900 dark:text-white">{statusLabel(order.status)}{order.status === 'aguardando_pagamento' ? ' (simulação)' : ''}</strong></p>
-            <p>Forma de pagamento: <strong className="text-gray-900 dark:text-white">{metodo}</strong></p>
+        <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+          <div className="text-sm text-muted">
+            <p>Status: <strong className="text-fg">{statusLabel(order.status)}{order.status === 'aguardando_pagamento' ? ' (simulação)' : ''}</strong></p>
+            <p>Forma de pagamento: <strong className="text-fg">{metodo}</strong></p>
           </div>
 
           {order.itens.map((item) => (
             <div key={item.id} className="flex justify-between gap-4">
               <div>
-                <p className="font-medium text-gray-900 dark:text-white">{item.name}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="font-medium text-fg">{item.name}</p>
+                <p className="text-sm text-muted">
                   {item.quantity} × {formatPrice(item.precoUnitario)}
                 </p>
               </div>
-              <p className="font-medium text-gray-900 dark:text-white">{formatPrice(item.totalItem)}</p>
+              <p className="font-medium text-fg">{formatPrice(item.totalItem)}</p>
             </div>
           ))}
 
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-2">
-            <div className="flex justify-between text-lg font-bold text-gray-900 dark:text-white">
+          <div className="border-t border-border pt-4 space-y-2">
+            <div className="flex justify-between text-lg font-bold text-fg">
               <span>Valor</span>
               <span>{formatPrice(order.total)}</span>
             </div>
             {parcelamento?.metodo === 'credito' ? (
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-muted">
                 {parcelamento.parcelas}x de {formatPrice(parcelamento.valorParcela)} no cartão
                 {parcelamento.valorUltimaParcela !== parcelamento.valorParcela && ` (última de ${formatPrice(parcelamento.valorUltimaParcela)})`}
               </p>
             ) : (
-              <p className="text-gray-600 dark:text-gray-400">Pix — sem juros, sem cobrança</p>
+              <p className="text-muted">Pix — sem juros, sem cobrança</p>
             )}
           </div>
 
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-4 text-sm text-gray-600 dark:text-gray-400">
+          <div className="border-t border-border pt-4 text-sm text-muted">
             <p>Cliente: <strong>{order.cliente?.nome}</strong></p>
             {order.endereco && <p>Entrega: {order.endereco.cidade}/{order.endereco.estado}</p>}
           </div>
         </div>
 
         {link && (
-          <div className="mt-6 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Guarde o link do seu pedido</h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <div className="mt-6 rounded-2xl border border-border p-6">
+            <h2 className="text-lg font-semibold text-fg">Guarde o link do seu pedido</h2>
+            <p className="mt-1 text-sm text-muted">
               Este link é a sua chave de acesso. Guarde-o para acompanhar o pedido depois.
             </p>
             <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-              <img src={qr} alt="QR code do link do pedido" width="160" height="160" className="rounded-lg bg-white p-1" />
+              <img src={qr} alt="QR code do link do pedido" width="160" height="160" className="rounded-lg bg-card p-1" />
               <div className="w-full flex-1">
-                <label htmlFor="order-link" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label htmlFor="order-link" className="mb-1 block text-sm font-medium text-fg">
                   Link do pedido
                 </label>
                 <input
@@ -407,20 +402,14 @@ function OrderConfirmation() {
                   onFocus={(e) => e.target.select()}
                   className={inputClass}
                 />
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="mt-2 w-full sm:w-auto px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors"
-                >
-                  {copied ? 'Link copiado!' : 'Copiar link'}
-                </button>
+                <Button size="sm" className="mt-2 w-full sm:w-auto" onClick={copyLink}>{copied ? 'Link copiado!' : 'Copiar link'}</Button>
               </div>
             </div>
           </div>
         )}
 
         <div className="text-center mt-8">
-          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover transition-colors">
             ← Continuar comprando
           </Link>
         </div>
