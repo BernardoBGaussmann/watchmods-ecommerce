@@ -232,7 +232,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                       id="installments"
                       value={selectedInstallments || ''}
                       onChange={(e) => setSelectedInstallments(e.target.value ? Number(e.target.value) : null)}
-                      className="w-full max-w-xs px-3 py-2 rounded-lg border border-border bg-card text-sm text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
+                      className="w-full max-w-xs px-3 py-2 rounded-lg border border-border bg-card text-sm text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
                     >
                       <option value="">À vista no Pix</option>
                       {installmentOptions.map((opt) => (
@@ -279,7 +279,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 onClick={handleBuyNow}
                 className={`w-full py-4 px-6 text-lg font-semibold rounded-xl transition-all ${
                   watch.stock && watch.stock > 0
-                    ? 'bg-primary text-primary-foreground hover:bg-primary-hover focus:ring-4 focus:ring-primary/30'
+                    ? 'bg-primary text-primary-foreground hover:bg-primary-hover focus:ring-4 focus:ring-gold/30'
                     : 'bg-accent-sand text-muted cursor-not-allowed'
                 }`}
                 disabled={!watch.stock || watch.stock <= 0}
@@ -293,7 +293,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 onClick={handleAddToCart}
                 className={`w-full py-4 px-6 text-lg font-semibold rounded-xl transition-all ${
                   watch.stock && watch.stock > 0
-                    ? 'border-2 border-primary text-primary hover:bg-accent-sand focus:ring-4 focus:ring-primary/30'
+                    ? 'border-2 border-primary text-primary hover:bg-accent-sand focus:ring-4 focus:ring-gold/30'
                     : 'border-2 border-border text-muted cursor-not-allowed'
                 }`}
                 disabled={!watch.stock || watch.stock <= 0}
