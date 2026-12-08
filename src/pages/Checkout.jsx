@@ -5,6 +5,7 @@ import { createOrder } from '../api.js';
 import { useAuth } from '../lib/auth';
 import { getDefaultAddress, saveAddress } from '../lib/addresses';
 import { shippingEstimate } from '../utils/shippingEstimate';
+import { Button } from '../components/ui';
 
 /**
  * Checkout - Página de finalização de pedido
@@ -49,9 +50,9 @@ function Checkout({ cart, onClearCart }) {
   const [errors, setErrors] = useState({});
 
   // Classes reutilizáveis para inputs
-  const inputClass = 'w-full px-4 py-3 rounded-lg border bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors';
-  const errorClass = 'border-red-500';
-  const normalClass = 'border-gray-300 dark:border-gray-600';
+  const inputClass = 'w-full px-4 py-3 rounded-lg border bg-card bg-card text-fg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors';
+  const errorClass = 'border-destructive/40';
+  const normalClass = 'border-border';
 
   // Preço base do item (sem juros - backend recalcula)
   const getItemPrice = (item) => item.price;
@@ -193,25 +194,25 @@ function Checkout({ cart, onClearCart }) {
   // Carrinho vazio
   if (cart.length === 0) {
     return (
-      <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6 flex items-center justify-center">
+      <section className="min-h-screen bg-bg py-16 px-6 flex items-center justify-center">
         <div className="text-center max-w-md">
           <p className="text-6xl mb-4">🛒</p>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Nenhum item para finalizar</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700">← Voltar para a vitrine</Link>
+          <h1 className="text-3xl font-bold text-fg mb-4">Nenhum item para finalizar</h1>
+          <p className="text-muted mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
+          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover">← Voltar para a vitrine</Link>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+    <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-7xl mx-auto">
-        <Link to="/carrinho" className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-600 mb-8">← Voltar ao carrinho</Link>
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-8">Finalizar Pedido</h1>
+        <Link to="/carrinho" className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary mb-8">← Voltar ao carrinho</Link>
+        <h1 className="text-4xl font-bold text-fg mb-8">Finalizar Pedido</h1>
         {!user && (
-          <p className="-mt-4 mb-8 text-sm text-gray-600 dark:text-gray-400">
-            Comprando como visitante. <Link to="/entrar" state={{ from: '/checkout' }} className="text-purple-600 dark:text-purple-400 hover:underline">Entre</Link> para preencher seus dados.
+          <p className="-mt-4 mb-8 text-sm text-muted">
+            Comprando como visitante. <Link to="/entrar" state={{ from: '/checkout' }} className="text-primary hover:underline">Entre</Link> para preencher seus dados.
           </p>
         )}
 
@@ -220,8 +221,8 @@ function Checkout({ cart, onClearCart }) {
           <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-8">
             {/* Avisos do carrinho sincronizado */}
             {hasUnavailable && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6" role="alert">
-                <p className="text-red-700 dark:text-red-300 font-medium">
+              <div className="bg-destructive/10 border border-destructive/40 rounded-xl p-4 mb-6" role="alert">
+                <p className="text-destructive font-medium">
                   Há itens indisponíveis no carrinho. <Link to="/carrinho" className="underline">Volte ao carrinho</Link> e remova-os para finalizar.
                 </p>
               </div>
@@ -236,42 +237,42 @@ function Checkout({ cart, onClearCart }) {
 
             {/* Erro de submissão (ex: estoque insuficiente) */}
             {submitError && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6" role="alert">
-                <p className="text-red-700 dark:text-red-300 font-medium">{submitError}</p>
+              <div className="bg-destructive/10 border border-destructive/40 rounded-xl p-4 mb-6" role="alert">
+                <p className="text-destructive font-medium">{submitError}</p>
               </div>
             )}
 
             {/* Dados Pessoais */}
-            <fieldset className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-              <legend className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Dados Pessoais</legend>
+            <fieldset className="bg-card rounded-2xl border border-border p-6">
+              <legend className="text-xl font-semibold text-fg mb-6">Dados Pessoais</legend>
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="sm:col-span-2">
-                  <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nome completo <span className="text-red-500">*</span></label>
+                  <label htmlFor="fullName" className="block text-sm font-medium text-fg mb-1">Nome completo <span className="text-destructive">*</span></label>
                   <input id="fullName" name="fullName" value={formData.fullName} onChange={handleChange} className={`${inputClass} ${errors.fullName ? errorClass : normalClass}`} placeholder="João da Silva" aria-invalid={errors.fullName ? 'true' : 'false'} />
-                  {errors.fullName && <p className="mt-1 text-sm text-red-500" role="alert">{errors.fullName}</p>}
+                  {errors.fullName && <p className="mt-1 text-sm text-destructive" role="alert">{errors.fullName}</p>}
                 </div>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">E-mail <span className="text-red-500">*</span></label>
+                  <label htmlFor="email" className="block text-sm font-medium text-fg mb-1">E-mail <span className="text-destructive">*</span></label>
                   <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} className={`${inputClass} ${errors.email ? errorClass : normalClass}`} placeholder="joao@email.com" aria-invalid={errors.email ? 'true' : 'false'} />
-                  {errors.email && <p className="mt-1 text-sm text-red-500" role="alert">{errors.email}</p>}
+                  {errors.email && <p className="mt-1 text-sm text-destructive" role="alert">{errors.email}</p>}
                 </div>
                 <div>
-                  <label htmlFor="whatsapp" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">WhatsApp <span className="text-red-500">*</span></label>
+                  <label htmlFor="whatsapp" className="block text-sm font-medium text-fg mb-1">WhatsApp <span className="text-destructive">*</span></label>
                   <input type="tel" id="whatsapp" name="whatsapp" value={formData.whatsapp} onChange={handleChange} className={`${inputClass} ${errors.whatsapp ? errorClass : normalClass}`} placeholder="(11) 99999-9999" aria-invalid={errors.whatsapp ? 'true' : 'false'} />
-                  {errors.whatsapp && <p className="mt-1 text-sm text-red-500" role="alert">{errors.whatsapp}</p>}
+                  {errors.whatsapp && <p className="mt-1 text-sm text-destructive" role="alert">{errors.whatsapp}</p>}
                 </div>
               </div>
             </fieldset>
 
             {/* Endereço */}
-            <fieldset className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-              <legend className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Endereço de Entrega</legend>
+            <fieldset className="bg-card rounded-2xl border border-border p-6">
+              <legend className="text-xl font-semibold text-fg mb-6">Endereço de Entrega</legend>
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="relative">
-                  <label htmlFor="cep" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">CEP <span className="text-red-500">*</span></label>
+                  <label htmlFor="cep" className="block text-sm font-medium text-fg mb-1">CEP <span className="text-destructive">*</span></label>
                   <input id="cep" name="cep" value={formData.cep} onChange={handleCepChange} onBlur={handleCepBlur} maxLength={9} className={`${inputClass} ${errors.cep ? errorClass : normalClass} pr-12`} placeholder="00000-000" aria-invalid={errors.cep ? 'true' : 'false'} />
-                  {isLoadingCep && <span className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-purple-600">⟳</span>}
-                  {errors.cep && <p className="mt-1 text-sm text-red-500" role="alert">{errors.cep}</p>}
+                  {isLoadingCep && <span className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-primary">⟳</span>}
+                  {errors.cep && <p className="mt-1 text-sm text-destructive" role="alert">{errors.cep}</p>}
                   {estimate && (
                     <p className="mt-2 text-sm text-green-700 dark:text-green-400">
                       Frete grátis — prazo estimado: {estimate.min} a {estimate.max} dias úteis
@@ -279,36 +280,36 @@ function Checkout({ cart, onClearCart }) {
                   )}
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="street" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rua <span className="text-red-500">*</span></label>
+                  <label htmlFor="street" className="block text-sm font-medium text-fg mb-1">Rua <span className="text-destructive">*</span></label>
                   <input id="street" name="street" value={formData.street} onChange={handleChange} className={`${inputClass} ${errors.street ? errorClass : normalClass}`} placeholder="Rua das Flores" aria-invalid={errors.street ? 'true' : 'false'} />
-                  {errors.street && <p className="mt-1 text-sm text-red-500" role="alert">{errors.street}</p>}
+                  {errors.street && <p className="mt-1 text-sm text-destructive" role="alert">{errors.street}</p>}
                 </div>
                 <div>
-                  <label htmlFor="number" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Número <span className="text-red-500">*</span></label>
+                  <label htmlFor="number" className="block text-sm font-medium text-fg mb-1">Número <span className="text-destructive">*</span></label>
                   <input id="number" name="number" value={formData.number} onChange={handleChange} className={`${inputClass} ${errors.number ? errorClass : normalClass}`} placeholder="123" aria-invalid={errors.number ? 'true' : 'false'} />
-                  {errors.number && <p className="mt-1 text-sm text-red-500" role="alert">{errors.number}</p>}
+                  {errors.number && <p className="mt-1 text-sm text-destructive" role="alert">{errors.number}</p>}
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="complement" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Complemento (opcional)</label>
+                  <label htmlFor="complement" className="block text-sm font-medium text-fg mb-1">Complemento (opcional)</label>
                   <input id="complement" name="complement" value={formData.complement} onChange={handleChange} className={inputClass} placeholder="Apto 101, Bloco B" />
                 </div>
                 <div>
-                  <label htmlFor="neighborhood" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Bairro <span className="text-red-500">*</span></label>
+                  <label htmlFor="neighborhood" className="block text-sm font-medium text-fg mb-1">Bairro <span className="text-destructive">*</span></label>
                   <input id="neighborhood" name="neighborhood" value={formData.neighborhood} onChange={handleChange} className={`${inputClass} ${errors.neighborhood ? errorClass : normalClass}`} placeholder="Centro" aria-invalid={errors.neighborhood ? 'true' : 'false'} />
-                  {errors.neighborhood && <p className="mt-1 text-sm text-red-500" role="alert">{errors.neighborhood}</p>}
+                  {errors.neighborhood && <p className="mt-1 text-sm text-destructive" role="alert">{errors.neighborhood}</p>}
                 </div>
                 <div>
-                  <label htmlFor="city" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cidade <span className="text-red-500">*</span></label>
+                  <label htmlFor="city" className="block text-sm font-medium text-fg mb-1">Cidade <span className="text-destructive">*</span></label>
                   <input id="city" name="city" value={formData.city} onChange={handleChange} className={`${inputClass} ${errors.city ? errorClass : normalClass}`} placeholder="São Paulo" aria-invalid={errors.city ? 'true' : 'false'} />
-                  {errors.city && <p className="mt-1 text-sm text-red-500" role="alert">{errors.city}</p>}
+                  {errors.city && <p className="mt-1 text-sm text-destructive" role="alert">{errors.city}</p>}
                 </div>
                 <div>
-                  <label htmlFor="state" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Estado <span className="text-red-500">*</span></label>
+                  <label htmlFor="state" className="block text-sm font-medium text-fg mb-1">Estado <span className="text-destructive">*</span></label>
                   <select id="state" name="state" value={formData.state} onChange={handleChange} className={`${inputClass} ${errors.state ? errorClass : normalClass}`} aria-invalid={errors.state ? 'true' : 'false'}>
                     <option value="">Selecione</option>
                     {['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'].map(uf => <option key={uf} value={uf}>{uf}</option>)}
                   </select>
-                  {errors.state && <p className="mt-1 text-sm text-red-500" role="alert">{errors.state}</p>}
+                  {errors.state && <p className="mt-1 text-sm text-destructive" role="alert">{errors.state}</p>}
                 </div>
               </div>
             </fieldset>
@@ -320,30 +321,30 @@ function Checkout({ cart, onClearCart }) {
                 name="saveAddress"
                 checked={formData.saveAddress}
                 onChange={handleChange}
-                className="mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
               />
-              <span className="text-sm text-gray-600 dark:text-gray-400">
+              <span className="text-sm text-muted">
                 Salvar endereço neste navegador para preencher o próximo checkout (opcional).
               </span>
             </label>
 
             {/* Pagamento */}
-            <fieldset className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-              <legend className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Forma de Pagamento</legend>
+            <fieldset className="bg-card rounded-2xl border border-border p-6">
+              <legend className="text-xl font-semibold text-fg mb-6">Forma de Pagamento</legend>
               <div className="grid sm:grid-cols-2 gap-4">
                 {['pix', 'credito'].map(method => (
-                  <label key={method} className={`relative cursor-pointer p-4 rounded-xl border-2 transition-colors ${formData.paymentMethod === method ? 'border-purple-600 bg-purple-50 dark:bg-purple-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'}`}>
+                  <label key={method} className={`relative cursor-pointer p-4 rounded-xl border-2 transition-colors ${formData.paymentMethod === method ? 'border-primary bg-primary/10' : 'border-border hover:border-primary'}`}>
                     <input type="radio" name="paymentMethod" value={method} checked={formData.paymentMethod === method} onChange={handleChange} className="sr-only" />
                     <div className="flex items-center gap-4">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl ${method === 'pix' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}`}>
                         {method === 'pix' ? '💚' : '💳'}
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900 dark:text-white">{method === 'pix' ? 'Pix' : 'Cartão de Crédito'}</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{method === 'pix' ? 'Simulação — nenhum pagamento é cobrado' : 'Simulação de parcelamento — 1x com 3,16% de juros'}</p>
+                        <p className="font-medium text-fg">{method === 'pix' ? 'Pix' : 'Cartão de Crédito'}</p>
+                        <p className="text-sm text-muted">{method === 'pix' ? 'Simulação — nenhum pagamento é cobrado' : 'Simulação de parcelamento — 1x com 3,16% de juros'}</p>
                       </div>
                     </div>
-                    {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-purple-600 text-white rounded-full flex items-center justify-center text-xs">✓</span>}
+                    {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-primary text-bg rounded-full flex items-center justify-center text-xs">✓</span>}
                   </label>
                 ))}
               </div>
@@ -351,8 +352,8 @@ function Checkout({ cart, onClearCart }) {
               {/* Parcelas - só aparece se cartão de crédito */}
               {formData.paymentMethod === 'credito' && (
                 <div className="mt-4">
-                  <label htmlFor="parcelas" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Número de Parcelas <span className="text-red-500">*</span>
+                  <label htmlFor="parcelas" className="block text-sm font-medium text-fg mb-1">
+                    Número de Parcelas <span className="text-destructive">*</span>
                   </label>
                   <select
                     id="parcelas"
@@ -369,8 +370,8 @@ function Checkout({ cart, onClearCart }) {
                       </option>
                     ))}
                   </select>
-                  {errors.parcelas && <p className="mt-1 text-sm text-red-500" role="alert">{errors.parcelas}</p>}
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {errors.parcelas && <p className="mt-1 text-sm text-destructive" role="alert">{errors.parcelas}</p>}
+                  <p className="mt-1 text-xs text-muted">
                     1x no cartão já inclui o acréscimo de 3,16%; o total com juros aparece no resumo.
                   </p>
                 </div>
@@ -385,64 +386,62 @@ function Checkout({ cart, onClearCart }) {
                 name="termsAccepted"
                 checked={formData.termsAccepted}
                 onChange={handleChange}
-                className="mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary"
                 aria-invalid={errors.termsAccepted ? 'true' : 'false'}
               />
-              <label htmlFor="termsAccepted" className="text-sm text-gray-600 dark:text-gray-400">
+              <label htmlFor="termsAccepted" className="text-sm text-muted">
                 Li e aceito os{' '}
-                <Link to="/termos" className="underline hover:text-purple-600">termos de uso</Link>{' '}
+                <Link to="/termos" className="underline hover:text-primary">termos de uso</Link>{' '}
                 e a{' '}
-                <Link to="/privacidade" className="underline hover:text-purple-600">política de privacidade</Link>
-                <span className="text-red-500">*</span>
+                <Link to="/privacidade" className="underline hover:text-primary">política de privacidade</Link>
+                <span className="text-destructive">*</span>
               </label>
             </div>
-            {errors.termsAccepted && <p className="mt-1 text-sm text-red-500" role="alert">{errors.termsAccepted}</p>}
+            {errors.termsAccepted && <p className="mt-1 text-sm text-destructive" role="alert">{errors.termsAccepted}</p>}
 
-            <button type="submit" disabled={isSubmitting} className="w-full py-4 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors text-lg">
-              {isSubmitting ? 'Enviando...' : 'Finalizar Pedido'}
-            </button>
+            <Button type="submit" size="lg" className="w-full mt-2" loading={isSubmitting} disabled={isSubmitting}>Finalizar Pedido</Button>
           </form>
 
           {/* Resumo do Pedido */}
           <aside className="lg:col-span-1">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 sticky top-24">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Resumo do Pedido</h2>
+            <div className="bg-card rounded-2xl border border-border p-6 sticky top-24">
+              <h2 className="text-xl font-semibold text-fg mb-4">Resumo do Pedido</h2>
               <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
                 {cart.map(item => (
                   <div key={item.id} className="flex gap-3">
                     <img src={item.imageUrl} alt={item.name} className="w-16 h-16 object-cover rounded-lg" />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900 dark:text-white truncate">{item.name}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="font-medium text-fg truncate">{item.name}</p>
+                      <p className="text-sm text-muted">
                         Qtd: {item.quantity} × {formatPrice(item.price)}
                       </p>
-                      <p className="font-medium text-gray-900 dark:text-white">{formatPrice(item.price * item.quantity)}</p>
+                      <p className="font-medium text-fg">{formatPrice(item.price * item.quantity)}</p>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-2">
-                <div className="flex justify-between text-gray-600 dark:text-gray-400">
+              <div className="border-t border-border pt-4 space-y-2">
+                <div className="flex justify-between text-muted">
                   <span>Subtotal ({cart.reduce((sum, item) => sum + item.quantity, 0)} itens)</span>
                   <span>{formatPrice(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                <div className="flex justify-between text-muted">
                   <span>Frete</span>
                   <span className="text-green-600">Grátis</span>
                 </div>
                 {creditOption && (
                   <>
-                    <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                    <div className="flex justify-between text-muted">
                       <span>Juros ({parcelas}x)</span>
                       <span>{formatPrice(creditOption.totalAmount - subtotal)}</span>
                     </div>
-                    <div className="text-sm text-purple-600 dark:text-purple-400">
+                    <div className="text-sm text-primary">
                       {parcelas}x de {formatPrice(creditOption.installmentAmount)}
                       {creditOption.valorUltimaParcela !== creditOption.installmentAmount && ` (última de ${formatPrice(creditOption.valorUltimaParcela)})`}
                     </div>
                   </>
                 )}
-                <div className="flex justify-between text-xl font-bold text-gray-900 dark:text-white border-t border-gray-200 dark:border-gray-700 pt-2">
+                <div className="flex justify-between text-xl font-bold text-fg border-t border-border pt-2">
                   <span>{creditOption ? 'Total no cartão' : 'Total no Pix'}</span>
                   <span>{formatPrice(totalFinal)}</span>
                 </div>
