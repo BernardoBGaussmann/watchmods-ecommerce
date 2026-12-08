@@ -1,75 +1,342 @@
 /**
- * Estilos globais - WatchModsBR
- * Variáveis CSS para temas claro/escuro + reset básico
- * Modo dark baseado em classe (.dark no html) - não usa prefers-color-scheme
+ * Design System — WatchModsBR
+ * Tokens validados WCAG AA (light + dark)
+ * Tailwind v4 CSS-first configuration
  */
 
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
-/* Habilita dark mode baseado em classe (class strategy) */
+/* Dark mode via class strategy */
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Cores tema claro (padrão) */
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@theme {
+  /* ===== CORES — Light (neutro + preto + dourado queimado, WCAG AA) ===== */
+  --color-bg: #FAFAF8;
+  --color-card: #FFFFFF;
+  --color-fg: #111111;
+  --color-muted: #6E6A61;          /* 5.16:1 on --color-bg */
+  --color-border: #E4E1D8;
+  --color-primary: #111111;        /* botoes pretos */
+  --color-primary-hover: #2B2B2B;
+  --color-primary-foreground: #FFFFFF;  /* 18.9:1 on --color-primary */
+  --color-gold: #96762A;           /* amarelo queimado puxado p/ dourado — so detalhes/UI/texto grande */
+  --color-gold-foreground: #000000;
+  --color-accent-sage: #557A66;    /* 4.81:1 com sage-foreground — semantico (sucesso) */
+  --color-accent-sage-foreground: #FFFFFF;
+  --color-accent-sand: #ECEAE4;    /* superficie neutra suave */
+  --color-accent-sand-foreground: #111111;
+  --color-destructive: #C44536;
+  --color-destructive-foreground: #FFFFFF;  /* 4.94:1 on destructive */
+  --color-focus: #96762A;
+  --color-ring: #96762A;
 
-  /* Fontes */
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* ===== CORES — Dark (preto neutro + dourado, WCAG AA) ===== */
+  --color-dark-bg: #121212;
+  --color-dark-card: #1D1D1B;
+  --color-dark-fg: #F5F5F2;
+  --color-dark-muted: #A8A8A3;     /* 7.85:1 on --color-dark-bg */
+  --color-dark-border: #2E2E2A;
+  --color-dark-primary: #F5F5F2;   /* botoes brancos no dark */
+  --color-dark-primary-hover: #DADAD4;
+  --color-dark-primary-foreground: #111111;  /* 17.2:1 on dark-primary */
+  --color-dark-gold: #C6A15B;      /* dourado p/ detalhes no dark — 7.72:1 on dark-bg */
+  --color-dark-gold-foreground: #121212;
+  --color-dark-accent-sage: #8AB8A0;
+  --color-dark-accent-sage-foreground: #121212;
+  --color-dark-accent-sand: #31312D;
+  --color-dark-accent-sand-foreground: #F5F5F2;
+  --color-dark-destructive: #E87D6B;
+  --color-dark-destructive-foreground: #121212;
+  --color-dark-focus: #C6A15B;
+  --color-dark-ring: #C6A15B;
 
-  /* Base */
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  /* ===== TIPOGRAFIA ===== */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Type scale (clamp para responsividade fluida) */
+  --text-display-xl: clamp(3.5rem, 8vw, 6rem);
+  --text-display-lg: clamp(2.5rem, 5vw, 4rem);
+  --text-display-md: clamp(2rem, 4vw, 3rem);
+  --text-display-sm: clamp(1.5rem, 3vw, 2.25rem);
+  --text-h1: clamp(2.25rem, 4vw, 3.5rem);
+  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --text-h3: clamp(1.375rem, 2.5vw, 1.875rem);
+  --text-h4: clamp(1.125rem, 2vw, 1.375rem);
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-body-sm: 0.875rem;
+  --text-caption: 0.75rem;
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ===== ESPAÇAMENTO (escala 4/8px) ===== */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-8: 3rem;      /* 48px */
+  --space-10: 4rem;     /* 64px */
+  --space-12: 6rem;     /* 96px */
+
+  /* Container */
+  --container-max: 75rem; /* 1200px */
+  --container-padding: 1.5rem; /* 24px */
+
+  /* Grid */
+  --grid-cols: 12;
+  --grid-gap: 1.5rem;   /* 24px desktop */
+  --grid-gap-mobile: 1rem; /* 16px mobile */
+
+  /* Border radius */
+  --radius-sm: 0.25rem;   /* 4px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.03);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.06), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+  --shadow-card-hover: 0 8px 24px -4px rgb(0 0 0 / 0.06);
+
+  /* Transitions */
+  --transition-fast: 80ms;
+  --transition-base: 150ms;
+  --transition-slow: 200ms;
+  --transition-reveal: 350ms;
+  --easing-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Z-index scale */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal-backdrop: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+/* ===== DARK MODE OVERRIDES ===== */
+.dark {
+  --color-bg: var(--color-dark-bg);
+  --color-card: var(--color-dark-card);
+  --color-fg: var(--color-dark-fg);
+  --color-muted: var(--color-dark-muted);
+  --color-border: var(--color-dark-border);
+  --color-primary: var(--color-dark-primary);
+  --color-primary-hover: var(--color-dark-primary-hover);
+  --color-primary-foreground: var(--color-dark-primary-foreground);
+  --color-accent-sage: var(--color-dark-accent-sage);
+  --color-accent-sage-foreground: var(--color-dark-accent-sage-foreground);
+  --color-accent-sand: var(--color-dark-accent-sand);
+  --color-accent-sand-foreground: var(--color-dark-accent-sand-foreground);
+  --color-gold: var(--color-dark-gold);
+  --color-gold-foreground: var(--color-dark-gold-foreground);
+  --color-destructive: var(--color-dark-destructive);
+  --color-destructive-foreground: var(--color-dark-destructive-foreground);
+  --color-focus: var(--color-dark-focus);
+  --color-ring: var(--color-dark-ring);
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+  --shadow-card-hover: 0 8px 24px -4px rgb(0 0 0 / 0.3);
+}
+
+/* ===== BASE RESET =====
+   Dentro de @layer base: utilities do Tailwind (camada utilities) vencem
+   estas regras de elemento — ex.: `a { color: inherit }` nao pode anular
+   `text-primary-foreground` em botoes-link. */
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+  color: var(--color-fg);
+  background-color: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-@media (max-width: 1024px) {
-  :root { font-size: 16px; }
-}
-
-/* Tema escuro - ativado via classe .dark no <html> */
-.dark {
-  --text: #9ca3af;
-  --text-h: #f3f4f6;
-  --bg: #16171d;
-  --border: #2e303a;
-  --code-bg: #1f2028;
-  --accent: #c084fc;
-  --accent-bg: rgba(192, 132, 252, 0.15);
-  --accent-border: rgba(192, 132, 252, 0.5);
-  --social-bg: rgba(47, 48, 58, 0.5);
-  --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-}
-
-.dark #social .button-icon { filter: invert(1) brightness(2); }
-
-/* Reset básico */
-* { box-sizing: border-box; }
-body { margin: 0; }
 #root { min-height: 100vh; }
 
-/* Tipografia */
-h1, h2 { font-family: var(--heading); font-weight: 500; color: var(--text-h); }
-h1 { font-size: 56px; letter-spacing: -1.68px; margin: 32px 0; }
-h2 { font-size: 24px; line-height: 118%; letter-spacing: -0.24px; margin: 0 0 8px; }
-@media (max-width: 1024px) { h1 { font-size: 36px; margin: 20px 0; } h2 { font-size: 20px; } }
-p { margin: 0; }
+/* ===== TIPOGRAFIA BASE ===== */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-fg);
+  margin: 0;
+}
+h1 { font-size: var(--text-h1); letter-spacing: -0.02em; }
+h2 { font-size: var(--text-h2); letter-spacing: -0.01em; }
+h3 { font-size: var(--text-h3); }
+h4 { font-size: var(--text-h4); font-weight: var(--font-weight-medium); }
 
-code, .counter { font-family: var(--mono); display: inline-flex; border-radius: 4px; color: var(--text-h); }
-code { font-size: 15px; line-height: 135%; padding: 4px 8px; background: var(--code-bg); }
+p { margin: 0 0 var(--space-4); line-height: var(--leading-relaxed); }
+a { color: inherit; text-decoration: none; }
+}
+
+/* ===== UTILIDADES GLOBAIS ===== */
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+/* Focus visible global */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-sm);
+}
+
+/* Remover outline padrão para mouse, manter para teclado */
+:focus:not(:focus-visible) { outline: none; }
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  border-radius: var(--radius-md);
+  z-index: var(--z-tooltip);
+  transition: top var(--transition-base) var(--easing-out);
+}
+.skip-link:focus { top: var(--space-4); }
+
+/* Selection */
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+/* ===== ANIMAÇÕES BASE ===== */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in { animation: fade-in var(--transition-base) var(--easing-out); }
+.animate-slide-up { animation: slide-up var(--transition-reveal) var(--easing-out); }
+.animate-slide-down { animation: slide-down var(--transition-base) var(--easing-out); }
+.animate-scale-in { animation: scale-in var(--transition-base) var(--easing-out); }
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-border) 25%,
+    var(--color-muted) 50%,
+    var(--color-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ===== UTILITÁRIOS DE INTERAÇÃO ===== */
+
+/* Hover lift (cards, buttons) */
+.hover-lift {
+  transition: transform var(--transition-base) var(--easing-out),
+              box-shadow var(--transition-base) var(--easing-out);
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Button press */
+.press-scale:active { transform: scale(0.98); }
+
+/* Link underline animation */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width var(--transition-base) var(--easing-out);
+}
+.link-underline:hover::after { width: 100%; }
+
+/* ===== SCROLLBAR ===== */
+* { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* ===== PRINT ===== */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; color: black !important; }
+}
