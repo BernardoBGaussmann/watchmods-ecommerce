@@ -44,17 +44,17 @@ function Legal({ page }) {
   const doc = DOCS[page];
 
   return (
-    <section className="min-h-screen bg-white dark:bg-gray-900 py-16 px-6">
+    <section className="min-h-screen bg-bg py-16 px-6">
       <article className="max-w-3xl mx-auto">
-        <p className="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">
           Projeto educacional — sem venda real
         </p>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">{doc.title}</h1>
-        <div className="space-y-4 text-gray-600 dark:text-gray-400 leading-relaxed">
+        <h1 className="text-3xl font-bold text-fg mb-6">{doc.title}</h1>
+        <div className="space-y-4 text-muted leading-relaxed">
           {doc.paragraphs.map((text) => <p key={text}>{text}</p>)}
         </div>
         <nav className="mt-6" aria-label="Outras políticas">
-          <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">
+          <p className="text-xs text-muted mb-2">
             Talvez você esteja procurando:
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -64,14 +64,14 @@ function Legal({ page }) {
                 <Link
                   key={key}
                   to={`/${key}`}
-                  className="text-xs px-3 py-1.5 text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 underline underline-offset-2 transition-colors"
+                  className="text-xs px-3 py-1.5 text-muted hover:text-primary underline underline-offset-2 transition-colors"
                 >
                   {doc.title}
                 </Link>
               ))}
           </div>
         </nav>
-        <Link to="/" className="inline-block mt-8 text-sm text-purple-600 dark:text-purple-400 hover:underline">
+        <Link to="/" className="inline-block mt-8 text-sm text-primary hover:underline">
           ← Voltar para a vitrine
         </Link>
       </article>
