@@ -199,7 +199,7 @@ function Checkout({ cart, onClearCart }) {
           <p className="text-6xl mb-4">🛒</p>
           <h1 className="text-3xl font-bold text-fg mb-4">Nenhum item para finalizar</h1>
           <p className="text-muted mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-bg font-medium rounded-lg hover:bg-primary-hover">← Voltar para a vitrine</Link>
+          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover">← Voltar para a vitrine</Link>
         </div>
       </section>
     );
@@ -336,7 +336,7 @@ function Checkout({ cart, onClearCart }) {
                   <label key={method} className={`relative cursor-pointer p-4 rounded-xl border-2 transition-colors ${formData.paymentMethod === method ? 'border-primary bg-primary/10' : 'border-border hover:border-primary'}`}>
                     <input type="radio" name="paymentMethod" value={method} checked={formData.paymentMethod === method} onChange={handleChange} className="sr-only" />
                     <div className="flex items-center gap-4">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl ${method === 'pix' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}`}>
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl ${method === 'pix' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-primary/10'}`}>
                         {method === 'pix' ? '💚' : '💳'}
                       </div>
                       <div>
@@ -344,7 +344,7 @@ function Checkout({ cart, onClearCart }) {
                         <p className="text-sm text-muted">{method === 'pix' ? 'Simulação — nenhum pagamento é cobrado' : 'Simulação de parcelamento — 1x com 3,16% de juros'}</p>
                       </div>
                     </div>
-                    {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-primary text-bg rounded-full flex items-center justify-center text-xs">✓</span>}
+                    {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">✓</span>}
                   </label>
                 ))}
               </div>
