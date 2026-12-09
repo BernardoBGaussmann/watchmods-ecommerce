@@ -38,7 +38,7 @@ function Account() {
         <div className="bg-card rounded-2xl border border-border p-6 mb-8">
           <p className="text-fg font-medium">{nome}</p>
           <p className="text-muted">{user.email}</p>
-          <button onClick={() => signOut()} className="mt-4 text-sm text-primary hover:underline">
+          <button onClick={() => signOut()} className="mt-4 text-sm text-primary hover:underline cursor-pointer">
             Sair
           </button>
         </div>
@@ -60,7 +60,7 @@ function Account() {
             {orders.map((order) => (
               <li key={order.pedidoId} className="flex flex-wrap items-center justify-between gap-2 p-4">
                 <div>
-                  <Link to={`/pedido/${order.pedidoId}`} className="font-medium text-primary hover:underline">
+                  <Link to={`/pedido/${order.pedidoId}`} className="font-medium text-primary hover:underline cursor-pointer">
                     {order.pedidoId}
                   </Link>
                   <p className="text-sm text-muted">
