@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth';
 
 const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
 const labelClass = 'block text-sm font-medium text-fg mb-1';
-const buttonClass = 'w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer';
+const buttonClass = 'w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]';
 const linkClass = 'text-primary hover:underline';
 
 /** Estrutura comum das páginas de autenticação. */
