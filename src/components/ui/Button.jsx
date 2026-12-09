@@ -61,6 +61,9 @@ const baseStyles = `
 // Press state (reduced-motion é tratado globalmente em index.css)
 const pressStyles = 'active:scale-[0.98]';
 
+// Hover elevation (respects prefers-reduced-motion via global @media)
+const hoverStyles = 'hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]';
+
 export const Button = forwardRef(function Button({
   variant = 'primary',
   size = 'md',
@@ -81,7 +84,7 @@ export const Button = forwardRef(function Button({
       aria-busy={loading}
       aria-disabled={isDisabled}
       aria-label={ariaLabel}
-      className={`${baseStyles} ${pressStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`${baseStyles} ${pressStyles} ${hoverStyles} ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {loading && (
