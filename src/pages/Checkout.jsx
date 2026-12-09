@@ -199,7 +199,7 @@ function Checkout({ cart, onClearCart }) {
           <p className="text-6xl mb-4">🛒</p>
           <h1 className="text-3xl font-bold text-fg mb-4">Nenhum item para finalizar</h1>
           <p className="text-muted mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover">← Voltar para a vitrine</Link>
+          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">← Voltar para a vitrine</Link>
         </div>
       </section>
     );
@@ -208,7 +208,7 @@ function Checkout({ cart, onClearCart }) {
   return (
     <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-7xl mx-auto">
-        <Link to="/carrinho" className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary mb-8">← Voltar ao carrinho</Link>
+        <Link to="/carrinho" className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary mb-8 cursor-pointer">← Voltar ao carrinho</Link>
         <h1 className="text-4xl font-bold text-fg mb-8">Finalizar Pedido</h1>
         {!user && (
           <p className="-mt-4 mb-8 text-sm text-muted">
