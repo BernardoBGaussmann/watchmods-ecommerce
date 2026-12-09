@@ -13,10 +13,10 @@ function NotFound() {
           O endereço que você procurou não existe ou foi movido.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link to="/" className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors">
+          <Link to="/" className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
             Ir para a vitrine
           </Link>
-          <Link to="/relogios" className="px-6 py-3 border border-border text-fg font-medium rounded-lg hover:border-primary hover:text-primary transition-colors">
+          <Link to="/relogios" className="px-6 py-3 border border-border text-fg font-medium rounded-lg hover:border-primary hover:text-primary transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
             Ver relógios
           </Link>
         </div>
