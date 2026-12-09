@@ -55,6 +55,7 @@ const baseStyles = `
   focus-visible:ring-offset-[var(--focus-ring-offset)]
   focus-visible:ring-offset-[var(--color-bg)]
   min-h-[44px]
+  cursor-pointer
 `;
 
 // Press state (reduced-motion é tratado globalmente em index.css)
