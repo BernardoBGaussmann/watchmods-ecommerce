@@ -288,7 +288,7 @@ function OrderConfirmation() {
             Não encontramos este pedido ou o token de acesso não é válido.
           </p>
           {user ? (
-            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors">
+            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
               Ver meus pedidos
             </Link>
           ) : (
@@ -409,7 +409,7 @@ function OrderConfirmation() {
         )}
 
         <div className="text-center mt-8">
-          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors">
+          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
             ← Continuar comprando
           </Link>
         </div>
