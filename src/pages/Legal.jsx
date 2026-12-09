@@ -64,14 +64,14 @@ function Legal({ page }) {
                 <Link
                   key={key}
                   to={`/${key}`}
-                  className="text-xs px-3 py-1.5 text-muted hover:text-primary underline underline-offset-2 transition-colors"
+                  className="text-xs px-3 py-1.5 text-muted hover:text-primary underline underline-offset-2 transition-colors cursor-pointer"
                 >
                   {doc.title}
                 </Link>
               ))}
           </div>
         </nav>
-        <Link to="/" className="inline-block mt-8 text-sm text-primary hover:underline">
+        <Link to="/" className="inline-block mt-8 text-sm text-primary hover:underline cursor-pointer">
           ← Voltar para a vitrine
         </Link>
       </article>
