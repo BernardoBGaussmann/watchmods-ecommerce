@@ -21,7 +21,7 @@ function Footer() {
             </p>
             <a 
               href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-muted hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1 text-sm text-muted hover:text-primary transition-colors cursor-pointer"
               aria-label="Instagram WatchModsBR"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -35,10 +35,10 @@ function Footer() {
           <nav className="space-y-3" aria-label="Navegação do rodapé">
             <h3 className="text-sm font-semibold text-fg uppercase tracking-wider">Navegação</h3>
             <ul className="space-y-2">
-              <li><Link to="/" className="text-sm text-muted hover:text-primary transition-colors">Início</Link></li>
-              <li><Link to="/relogios" className="text-sm text-muted hover:text-primary transition-colors">Relógios</Link></li>
-              <li><Link to="/carrinho" className="text-sm text-muted hover:text-primary transition-colors">Carrinho</Link></li>
-              <li><Link to="/contato" className="text-sm text-muted hover:text-primary transition-colors">Contato</Link></li>
+              <li><Link to="/" className="text-sm text-muted hover:text-primary transition-colors cursor-pointer">Início</Link></li>
+              <li><Link to="/relogios" className="text-sm text-muted hover:text-primary transition-colors cursor-pointer">Relógios</Link></li>
+              <li><Link to="/carrinho" className="text-sm text-muted hover:text-primary transition-colors cursor-pointer">Carrinho</Link></li>
+              <li><Link to="/contato" className="text-sm text-muted hover:text-primary transition-colors cursor-pointer">Contato</Link></li>
             </ul>
           </nav>
 
@@ -64,9 +64,9 @@ function Footer() {
                 </svg>
                 Atendimento: Seg a Sex, 9h às 18h
               </li>
-              <li><Link to="/termos" className="hover:text-primary transition-colors">Termos de uso</Link></li>
-              <li><Link to="/privacidade" className="hover:text-primary transition-colors">Política de privacidade</Link></li>
-              <li><Link to="/trocas" className="hover:text-primary transition-colors">Trocas e devoluções</Link></li>
+              <li><Link to="/termos" className="hover:text-primary transition-colors cursor-pointer">Termos de uso</Link></li>
+              <li><Link to="/privacidade" className="hover:text-primary transition-colors cursor-pointer">Política de privacidade</Link></li>
+              <li><Link to="/trocas" className="hover:text-primary transition-colors cursor-pointer">Trocas e devoluções</Link></li>
             </ul>
           </div>
         </div>
