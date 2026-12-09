@@ -19,7 +19,7 @@ function Contact() {
             href={`https://wa.me/${WHATSAPP}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
           >
             Falar no WhatsApp
           </a>
@@ -30,7 +30,7 @@ function Contact() {
         )}
         <p className="mt-8 text-sm text-muted">
           Este é um projeto educacional: não há venda real. Veja os{' '}
-          <Link to="/termos" className="underline hover:text-primary">termos de uso</Link>.
+          <Link to="/termos" className="underline hover:text-primary cursor-pointer">termos de uso</Link>.
         </p>
       </div>
     </section>
