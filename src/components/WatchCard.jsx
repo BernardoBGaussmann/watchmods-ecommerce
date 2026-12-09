@@ -17,7 +17,7 @@ function WatchCard({ watch }) {
   const inStock = watch.stock && watch.stock > 0;
 
   return (
-    <Link to={`/relogio/${watch.id}`} className="block">
+    <Link to={`/relogio/${watch.id}`} className="block cursor-pointer">
       <article className="group bg-card rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
       {/* Imagem do relógio - aspect-square object-cover */}
       <div className="aspect-square relative bg-bg overflow-hidden">
