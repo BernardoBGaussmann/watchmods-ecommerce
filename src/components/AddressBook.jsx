@@ -73,8 +73,8 @@ function AddressForm({ address, onDone, onCancel }) {
       {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <div className="mt-4 flex gap-2">
-        <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary-hover">Salvar endereço</button>
-        <button type="button" onClick={onCancel} className="px-4 py-2 text-sm text-fg border border-border rounded-lg hover:bg-border dark:hover:bg-card">Cancelar</button>
+        <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Salvar endereço</button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 text-sm text-fg border border-border rounded-lg hover:bg-border dark:hover:bg-card cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Cancelar</button>
       </div>
     </form>
   );
@@ -110,7 +110,7 @@ function AddressBook() {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h2 className="text-xl font-semibold text-fg">Meus endereços</h2>
         {!editing && (
-          <button type="button" onClick={() => setEditing({})} className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary-hover">
+          <button type="button" onClick={() => setEditing({})} className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
             Adicionar endereço
           </button>
         )}
@@ -142,10 +142,10 @@ function AddressBook() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {!address.principal && (
-                    <button type="button" onClick={() => makePrincipal(address.id)} className="text-sm text-primary hover:underline">Usar como principal</button>
+                    <button type="button" onClick={() => makePrincipal(address.id)} className="text-sm text-primary hover:underline cursor-pointer">Usar como principal</button>
                   )}
-                  <button type="button" onClick={() => setEditing(address)} className="text-sm text-muted hover:underline">Editar</button>
-                  <button type="button" onClick={() => remove(address.id)} className="text-sm text-red-600 dark:text-red-400 hover:underline">Excluir</button>
+                  <button type="button" onClick={() => setEditing(address)} className="text-sm text-muted hover:underline cursor-pointer">Editar</button>
+                  <button type="button" onClick={() => remove(address.id)} className="text-sm text-red-600 dark:text-red-400 hover:underline cursor-pointer">Excluir</button>
                 </div>
               </div>
             </li>
@@ -162,7 +162,7 @@ function AddressBook() {
       )}
 
       <div className="mt-6 border-t border-border pt-4">
-        <button type="button" onClick={forget} className="text-sm text-red-600 dark:text-red-400 hover:underline">
+        <button type="button" onClick={forget} className="text-sm text-red-600 dark:text-red-400 hover:underline cursor-pointer">
           Esquecer meus dados neste navegador
         </button>
       </div>
