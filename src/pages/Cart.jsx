@@ -47,7 +47,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
           >
             ← Voltar para a vitrine
           </Link>
@@ -63,7 +63,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
         {/* Breadcrumb / Voltar */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary transition-colors mb-8 cursor-pointer"
         >
           ← Voltar para a vitrine
         </Link>
