@@ -181,7 +181,8 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
     };
   }, db);
 
-  // Disparar e-mail transacional (fire-and-forget, não derruba a transição)
+  // Aguarda o e-mail transacional (best effort, não derruba a transição):
+  // em serverless, o fire-and-forget pode ser cortado ao fim da resposta
   if (result?.clienteEmail) {
     const orderForEmail = {
       pedidoId: result.pedidoId,
@@ -192,18 +193,18 @@ export async function transitionStatus(publicId, para, opts = {}, { db } = {}) {
     };
 
     if (para === 'pago') {
-      sendOrderPaid({ to: result.clienteEmail, order: orderForEmail }).catch(() => {});
+      await sendOrderPaid({ to: result.clienteEmail, order: orderForEmail }).catch(() => {});
     } else if (para === 'enviado') {
-      sendOrderShipped({
+      await sendOrderShipped({
         to: result.clienteEmail,
         order: orderForEmail,
         previsaoEntrega: result.previsaoEntrega,
         observacao: result.observacaoEnvio
       }).catch(() => {});
     } else if (para === 'entregue') {
-      sendOrderDelivered({ to: result.clienteEmail, order: orderForEmail }).catch(() => {});
+      await sendOrderDelivered({ to: result.clienteEmail, order: orderForEmail }).catch(() => {});
     } else if (para === 'cancelado' || para === 'devolvido') {
-      sendOrderCancelledOrReturned({
+      await sendOrderCancelledOrReturned({
         to: result.clienteEmail,
         order: orderForEmail,
         tipo: para,
