@@ -54,44 +54,44 @@ const corpo = () => ({
 
 function appCom({ createOrder = async () => ({ success: true, pedido: pedido(), reused: false }), getOrder = async () => null, listOrdersByUser = async () => [] } = {}) {
   const app = Fastify({ logger: false });
-  app.register(pedidosRoutes, { createOrder, getOrder, listOrdersByUser });
+  app.register(pedidosRoutes, { prefix: '/api', createOrder, getOrder, listOrdersByUser });
   return app;
 }
 
 const post = (app, headers = {}) => app.inject({
-  method: 'POST', url: '/pedidos',
+  method: 'POST', url: '/api/pedidos',
   headers: { 'idempotency-key': KEY, ...headers }, payload: corpo()
 });
 
-test('GET /me/pedidos sem token -> 401', async () => {
+test('GET /api/me/pedidos sem token -> 401', async () => {
   const app = appCom();
-  const res = await app.inject({ method: 'GET', url: '/me/pedidos' });
+  const res = await app.inject({ method: 'GET', url: '/api/me/pedidos' });
   assert.equal(res.statusCode, 401);
   await app.close();
 });
 
-test('GET /me/pedidos com token inválido/expirado -> 401', async () => {
+test('GET /api/me/pedidos com token inválido/expirado -> 401', async () => {
   const app = appCom();
   for (const headers of [
     { authorization: 'Bearer token-invalido' },
     { authorization: `Bearer ${await token(USER, { exp: '-1h' })}` }
   ]) {
-    const res = await app.inject({ method: 'GET', url: '/me/pedidos', headers });
+    const res = await app.inject({ method: 'GET', url: '/api/me/pedidos', headers });
     assert.equal(res.statusCode, 401);
   }
   await app.close();
 });
 
-test('GET /me/pedidos filtra pelo sub do token', async () => {
+test('GET /api/me/pedidos filtra pelo sub do token', async () => {
   const listOrdersByUser = async (userId) => [{ pedidoId: userId, status: 'aguardando_pagamento', total: 10000, criadoEm: '2026-01-01T00:00:00.000Z', itens: 1 }];
   const app = appCom({ listOrdersByUser });
-  const res = await app.inject({ method: 'GET', url: '/me/pedidos', headers: await auth(USER) });
+  const res = await app.inject({ method: 'GET', url: '/api/me/pedidos', headers: await auth(USER) });
   assert.equal(res.statusCode, 200);
   assert.equal(res.json().pedidos[0].pedidoId, USER);
   await app.close();
 });
 
-test('POST /pedidos sem token segue como visitante (user_id null)', async () => {
+test('POST /api/pedidos sem token segue como visitante (user_id null)', async () => {
   let recebido;
   const app = appCom({ createOrder: async (payload, userId, key) => {
     recebido = { userId, key };
@@ -104,7 +104,7 @@ test('POST /pedidos sem token segue como visitante (user_id null)', async () => 
   await app.close();
 });
 
-test('POST /pedidos com token vincula o user_id do sub e repassa a chave', async () => {
+test('POST /api/pedidos com token vincula o user_id do sub e repassa a chave', async () => {
   let recebido;
   const app = appCom({ createOrder: async (payload, userId, key) => {
     recebido = { userId, key };
@@ -116,7 +116,7 @@ test('POST /pedidos com token vincula o user_id do sub e repassa a chave', async
   await app.close();
 });
 
-test('POST /pedidos com token inválido -> 401 e não cria pedido', async () => {
+test('POST /api/pedidos com token inválido -> 401 e não cria pedido', async () => {
   let chamou = false;
   const app = appCom({ createOrder: async () => { chamou = true; return { success: true, pedido: pedido() }; } });
   const res = await post(app, { authorization: 'Bearer token-invalido' });
@@ -125,7 +125,7 @@ test('POST /pedidos com token inválido -> 401 e não cria pedido', async () => 
   await app.close();
 });
 
-test('POST /pedidos com Idempotency-Key reutilizado -> 200 com accessToken', async () => {
+test('POST /api/pedidos com Idempotency-Key reutilizado -> 200 com accessToken', async () => {
   const app = appCom({ createOrder: async () => ({ success: true, pedido: pedido(), reused: true }) });
   const res = await post(app);
   assert.equal(res.statusCode, 200);
@@ -133,7 +133,7 @@ test('POST /pedidos com Idempotency-Key reutilizado -> 200 com accessToken', asy
   await app.close();
 });
 
-test('POST /pedidos com conflito de idempotência -> 409', async () => {
+test('POST /api/pedidos com conflito de idempotência -> 409', async () => {
   const app = appCom({ createOrder: async () => ({ success: false, conflict: true, error: 'Conflito de idempotência' }) });
   const res = await post(app);
   assert.equal(res.statusCode, 409);
@@ -141,17 +141,17 @@ test('POST /pedidos com conflito de idempotência -> 409', async () => {
   await app.close();
 });
 
-test('GET /pedidos/:id sem prova -> 404', async () => {
+test('GET /api/pedidos/:id sem prova -> 404', async () => {
   const app = appCom();
-  const res = await app.inject({ method: 'GET', url: '/pedidos/abc' });
+  const res = await app.inject({ method: 'GET', url: '/api/pedidos/abc' });
   assert.equal(res.statusCode, 404);
   await app.close();
 });
 
-test('GET /pedidos/:id com X-Order-Access-Token do dono -> 200 sem dados sensíveis', async () => {
+test('GET /api/pedidos/:id com X-Order-Access-Token do dono -> 200 sem dados sensíveis', async () => {
   const getOrder = async (_id, { token }) => token === 'token-acesso-pedido' ? pedido() : null;
   const app = appCom({ getOrder });
-  const res = await app.inject({ method: 'GET', url: '/pedidos/abc', headers: { 'x-order-access-token': 'token-acesso-pedido' } });
+  const res = await app.inject({ method: 'GET', url: '/api/pedidos/abc', headers: { 'x-order-access-token': 'token-acesso-pedido' } });
   assert.equal(res.statusCode, 200);
   const json = res.json();
   assert.equal(json.accessToken, undefined);
@@ -160,29 +160,29 @@ test('GET /pedidos/:id com X-Order-Access-Token do dono -> 200 sem dados sensív
   await app.close();
 });
 
-test('GET /pedidos/:id com ?token do dono -> 200', async () => {
+test('GET /api/pedidos/:id com ?token do dono -> 200', async () => {
   const getOrder = async (_id, { token }) => token === 'token-acesso-pedido' ? pedido() : null;
   const app = appCom({ getOrder });
-  const res = await app.inject({ method: 'GET', url: '/pedidos/abc?token=token-acesso-pedido' });
+  const res = await app.inject({ method: 'GET', url: '/api/pedidos/abc?token=token-acesso-pedido' });
   assert.equal(res.statusCode, 200);
   await app.close();
 });
 
-test('GET /pedidos/:id com JWT do dono -> 200; com outro user -> 404 indistinto', async () => {
+test('GET /api/pedidos/:id com JWT do dono -> 200; com outro user -> 404 indistinto', async () => {
   const getOrder = async (_id, { userId }) => userId === USER ? pedido() : null;
   const app = appCom({ getOrder });
-  const dono = await app.inject({ method: 'GET', url: '/pedidos/abc', headers: await auth(USER) });
-  const outro = await app.inject({ method: 'GET', url: '/pedidos/abc', headers: await auth('33333333-3333-4333-8333-333333333333') });
+  const dono = await app.inject({ method: 'GET', url: '/api/pedidos/abc', headers: await auth(USER) });
+  const outro = await app.inject({ method: 'GET', url: '/api/pedidos/abc', headers: await auth('33333333-3333-4333-8333-333333333333') });
   assert.equal(dono.statusCode, 200);
   assert.equal(outro.statusCode, 404);
   assert.equal(outro.json().error, 'Pedido não encontrado');
   await app.close();
 });
 
-test('GET /pedidos/:id com JWT inválido -> 404 (não revela falha de auth)', async () => {
+test('GET /api/pedidos/:id com JWT inválido -> 404 (não revela falha de auth)', async () => {
   let recebido;
   const app = appCom({ getOrder: async (_id, ctx) => { recebido = ctx; return null; } });
-  const res = await app.inject({ method: 'GET', url: '/pedidos/abc', headers: { authorization: 'Bearer invalido' } });
+  const res = await app.inject({ method: 'GET', url: '/api/pedidos/abc', headers: { authorization: 'Bearer invalido' } });
   assert.equal(res.statusCode, 404);
   assert.deepEqual(recebido, { token: undefined, userId: null });
   await app.close();
@@ -191,8 +191,8 @@ test('GET /pedidos/:id com JWT inválido -> 404 (não revela falha de auth)', as
 test('pedido de outro é indistinguível de inexistente (mesmo body 404)', async () => {
   const getOrder = async (_id, { token }) => token === 'token-do-dono' ? pedido() : null;
   const app = appCom({ getOrder });
-  const outro = await app.inject({ method: 'GET', url: '/pedidos/abc?token=token-errado' });
-  const inexistente = await app.inject({ method: 'GET', url: '/pedidos/xyz?token=token-errado' });
+  const outro = await app.inject({ method: 'GET', url: '/api/pedidos/abc?token=token-errado' });
+  const inexistente = await app.inject({ method: 'GET', url: '/api/pedidos/xyz?token=token-errado' });
   assert.equal(outro.statusCode, inexistente.statusCode);
   assert.equal(outro.json().error, inexistente.json().error);
   assert.ok(outro.json().requestId);

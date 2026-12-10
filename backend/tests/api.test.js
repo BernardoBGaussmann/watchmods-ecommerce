@@ -45,7 +45,7 @@ function buildTestApp({ createOrder = async () => ({ success: true, pedido: pedi
   app.register(helmet);
   app.register(rateLimit, { global: false });
 
-  app.post('/pedidos', {
+  app.post('/api/pedidos', {
     config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
     schema: {
       body: pedidoRequestSchema,
@@ -61,7 +61,7 @@ function buildTestApp({ createOrder = async () => ({ success: true, pedido: pedi
     return reply.code(result.reused ? 200 : 201).send(result.pedido);
   });
 
-  app.get('/pedidos/:id', {
+  app.get('/api/pedidos/:id', {
     schema: {
       params: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
       headers: { type: 'object', properties: { 'x-order-access-token': { type: 'string' } } },
@@ -79,9 +79,9 @@ function buildTestApp({ createOrder = async () => ({ success: true, pedido: pedi
 }
 
 const post = (app, body = corpo(), headers = {}) =>
-  app.inject({ method: 'POST', url: '/pedidos', headers: { 'idempotency-key': KEY, ...headers }, payload: body });
+  app.inject({ method: 'POST', url: '/api/pedidos', headers: { 'idempotency-key': KEY, ...headers }, payload: body });
 
-test('POST /pedidos responde 201 com status aguardando_pagamento e accessToken', async () => {
+test('POST /api/pedidos responde 201 com status aguardando_pagamento e accessToken', async () => {
   const app = buildTestApp();
   const res = await post(app);
   assert.equal(res.statusCode, 201);
@@ -91,14 +91,14 @@ test('POST /pedidos responde 201 com status aguardando_pagamento e accessToken',
   await app.close();
 });
 
-test('POST /pedidos sem Idempotency-Key é 400', async () => {
+test('POST /api/pedidos sem Idempotency-Key é 400', async () => {
   const app = buildTestApp();
-  const res = await app.inject({ method: 'POST', url: '/pedidos', payload: corpo() });
+  const res = await app.inject({ method: 'POST', url: '/api/pedidos', payload: corpo() });
   assert.equal(res.statusCode, 400);
   await app.close();
 });
 
-test('POST /pedidos com chave curta é 400', async () => {
+test('POST /api/pedidos com chave curta é 400', async () => {
   const app = buildTestApp();
   const res = await post(app, corpo(), { 'idempotency-key': 'curta' });
   assert.equal(res.statusCode, 400);
@@ -125,7 +125,7 @@ test('falha de validação do service é 400 em pt-BR', async () => {
   await app.close();
 });
 
-test('POST /pedidos com campo extra é 400 em pt-BR', async () => {
+test('POST /api/pedidos com campo extra é 400 em pt-BR', async () => {
   const app = buildTestApp();
   const res = await post(app, corpo({ campoExtra: 1 }));
   assert.equal(res.statusCode, 400);
@@ -147,27 +147,27 @@ test('pix com parcelas continua aceito (parcelas são ignoradas no service)', as
   await app.close();
 });
 
-test('GET /pedidos/:id expõe schema público sem token/e-mail/endereço completo', () => {
+test('GET /api/pedidos/:id expõe schema público sem token/e-mail/endereço completo', () => {
   assert.equal(pedidoPublicoSchema.properties.accessToken, undefined);
   assert.deepEqual(Object.keys(pedidoPublicoSchema.properties.cliente.properties), ['nome']);
   assert.deepEqual(Object.keys(pedidoPublicoSchema.properties.endereco.properties), ['cidade', 'estado']);
 });
 
-test('GET /pedidos/:id sem token e id inexistente devolvem 404 indistinto', async () => {
+test('GET /api/pedidos/:id sem token e id inexistente devolvem 404 indistinto', async () => {
   const app = buildTestApp();
-  const semToken = await app.inject({ method: 'GET', url: '/pedidos/id-inexistente' });
-  const comTokenErrado = await app.inject({ method: 'GET', url: '/pedidos/id-inexistente?token=abc' });
+  const semToken = await app.inject({ method: 'GET', url: '/api/pedidos/id-inexistente' });
+  const comTokenErrado = await app.inject({ method: 'GET', url: '/api/pedidos/id-inexistente?token=abc' });
   assert.equal(semToken.statusCode, 404);
   assert.equal(comTokenErrado.statusCode, 404);
   assert.equal(semToken.json().error, comTokenErrado.json().error);
   await app.close();
 });
 
-test('GET /pedidos/:id aceita token por header e por query e remove dados sensíveis', async () => {
+test('GET /api/pedidos/:id aceita token por header e por query e remove dados sensíveis', async () => {
   const getOrder = async (_id, { token }) => token === 'tok-ok' ? pedido() : null;
   const app = buildTestApp({ getOrder });
-  const viaQuery = await app.inject({ method: 'GET', url: '/pedidos/abc?token=tok-ok' });
-  const viaHeader = await app.inject({ method: 'GET', url: '/pedidos/abc', headers: { 'x-order-access-token': 'tok-ok' } });
+  const viaQuery = await app.inject({ method: 'GET', url: '/api/pedidos/abc?token=tok-ok' });
+  const viaHeader = await app.inject({ method: 'GET', url: '/api/pedidos/abc', headers: { 'x-order-access-token': 'tok-ok' } });
   for (const res of [viaQuery, viaHeader]) {
     assert.equal(res.statusCode, 200);
     const json = res.json();
@@ -183,7 +183,7 @@ test('preflight CORS libera os headers usados pelo front (inclui X-Admin-MFA)', 
   const app = buildTestApp();
   const res = await app.inject({
     method: 'OPTIONS',
-    url: '/pedidos',
+    url: '/api/pedidos',
     headers: {
       origin: 'http://localhost:5173',
       'access-control-request-method': 'POST',

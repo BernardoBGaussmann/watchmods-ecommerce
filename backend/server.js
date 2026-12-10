@@ -66,11 +66,12 @@ export function buildApp(opts = {}) {
     })
   });
 
-  app.register(relogiosRoutes);
-  app.register(pedidosRoutes);
-  app.register(adminRoutes);
+  // Prefixo /api em tudo: evita colisão com as rotas da SPA (/relogios, /pedido/:id...)
+  app.register(relogiosRoutes, { prefix: '/api' });
+  app.register(pedidosRoutes, { prefix: '/api' });
+  app.register(adminRoutes, { prefix: '/api' });
 
-  app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
+  app.get('/api/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
 
   app.setErrorHandler(errorHandler);
 
@@ -100,8 +101,8 @@ async function start() {
   try {
     await app.listen({ port: env.port, host: '0.0.0.0' });
     console.log(`🚀 Backend rodando em http://localhost:${env.port}`);
-    console.log(`📋 Catálogo: GET http://localhost:${env.port}/relogios`);
-    console.log(`📦 Pedidos:  POST http://localhost:${env.port}/pedidos | GET /pedidos/:id (token)`);
+    console.log(`📋 Catálogo: GET http://localhost:${env.port}/api/relogios`);
+    console.log(`📦 Pedidos:  POST http://localhost:${env.port}/api/pedidos | GET /api/pedidos/:id (token)`);
     console.log(`🛠️  Admin:    http://localhost:${env.port}/api/admin/*`);
   } catch (err) {
     app.log.error(err);
