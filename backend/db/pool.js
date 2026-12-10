@@ -15,7 +15,9 @@ export function getPool() {
     }
     pool = new Pool({
       connectionString: env.supabaseDbUrl,
-      max: 10,
+      // Baixo de propósito: em serverless cada instância quente abre o próprio
+      // pool; 2 conexões/instância evita esgotar o pooler do Supabase
+      max: 2,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
       ssl: { rejectUnauthorized: false }
