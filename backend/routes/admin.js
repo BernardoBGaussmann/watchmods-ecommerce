@@ -5,13 +5,13 @@ import { requireAdmin as requireAdminPadrao, requireAdminAuth as requireAdminAut
 import * as s from '../schemas/admin.js';
 import { buildBackup, sendBackupEmail } from '../services/backup.js';
 import { getMfaStatus, startMfaSetup, confirmMfaSetup, verifyMfa } from '../services/adminMfa.js';
+import * as adminSvc from '../services/admin.js';
+import * as catalogAdminSvc from '../services/catalogAdmin.js';
 
-// Contrato dos services (CORE-2/3):
+// Contrato dos services (CORE-2/3), importados estaticamente para o
+// empacotador serverless incluir os arquivos no deploy:
 // admin: listAdminOrders(query), getAdminOrder(id), transitionStatus(id,destino,opts), listAudit(query)
 // catalogAdmin: listAdminWatches(query), createWatch(body,ctx), updateWatch(id,body,ctx), adjustStock(id,opts,ctx)
-const de = (modulo, fn) => async (...args) => (await import(`../services/${modulo}.js`))[fn](...args);
-const admin = (fn) => de('admin', fn);
-const catalogo = (fn) => de('catalogAdmin', fn);
 
 const erros = {
   400: s.erroSchema, 401: s.erroSchema, 403: s.erroSchema,
@@ -27,15 +27,15 @@ const meta = (request) => ({
 export async function adminRoutes(fastify, {
   requireAdmin = requireAdminPadrao,
   requireAdminAuth = requireAdminAuthPadrao,
-  listAdminOrders = admin('listAdminOrders'),
-  getAdminOrder = admin('getAdminOrder'),
-  transitionStatus = admin('transitionStatus'),
-  listAudit = admin('listAudit'),
-  getAdminDashboard = admin('getAdminDashboard'),
-  listAdminWatches = catalogo('listAdminWatches'),
-  createWatch = catalogo('createWatch'),
-  updateWatch = catalogo('updateWatch'),
-  adjustStock = catalogo('adjustStock')
+  listAdminOrders = adminSvc.listAdminOrders,
+  getAdminOrder = adminSvc.getAdminOrder,
+  transitionStatus = adminSvc.transitionStatus,
+  listAudit = adminSvc.listAudit,
+  getAdminDashboard = adminSvc.getAdminDashboard,
+  listAdminWatches = catalogAdminSvc.listAdminWatches,
+  createWatch = catalogAdminSvc.createWatch,
+  updateWatch = catalogAdminSvc.updateWatch,
+  adjustStock = catalogAdminSvc.adjustStock
 } = {}) {
   if (requireAdmin !== requireAdminPadrao && requireAdminAuth === requireAdminAuthPadrao) {
     requireAdminAuth = requireAdmin;
