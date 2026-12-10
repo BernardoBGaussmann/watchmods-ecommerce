@@ -2,7 +2,7 @@
 // Vercel Serverless Function handler for Fastify backend
 // Receives the request, forwards to the built Fastify app via emit('request')
 
-import { buildApp } from './backend/server.js';
+import { buildApp } from '../backend/server.js';
 
 let appPromise;
 
