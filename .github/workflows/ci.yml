@@ -35,7 +35,7 @@ jobs:
         run: npm run build
 
   backend:
-    name: Backend (lint + test)
+    name: Backend (test)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -46,15 +46,13 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
+          cache-dependency-path: package-lock.json
 
-      - name: Install dependencies
+      - name: Install dependencies (root, hoisted)
         run: npm ci
-
-      # No lint script in backend yet; add oxlint/eslint if needed
-      # - name: Lint
-      #   run: npm run lint
+        working-directory: ..
 
       - name: Test
-        run: npm run test
+        run: node --test
