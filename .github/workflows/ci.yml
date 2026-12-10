@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: .
     steps:
       - uses: actions/checkout@v4
 
@@ -48,11 +48,9 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: package-lock.json
 
-      - name: Install dependencies (root, hoisted)
+      - name: Install dependencies
         run: npm ci
-        working-directory: ..
 
       - name: Test
-        run: node --test
+        run: node --test backend/tests
