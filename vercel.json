@@ -2,7 +2,8 @@
   "functions": {
     "api/[...path].js": {
       "maxDuration": 300,
-      "regions": ["iad1"]
+      "regions": ["iad1"],
+      "includeFiles": ["backend/**"]
     }
   },
   "headers": [
