@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "oxlint",
     "test": "vitest run src",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "install:backend": "cd backend && npm ci",
+    "vercel-build": "npm run build && npm run install:backend"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -26,5 +28,8 @@
     "tailwindcss": "^4.3.5",
     "vite": "^8.3.6",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "20.x"
   }
 }
