@@ -4,44 +4,110 @@
 
 Projeto educacional de e-commerce (catálogo → carrinho → checkout) com front em React/Vite e API em Fastify.
 
+**🚀 Deploy: Frontend + Backend juntos na Vercel (Serverless Functions, região `iad1`).**
+
 ## Stack
 
 | Camada | Tecnologia |
 |--------|------------|
 | Frontend | React 19 + React Router 7 + Vite 8 |
 | Estilização | Tailwind CSS 4 (dark mode via classe) |
-| Backend | Fastify 4 (@fastify/cors), ES Modules, Node >= 20 |
-| Banco | PostgreSQL no Supabase (driver `pg`) |
+| Backend | Fastify 4 (@fastify/cors), ES Modules, Node 22 |
+| Banco | PostgreSQL no Supabase (driver `pg`) — **Session pooler (porta 5432)** |
 | Estado | localStorage (carrinho e último endereço) + Postgres (catálogo e pedidos) |
 | Autenticação | Supabase Auth (opcional; visitante continua comprando) |
-| API externa | ViaCEP (busca de endereço por CEP) |
+| API externa | ViaCEP (busca de endereço por CEP), Resend (e-mails transacionais) |
 
 ## Estrutura
 
 ```
 watchmods-ecommerce/
+├── api/[...path].js      # Vercel Serverless Function handler (Fastify)
 ├── src/                  # Frontend
 │   ├── components/       # Header, Footer, Hero, WatchCard, WatchGrid, ProtectedRoute
-│   ├── pages/            # Watches, WatchDetails, Cart, Checkout, Auth, Account
+│   ├── pages/            # Watches, WatchDetails, Cart, Checkout, Auth, Account, Admin
 │   ├── context/          # AuthProvider (sessão do Supabase)
 │   ├── lib/              # cliente Supabase e contexto de auth
 │   ├── data/watches.js   # formatPrice, calculateInstallments
-│   ├── api.js            # fetchWatches, createOrder, fetchOrder, fetchMyOrders
+│   ├── api.js            # fetchWatches, createOrder, fetchOrder, fetchMyOrders, adminFetch
 │   ├── App.jsx           # rotas e estado do carrinho
 │   └── index.css
-├── backend/              # API Fastify
-│   ├── server.js
-│   ├── config/env.js     # PORT, CORS_ORIGIN, NODE_ENV, SUPABASE_*
-│   ├── lib/auth.js       # verificação do JWT do Supabase
-│   ├── db/pool.js        # pool PostgreSQL (pg)
-│   ├── migrations/       # schema SQL + seed + runner
-│   ├── routes/           # relogios.js, pedidos.js
+├── backend/              # Código do Fastify (importado pelo handler serverless)
+│   ├── server.js         # exporta buildApp() — prefixo /api/*
+│   ├── config/env.js     # PORT, CORS_ORIGIN, SUPABASE_*, RESEND_*, etc.
+│   ├── lib/auth.js       # verificação do JWT do Supabase (+ JWKS cache)
+│   ├── lib/adminAuth.js  # role admin + MFA TOTP
+│   ├── db/pool.js        # pool PostgreSQL (pg) — max: 2, globalThis reuse
+│   ├── migrations/       # schema SQL + seed + runner (001–007)
+│   ├── routes/           # relogios.js, pedidos.js, admin.js
 │   ├── schemas/          # validação JSON Schema
-│   ├── services/         # catalog.js, orders.js
+│   ├── services/         # catalog.js, orders.js, admin.js, catalogAdmin.js, email.js, backup.js, tx.js
 │   └── utils/installments.js
-├── .env.example          # VITE_API_URL
-└── backend/.env.example  # PORT, CORS_ORIGIN, NODE_ENV, SUPABASE_DB_URL
+├── .env.example          # variáveis do front (VITE_*)
+├── vercel.json           # rewrites /api/* → function, CSP, região iad1
+└── package.json          # engines.node: 22.x, script vercel-build
 ```
+
+## Variáveis de ambiente (Vercel Dashboard → Settings → Environment Variables)
+
+| Variável | Tipo | Descrição |
+|----------|------|-----------|
+| `SUPABASE_DB_URL` | **Secret** | Session pooler URI (porta 5432) — **não alterar** (invalida tokens de pedidos) |
+| `SUPABASE_JWT_SECRET` | **Secret** | HS256 legacy secret — **não alterar** (mesmo motivo) |
+| `RESEND_API_KEY` | **Secret** | Chave `re_...` do Resend |
+| `SUPABASE_URL` | Config | `https://<ref>.supabase.co` |
+| `SUPABASE_ANON_KEY` | Config | Publishable key (antigo "anon public") |
+| `CORS_ORIGIN` | Config | Produção: `https://www.bernardogaussmann.com.br` |
+| `EMAIL_FROM` | Config | `WatchModsBR <no-reply@bernardogaussmann.com.br>` |
+| `APP_BASE_URL` | Config | Mesmo valor do `CORS_ORIGIN` |
+| `BACKUP_TO` | Config | E-mail destino do backup diário |
+| `VITE_SUPABASE_URL` | Config | = `SUPABASE_URL` |
+| `VITE_SUPABASE_ANON_KEY` | Config | = `SUPABASE_ANON_KEY` |
+| `VITE_WHATSAPP` | Config | WhatsApp com DDI/DDD |
+| `VITE_CONTACT_EMAIL` | Config | E-mail de contato do site |
+
+> **Não crie** `VITE_API_URL` nem `ORDER_TOKEN_SECRET`.
+
+## Scripts
+
+```bash
+# Front (raiz)
+npm run dev          # Vite dev server (proxy /api → localhost:3333)
+npm run build        # build de produção (vite build)
+npm run preview      # serve o build
+npm run lint         # oxlint
+npm run vercel-build # build + install backend deps (usado pela Vercel)
+
+# Backend (local dev)
+cd backend && npm run dev     # node --watch server.js
+cd backend && npm start       # node server.js (porta 3333)
+cd backend && npm run migrate # cria tabelas + seed no Supabase
+cd backend && npm test        # roda testes (node --test)
+```
+
+## Endpoints (todos sob `/api/*`)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/health` | Status da API |
+| GET | `/api/relogios` | Catálogo (`{ relogios: [...] }`) |
+| GET | `/api/relogios/:id` | Detalhe de um relógio |
+| POST | `/api/pedidos` | Cria pedido idempotente; aceita `Authorization` opcional; retorna `pedidoId`, `total`, `parcelamento` |
+| GET | `/api/pedidos/:id` | Consulta do pedido: dono logado via Bearer ou `X-Order-Access-Token` |
+| GET | `/api/me/pedidos` | Histórico do cliente logado via Bearer |
+| POST/GET/PATCH | `/api/admin/*` | Dashboard, pedidos, relógios, auditoria, MFA, backup (admin + MFA) |
+
+---
+
+## 📦 Migração Fly.io → Vercel (2026-12-10)
+
+- Backend movido de Fly.io (Docker, região `gru`) para **Vercel Serverless Functions (Node 22, região `iad1`)**
+- Fastify adaptado via `api/[...path].js` (handler `buildApp()` + `emit('request')`)
+- Pool Postgres otimizado p/ serverless: `max: 2`, instância em `globalThis` para reuso entre invocações quentes
+- Rotas prefixadas com `/api/*` p/ evitar colisão com rotas da SPA
+- E-mails transacionais aguardados (`await`) p/ não serem cortados pelo freeze da function
+- Imports dinâmicos no admin substituídos por estáticos (traceável pelo bundler da Vercel)
+- Fly.io desativado: `fly apps destroy watchmodsbr-api` — removidos `fly.toml`, `Dockerfile`, job `deploy-backend` do CD
 
 ## Variáveis de ambiente
 
