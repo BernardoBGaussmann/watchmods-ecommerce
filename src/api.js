@@ -3,7 +3,8 @@
 
 import { getAccessToken } from './lib/supabase';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3333';
+// Mesma origem no produção (Vercel); localhost:3333 no dev via proxy do Vite
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 /** Cabeçalho Authorization quando existe sessão; vazio para visitante. */
 async function authHeaders() {
@@ -24,7 +25,7 @@ async function throwApiError(res, fallback) {
  * @returns {Promise<Array>} Lista de relógios
  */
 export async function fetchWatches() {
-  const res = await fetch(`${API_BASE}/relogios`);
+  const res = await fetch(`${API_BASE}/api/relogios`);
   if (!res.ok) throw new Error('Falha ao buscar catálogo');
   const data = await res.json();
   return data.relogios;
@@ -39,7 +40,7 @@ export async function fetchWatches() {
 export async function fetchOrder(pedidoId, { token } = {}) {
   // Manda token e JWT juntos: se o token rotacionou, o dono logado ainda vê o pedido
   const headers = { ...(token ? { 'X-Order-Access-Token': token } : {}), ...(await authHeaders()) };
-  const res = await fetch(`${API_BASE}/pedidos/${encodeURIComponent(pedidoId)}`, { headers });
+  const res = await fetch(`${API_BASE}/api/pedidos/${encodeURIComponent(pedidoId)}`, { headers });
   if (!res.ok) await throwApiError(res, 'Falha ao buscar pedido');
   return res.json();
 }
@@ -49,7 +50,7 @@ export async function fetchOrder(pedidoId, { token } = {}) {
  * @returns {Promise<Array>} Pedidos ordenados por data
  */
 export async function fetchMyOrders() {
-  const res = await fetch(`${API_BASE}/me/pedidos`, { headers: await authHeaders() });
+  const res = await fetch(`${API_BASE}/api/me/pedidos`, { headers: await authHeaders() });
   if (!res.ok) await throwApiError(res, 'Falha ao buscar pedidos');
   return (await res.json()).pedidos;
 }
@@ -61,7 +62,7 @@ export async function fetchMyOrders() {
  * @returns {Promise<Object>} Pedido criado ou reaproveitado
  */
 export async function createOrder(payload, idempotencyKey) {
-  const res = await fetch(`${API_BASE}/pedidos`, {
+  const res = await fetch(`${API_BASE}/api/pedidos`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
