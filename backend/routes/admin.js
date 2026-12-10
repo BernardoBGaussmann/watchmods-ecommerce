@@ -1,5 +1,5 @@
 // routes/admin.js
-// Rotas /api/admin/* — guard JWT+admin_users e services injetáveis
+// Rotas /admin/* (registradas sob o prefixo /api) — guard JWT+admin_users e services injetáveis
 
 import { requireAdmin as requireAdminPadrao, requireAdminAuth as requireAdminAuthPadrao, httpError } from '../lib/adminAuth.js';
 import * as s from '../schemas/admin.js';
@@ -57,33 +57,33 @@ export async function adminRoutes(fastify, {
     handler
   });
 
-  rotaAuth('GET', '/api/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
+  rotaAuth('GET', '/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
     ({ role: request.admin.role, active: request.admin.active })
   );
 
-  rotaAuth('GET', '/api/admin/mfa/status', { response: { 200: s.mfaStatusSchema, ...erros } },
+  rotaAuth('GET', '/admin/mfa/status', { response: { 200: s.mfaStatusSchema, ...erros } },
     async (request) => getMfaStatus(request.admin.userId)
   );
-  rotaAuth('POST', '/api/admin/mfa/setup/start', { response: { 200: s.mfaSetupStartSchema, ...erros } },
+  rotaAuth('POST', '/admin/mfa/setup/start', { response: { 200: s.mfaSetupStartSchema, ...erros } },
     async (request) => startMfaSetup(request.admin.userId, request.admin.email)
   );
-  rotaAuth('POST', '/api/admin/mfa/setup/confirm', { body: s.mfaCodeBodySchema, response: { 200: s.mfaConfirmSchema, ...erros } },
+  rotaAuth('POST', '/admin/mfa/setup/confirm', { body: s.mfaCodeBodySchema, response: { 200: s.mfaConfirmSchema, ...erros } },
     async (request) => confirmMfaSetup(request.admin.userId, request.body.code)
   );
-  rotaAuth('POST', '/api/admin/mfa/verify', { body: s.mfaCodeBodySchema, response: { 200: s.mfaVerifySchema, ...erros } },
+  rotaAuth('POST', '/admin/mfa/verify', { body: s.mfaCodeBodySchema, response: { 200: s.mfaVerifySchema, ...erros } },
     async (request) => verifyMfa(request.admin.userId, request.body.code)
   );
 
-  rota('GET', '/api/admin/dashboard', {
+  rota('GET', '/admin/dashboard', {
     response: { 200: s.dashboardSchema, ...erros }
   }, async () => getAdminDashboard());
 
-  rota('GET', '/api/admin/pedidos', {
+  rota('GET', '/admin/pedidos', {
     querystring: s.pedidosQuerySchema,
     response: { 200: s.pedidosListaSchema, ...erros }
   }, async (request) => listAdminOrders(request.query));
 
-  rota('GET', '/api/admin/pedidos/:publicId', {
+  rota('GET', '/admin/pedidos/:publicId', {
     params: s.pedidoParamsSchema,
     response: { 200: s.pedidoDetalheSchema, ...erros }
   }, async (request) => {
@@ -92,12 +92,12 @@ export async function adminRoutes(fastify, {
     return pedido;
   });
 
-  rota('POST', '/api/admin/pedidos/:publicId/pagar', {
+  rota('POST', '/admin/pedidos/:publicId/pagar', {
     params: s.pedidoParamsSchema,
     response: { 200: s.statusPedidoSchema, ...erros }
   }, async (request) => transitionStatus(request.params.publicId, 'pago', meta(request)));
 
-  rota('POST', '/api/admin/pedidos/:publicId/cancelar', {
+  rota('POST', '/admin/pedidos/:publicId/cancelar', {
     params: s.pedidoParamsSchema,
     body: s.cancelarBodySchema,
     response: { 200: s.statusPedidoSchema, ...erros }
@@ -108,7 +108,7 @@ export async function adminRoutes(fastify, {
     );
   });
 
-  rota('POST', '/api/admin/pedidos/:publicId/devolver', {
+  rota('POST', '/admin/pedidos/:publicId/devolver', {
     params: s.pedidoParamsSchema,
     body: s.devolverBodySchema,
     response: { 200: s.statusPedidoSchema, ...erros }
@@ -119,7 +119,7 @@ export async function adminRoutes(fastify, {
     );
   });
 
-  rota('POST', '/api/admin/pedidos/:publicId/enviar', {
+  rota('POST', '/admin/pedidos/:publicId/enviar', {
     params: s.pedidoParamsSchema,
     body: s.enviarBodySchema,
     response: { 200: s.statusPedidoSchema, ...erros }
@@ -128,24 +128,24 @@ export async function adminRoutes(fastify, {
     return transitionStatus(request.params.publicId, 'enviado', { previsaoEntrega, observacao, ...meta(request) });
   });
 
-  rota('POST', '/api/admin/pedidos/:publicId/entregar', {
+  rota('POST', '/admin/pedidos/:publicId/entregar', {
     params: s.pedidoParamsSchema,
     response: { 200: s.statusPedidoSchema, ...erros }
   }, async (request) => transitionStatus(request.params.publicId, 'entregue', meta(request)));
 
-  rota('GET', '/api/admin/relogios', {
+  rota('GET', '/admin/relogios', {
     querystring: s.relogiosQuerySchema,
     response: { 200: s.relogiosListaSchema, ...erros }
   }, async (request) => listAdminWatches(request.query));
 
-  rota('POST', '/api/admin/relogios', {
+  rota('POST', '/admin/relogios', {
     body: s.relogioCreateSchema,
     response: { 201: s.relogioEnvelopeSchema, ...erros }
   }, async (request, reply) =>
     reply.code(201).send({ relogio: await createWatch(request.body, meta(request)) })
   );
 
-  rota('PATCH', '/api/admin/relogios/:id', {
+  rota('PATCH', '/admin/relogios/:id', {
     params: s.relogioParamsSchema,
     body: s.relogioPatchSchema,
     response: { 200: s.relogioEnvelopeSchema, ...erros }
@@ -153,7 +153,7 @@ export async function adminRoutes(fastify, {
     relogio: await updateWatch(request.params.id, request.body, meta(request))
   }));
 
-  rota('POST', '/api/admin/relogios/:id/estoque', {
+  rota('POST', '/admin/relogios/:id/estoque', {
     params: s.relogioParamsSchema,
     body: s.estoqueBodySchema,
     response: { 200: s.estoqueResponseSchema, ...erros }
@@ -161,7 +161,7 @@ export async function adminRoutes(fastify, {
     adjustStock(request.params.id, { ...request.body, ...meta(request) })
   );
 
-  rota('POST', '/api/admin/backup', {
+  rota('POST', '/admin/backup', {
     response: { 200: { type: 'object', properties: { sent: { type: 'boolean' }, generatedAt: { type: 'string' }, counts: { type: 'object', additionalProperties: true } } }, ...erros }
   }, async () => {
     const to = process.env.BACKUP_TO;
@@ -172,7 +172,7 @@ export async function adminRoutes(fastify, {
     return { sent: true, generatedAt: backup.generatedAt, counts: backup.counts };
   });
 
-  rota('GET', '/api/admin/audit', {
+  rota('GET', '/admin/audit', {
     querystring: s.auditQuerySchema,
     response: { 200: s.auditListaSchema, ...erros }
   }, async (request) => listAudit(request.query));
