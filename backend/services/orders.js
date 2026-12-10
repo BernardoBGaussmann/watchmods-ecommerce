@@ -229,9 +229,9 @@ export async function createOrder(payload, userId = null, idempotencyKey = null)
         criadoEm,
         accessToken // único momento em que o token em claro é devolvido
     };
-    // Best effort: não bloqueia a resposta nem falha o pedido
-    // shortcut: fire-and-forget pode ser cortado se o processo encerrar antes do fetch; aguardar/fila se necessário
-    sendOrderConfirmation({ to: cliente.email, order: pedido, accessToken })
+    // Aguarda o envio (best effort): em serverless, fire-and-forget pode ser
+    // cortado ao fim da resposta; as falhas já são capturadas abaixo e em send()
+    await sendOrderConfirmation({ to: cliente.email, order: pedido, accessToken })
       .catch((e) => console.warn('[email] confirmação não enviada:', e.message));
     return { success: true, pedido };
   } catch (e) {
