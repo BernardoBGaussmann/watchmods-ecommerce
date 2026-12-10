@@ -3,7 +3,7 @@
     "api/[...path].js": {
       "maxDuration": 300,
       "regions": ["iad1"],
-      "includeFiles": ["backend/**"]
+      "includeFiles": "backend/**"
     }
   },
   "headers": [
