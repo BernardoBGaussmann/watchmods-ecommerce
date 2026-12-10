@@ -8,7 +8,7 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { pedidoRequestSchema, pedidoResponseSchema, pedidoPublicoSchema } from '../schemas/pedidos.js';
-import { errorHandler, CORS_ALLOWED_HEADERS } from '../server.js';
+import { buildApp, errorHandler, CORS_ALLOWED_HEADERS } from '../server.js';
 
 const erroSchema = {
   type: 'object',
@@ -195,5 +195,15 @@ test('preflight CORS libera os headers usados pelo front (inclui X-Admin-MFA)', 
   for (const h of ['authorization', 'content-type', 'idempotency-key', 'x-admin-mfa']) {
     assert.ok(liberados.includes(h), `header ${h} deveria estar liberado`);
   }
+  await app.close();
+});
+
+test('buildApp serve /api/health na raiz do prefixo e nao responde em /health', async () => {
+  const app = buildApp({ logger: false });
+  const ok = await app.inject({ method: 'GET', url: '/api/health' });
+  assert.equal(ok.statusCode, 200);
+  assert.equal(ok.json().status, 'ok');
+  const raiz = await app.inject({ method: 'GET', url: '/health' });
+  assert.equal(raiz.statusCode, 404);
   await app.close();
 });
