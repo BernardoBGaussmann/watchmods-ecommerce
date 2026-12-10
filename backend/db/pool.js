@@ -6,14 +6,16 @@ import { env } from '../config/env.js';
 
 const { Pool } = pg;
 
-let pool;
+// Pool em globalThis: reutilizado entre invocações da mesma instância quente
+// (serverless), sem abrir conexões novas a cada requisição
+const POOL_KEY = '__watchmodsPgPool';
 
 export function getPool() {
-  if (!pool) {
+  if (!globalThis[POOL_KEY]) {
     if (!env.supabaseDbUrl) {
       throw new Error('SUPABASE_DB_URL não configurada. Defina no .env ou variáveis de ambiente.');
     }
-    pool = new Pool({
+    const pool = new Pool({
       connectionString: env.supabaseDbUrl,
       // Baixo de propósito: em serverless cada instância quente abre o próprio
       // pool; 2 conexões/instância evita esgotar o pooler do Supabase
@@ -25,8 +27,9 @@ export function getPool() {
     pool.on('error', (err) => {
       console.error('[PG] Erro inesperado no pool:', err);
     });
+    globalThis[POOL_KEY] = pool;
   }
-  return pool;
+  return globalThis[POOL_KEY];
 }
 
 export async function query(sql, params) {
@@ -39,8 +42,9 @@ export async function getClient() {
 }
 
 export async function close() {
+  const pool = globalThis[POOL_KEY];
   if (pool) {
     await pool.end();
-    pool = null;
+    delete globalThis[POOL_KEY];
   }
 }
