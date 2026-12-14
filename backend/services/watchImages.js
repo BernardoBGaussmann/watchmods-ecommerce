@@ -28,7 +28,7 @@ export function normalizarImages(input) {
   return urls;
 }
 
-const q = (exec) => (typeof exec === 'function' ? exec : exec.query);
+const q = (exec) => (typeof exec === 'function' ? exec : exec.query.bind(exec));
 
 /** Busca as fotos de vários relógios numa query só; retorna Map watchId -> [urls]. */
 export async function listarImages(exec, ids) {
