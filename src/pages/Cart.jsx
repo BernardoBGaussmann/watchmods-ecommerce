@@ -79,10 +79,10 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
             {cart.map((item) => (
               <article
                 key={item.id}
-                className="flex gap-4 bg-card rounded-2xl border border-border p-4"
+                className="flex gap-4 bg-card rounded-[var(--radius-2xl)] border border-border p-4"
               >
                 {/* Imagem pequena */}
-                <div className="w-24 h-24 flex-shrink-0 bg-accent-sand rounded-xl overflow-hidden">
+                <div className="w-24 h-24 flex-shrink-0 bg-accent-sand rounded-[var(--radius-xl)] overflow-hidden">
                   <img
                     src={item.imageUrl}
                     alt={item.name}
@@ -112,7 +112,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                     <button
                       onClick={() => handleUpdateQuantity(item, -1)}
                       disabled={item.quantity <= 1}
-                      className="w-10 h-10 rounded-lg border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                      className="w-10 h-10 rounded-[var(--radius-lg)] border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Diminuir quantidade de ${item.name}`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,7 +127,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                     <button
                       onClick={() => handleUpdateQuantity(item, 1)}
                       disabled={atStockLimit(item)}
-                      className="w-10 h-10 rounded-lg border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                      className="w-10 h-10 rounded-[var(--radius-lg)] border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Aumentar quantidade de ${item.name}`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -137,7 +137,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="ml-auto w-10 h-10 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors flex items-center justify-center"
+                      className="ml-auto w-10 h-10 rounded-[var(--radius-lg)] border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors flex items-center justify-center"
                       aria-label={`Remover ${item.name} do carrinho`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -152,17 +152,17 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                   </p>
                   {/* Avisos persistentes de catálogo e estoque */}
                   {item.unavailable && (
-                    <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-lg" role="alert">
+                    <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-[var(--radius-lg)]" role="alert">
                       Indisponível no momento — remova este item para finalizar.
                     </p>
                   )}
                   {item.priceChangedFrom && (
-                    <p className="mt-2 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded-lg">
+                    <p className="mt-2 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded-[var(--radius-lg)]">
                       Preço atualizado: era {formatPrice(item.priceChangedFrom)}, agora {formatPrice(getItemPrice(item))}.
                     </p>
                   )}
                   {atStockLimit(item) && (
-                    <p className="mt-2 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded-lg">
+                    <p className="mt-2 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded-[var(--radius-lg)]">
                       Apenas {item.stock} unidade{item.stock !== 1 ? 's' : ''} em estoque — limite atingido.
                     </p>
                   )}
@@ -180,7 +180,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
           {/* Resumo do pedido - 1/3 da largura */}
           <div className="lg:col-span-1">
-            <aside className="bg-card rounded-2xl border border-border p-6 sticky top-24">
+            <aside className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 sticky top-24">
               <h2 className="text-xl font-bold text-fg mb-6">
                 Resumo do Pedido
               </h2>
