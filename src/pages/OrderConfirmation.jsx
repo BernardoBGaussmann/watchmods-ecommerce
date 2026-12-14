@@ -5,7 +5,7 @@ import { formatPrice } from '../data/watches';
 import { useAuth } from '../lib/auth';
 import { Button } from '../components/ui';
 
-const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
+const inputClass = 'w-full px-4 py-3 rounded-[var(--radius-lg)] border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
 
 const STATUS_LABELS = {
   aguardando_pagamento: 'Aguardando pagamento',
@@ -74,7 +74,7 @@ function StatusBanner({ status }) {
   if (status === 'cancelado' || status === 'devolvido') {
     const label = status === 'cancelado' ? 'Pedido cancelado' : 'Pedido devolvido';
     return (
-      <div className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/40" role="status">
+      <div className="mb-6 p-4 rounded-[var(--radius-xl)] bg-destructive/10 border border-destructive/40" role="status">
         <p className="font-semibold text-destructive">{label}</p>
         <p className="text-sm text-destructive">
           Este pedido não seguirá para entrega. Se precisar de ajuda, entre em contato conosco.
@@ -85,7 +85,7 @@ function StatusBanner({ status }) {
 
   if (status === 'entregue') {
     return (
-      <div className="mb-6 p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" role="status">
+      <div className="mb-6 p-4 rounded-[var(--radius-xl)] bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" role="status">
         <p className="font-semibold text-green-800 dark:text-green-200">Pedido entregue</p>
         <p className="text-sm text-green-700 dark:text-green-300">Seu pedido foi concluído. Obrigado por comprar na WatchModsBR.</p>
       </div>
@@ -94,7 +94,7 @@ function StatusBanner({ status }) {
 
   if (status === 'enviado') {
     return (
-      <div className="mb-6 p-4 rounded-xl bg-accent-sand/25 border border-accent-sand" role="status">
+      <div className="mb-6 p-4 rounded-[var(--radius-xl)] bg-accent-sand/25 border border-accent-sand" role="status">
         <p className="font-semibold text-fg">Pedido enviado</p>
         <p className="text-sm text-muted">Seu pedido está a caminho.</p>
       </div>
@@ -103,7 +103,7 @@ function StatusBanner({ status }) {
 
   if (status === 'pago' || status === 'confirmado') {
     return (
-      <div className="mb-6 p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" role="status">
+      <div className="mb-6 p-4 rounded-[var(--radius-xl)] bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" role="status">
         <p className="font-semibold text-green-800 dark:text-green-200">Pagamento confirmado</p>
         <p className="text-sm text-green-700 dark:text-green-300">
           Recebemos a confirmação do pagamento. Estamos preparando seu pedido.
@@ -113,7 +113,7 @@ function StatusBanner({ status }) {
   }
 
   return (
-    <div className="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800" role="status">
+    <div className="mb-6 p-4 rounded-[var(--radius-xl)] bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800" role="status">
       <p className="font-semibold text-amber-800 dark:text-amber-200">Aguardando pagamento</p>
       <p className="text-sm text-amber-800 dark:text-amber-200">
         Projeto educacional: nenhum pagamento foi cobrado. Este pedido é uma simulação.
@@ -127,7 +127,7 @@ function OrderTimeline({ order }) {
   const steps = buildTimeline(order);
 
   return (
-    <div className="mb-6 bg-card rounded-2xl border border-border p-6">
+    <div className="mb-6 bg-card rounded-[var(--radius-2xl)] border border-border p-6">
       <h2 className="text-lg font-semibold text-fg mb-5">Acompanhamento</h2>
       <ol className="relative">
         {steps.map((step, index) => {
@@ -161,13 +161,13 @@ function OrderTimeline({ order }) {
               {!isLast && (
                 <span className={`absolute left-[11px] top-6 h-[calc(100%-12px)] w-0.5 ${lineClass}`} aria-hidden="true" />
               )}
-              <span className={`relative z-10 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 ${dotClass}`} aria-hidden="true">
+              <span className={`relative z-10 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[var(--radius-full)] border-2 ${dotClass}`} aria-hidden="true">
                 {done && (
                   <svg className="h-3 w-3 text-primary-foreground" viewBox="0 0 12 12" fill="none">
                     <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
-                {current && <span className="h-2 w-2 rounded-full bg-card" />}
+                {current && <span className="h-2 w-2 rounded-[var(--radius-full)] bg-card" />}
               </span>
               <div className="min-w-0 pt-0.5">
                 <p className={`text-sm font-medium ${labelClass}`}>
@@ -288,7 +288,7 @@ function OrderConfirmation() {
             Não encontramos este pedido ou o token de acesso não é válido.
           </p>
           {user ? (
-            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
+            <Link to="/minha-conta" className="inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
               Ver meus pedidos
             </Link>
           ) : (
@@ -344,7 +344,7 @@ function OrderConfirmation() {
 
         <OrderTimeline order={order} />
 
-        <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+        <div className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 space-y-4">
           <div className="text-sm text-muted">
             <p>Status: <strong className="text-fg">{statusLabel(order.status)}{order.status === 'aguardando_pagamento' ? ' (simulação)' : ''}</strong></p>
             <p>Forma de pagamento: <strong className="text-fg">{metodo}</strong></p>
@@ -384,13 +384,13 @@ function OrderConfirmation() {
         </div>
 
         {link && (
-          <div className="mt-6 rounded-2xl border border-border p-6">
+          <div className="mt-6 rounded-[var(--radius-2xl)] border border-border p-6">
             <h2 className="text-lg font-semibold text-fg">Guarde o link do seu pedido</h2>
             <p className="mt-1 text-sm text-muted">
               Este link é a sua chave de acesso. Guarde-o para acompanhar o pedido depois.
             </p>
             <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-              <img src={qr} alt="QR code do link do pedido" width="160" height="160" className="rounded-lg bg-card p-1" />
+              <img src={qr} alt="QR code do link do pedido" width="160" height="160" className="rounded-[var(--radius-lg)] bg-card p-1" />
               <div className="w-full flex-1">
                 <label htmlFor="order-link" className="mb-1 block text-sm font-medium text-fg">
                   Link do pedido
@@ -409,7 +409,7 @@ function OrderConfirmation() {
         )}
 
         <div className="text-center mt-8">
-          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
+          <Link to="/relogios" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
             ← Continuar comprando
           </Link>
         </div>
