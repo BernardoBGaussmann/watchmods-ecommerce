@@ -179,6 +179,14 @@ function WatchDetails({ onAddToCart, cart = [] }) {
               {watch.name}
             </h1>
 
+            {/* Descrição */}
+            {watch.description?.trim() ? (
+              <div className="border-t border-border pt-6">
+                <p className="text-sm text-muted">Descrição</p>
+                <p className="mt-1 text-base leading-relaxed text-fg">{watch.description}</p>
+              </div>
+            ) : null}
+
             {/* Especificações */}
             <div className="space-y-4 border-t border-border pt-6">
               {/* Tamanho da caixa */}
@@ -195,19 +203,19 @@ function WatchDetails({ onAddToCart, cart = [] }) {
               </div>
 
               {/* Movimento */}
-              <div className="flex items-center gap-3 border-t border-border pt-4">
-                <div className="p-2 bg-accent-sand rounded-[var(--radius-lg)]">
-                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+              {watch.movement ? (
+                <div className="flex items-center gap-3 border-t border-border pt-4">
+                  <div className="p-2 bg-accent-sand rounded-[var(--radius-lg)]">
+                    <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted">Movimento</p>
+                    <p className="text-xl font-semibold text-fg">{watch.movement}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted">Movimento</p>
-                  <p className="text-xl font-semibold text-fg">
-                    {watch.movement || 'Mecânico Automático'}
-                  </p>
-                </div>
-              </div>
+              ) : null}
 
               {/* Preço com dropdown de parcelamento */}
               <div className="flex items-center gap-3 border-t border-border pt-4">
