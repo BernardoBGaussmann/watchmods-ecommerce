@@ -94,3 +94,21 @@ test('substituirImages apaga e reinsere posicionado, normalizando a entrada', as
   assert.deepEqual(chamadas[0][1], ['w1']);
   assert.deepEqual(chamadas.slice(1).map(([, p]) => p), [['w1', A, 0], ['w1', B, 1]]);
 });
+
+// Regressão: o client do pg lê `this` dentro de query(); desvincular o método quebra em produção
+// ("Cannot read properties of undefined (reading '_Promise')") mesmo com os fakes de arrow function passando.
+test('listarImages/substituirImages preservam o this de exec.query (client real do pg)', async () => {
+  const exec = {
+    chamadas: 0,
+    async query(sql) {
+      if (!this || !('chamadas' in this)) throw new TypeError("Cannot read properties of undefined (reading '_Promise')");
+      this.chamadas++;
+      return { rows: sql.startsWith('SELECT') ? [{ watch_id: 'w1', url: A }] : [] };
+    }
+  };
+
+  const mapa = await listarImages(exec, ['w1']);
+  assert.deepEqual(mapa.get('w1'), [A]);
+  await substituirImages(exec, 'w1', [A, B]);
+  assert.equal(exec.chamadas, 4); // 1 SELECT + 1 DELETE + 2 INSERTs
+});
