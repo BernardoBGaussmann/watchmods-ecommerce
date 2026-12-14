@@ -198,7 +198,9 @@ const relogioProps = {
   imageUrl: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 },
   stock: { type: 'integer', minimum: 0, maximum: 1000000 },
   featured: { type: 'boolean' },
-  movement: { type: ['string', 'null'], maxLength: 60 }
+  movement: { type: ['string', 'null'], maxLength: 60 },
+  brandId: { type: 'string', minLength: 1, maxLength: 64 },
+  model: { type: 'string', minLength: 1, maxLength: 120 }
 };
 
 export const relogioCreateSchema = {
@@ -253,6 +255,15 @@ const relogioSchema = {
     featured: { type: 'boolean' },
     active: { type: 'boolean' },
     movement: { type: ['string', 'null'] },
+    brandId: { type: ['string', 'null'] },
+    model: { type: ['string', 'null'] },
+    brand: {
+      type: ['object', 'null'], additionalProperties: true,
+      properties: {
+        id: { type: 'string' }, name: { type: 'string' }, slug: { type: 'string' },
+        logoUrl: { type: ['string', 'null'] }
+      }
+    },
     updatedAt: { type: 'string' }
   }
 };
@@ -351,4 +362,52 @@ export const auditListaSchema = {
     page: { type: 'integer' },
     limit: { type: 'integer' }
   }
+};
+
+const marcaNome = { type: 'string', minLength: 2, maxLength: 80 };
+const logoSvg = { type: ['string', 'null'], maxLength: 700000 };
+
+export const marcaCreateSchema = {
+  type: 'object',
+  required: ['name'],
+  additionalProperties: false,
+  properties: { name: marcaNome, logoSvg }
+};
+
+export const marcaUpdateSchema = {
+  type: 'object',
+  minProperties: 1,
+  additionalProperties: false,
+  properties: { name: marcaNome, logoSvg }
+};
+
+export const marcaParamsSchema = {
+  type: 'object',
+  required: ['id'],
+  additionalProperties: false,
+  properties: { id: { type: 'string', minLength: 1, maxLength: 64 } }
+};
+
+const marcaSchema = {
+  type: 'object',
+  additionalProperties: true,
+  properties: {
+    id: { type: 'string' },
+    name: { type: 'string' },
+    slug: { type: 'string' },
+    logoUrl: { type: ['string', 'null'] },
+    watchCount: { type: 'integer' }
+  }
+};
+
+export const marcasListaSchema = {
+  type: 'object',
+  required: ['marcas'],
+  properties: { marcas: { type: 'array', items: marcaSchema } }
+};
+
+export const marcaEnvelopeSchema = {
+  type: 'object',
+  required: ['marca'],
+  properties: { marca: marcaSchema }
 };

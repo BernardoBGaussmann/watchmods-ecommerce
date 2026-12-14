@@ -202,3 +202,23 @@ export function adminAdjustStock(id, { delta, motivo }) {
 export function adminListAudit({ action = '', entityType = '', page = 1, limit = 20 } = {}) {
   return adminFetch(`/audit?${query({ action, entityType, page, limit })}`);
 }
+
+/** GET /api/admin/marcas — lista de marcas com contagem de relógios. */
+export function listMarcas() {
+  return adminFetch('/marcas');
+}
+
+export function createMarca({ name, logoSvg }) {
+  return adminFetch('/marcas', { method: 'POST', body: logoSvg ? { name, logoSvg } : { name } });
+}
+
+export function updateMarca(id, { name, logoSvg } = {}) {
+  const body = {};
+  if (name !== undefined) body.name = name;
+  if (logoSvg !== undefined) body.logoSvg = logoSvg; // null remove a logo
+  return adminFetch(`/marcas/${encodeURIComponent(id)}`, { method: 'PUT', body });
+}
+
+export function deleteMarca(id) {
+  return adminFetch(`/marcas/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}

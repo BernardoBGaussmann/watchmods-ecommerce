@@ -7,6 +7,7 @@ import { buildBackup, sendBackupEmail } from '../services/backup.js';
 import { getMfaStatus, startMfaSetup, confirmMfaSetup, verifyMfa } from '../services/adminMfa.js';
 import * as adminSvc from '../services/admin.js';
 import * as catalogAdminSvc from '../services/catalogAdmin.js';
+import * as brandsSvc from '../services/brands.js';
 
 // Contrato dos services (CORE-2/3), importados estaticamente para o
 // empacotador serverless incluir os arquivos no deploy:
@@ -35,7 +36,11 @@ export async function adminRoutes(fastify, {
   listAdminWatches = catalogAdminSvc.listAdminWatches,
   createWatch = catalogAdminSvc.createWatch,
   updateWatch = catalogAdminSvc.updateWatch,
-  adjustStock = catalogAdminSvc.adjustStock
+  adjustStock = catalogAdminSvc.adjustStock,
+  listBrands = brandsSvc.listBrands,
+  createBrand = brandsSvc.createBrand,
+  updateBrand = brandsSvc.updateBrand,
+  deleteBrand = brandsSvc.deleteBrand
 } = {}) {
   if (requireAdmin !== requireAdminPadrao && requireAdminAuth === requireAdminAuthPadrao) {
     requireAdminAuth = requireAdmin;
@@ -56,6 +61,12 @@ export async function adminRoutes(fastify, {
     schema,
     handler
   });
+  // brands.js sinaliza erro com .status; o handler global lê .statusCode.
+  const comStatus = async (fn) => {
+    try { return await fn(); } catch (e) {
+      throw httpError(e.statusCode ?? e.status ?? 500, e.message);
+    }
+  };
 
   rotaAuth('GET', '/admin/me', { response: { 200: s.adminMeSchema, ...erros } }, async (request) =>
     ({ role: request.admin.role, active: request.admin.active })
@@ -160,6 +171,33 @@ export async function adminRoutes(fastify, {
   }, async (request) =>
     adjustStock(request.params.id, { ...request.body, ...meta(request) })
   );
+
+  rota('GET', '/admin/marcas', {
+    response: { 200: s.marcasListaSchema, ...erros }
+  }, async () => ({ marcas: await comStatus(() => listBrands()) }));
+
+  rota('POST', '/admin/marcas', {
+    body: s.marcaCreateSchema,
+    response: { 201: s.marcaEnvelopeSchema, ...erros }
+  }, async (request, reply) =>
+    reply.code(201).send({ marca: await comStatus(() => createBrand(request.body)) })
+  );
+
+  rota('PUT', '/admin/marcas/:id', {
+    params: s.marcaParamsSchema,
+    body: s.marcaUpdateSchema,
+    response: { 200: s.marcaEnvelopeSchema, ...erros }
+  }, async (request) =>
+    ({ marca: await comStatus(() => updateBrand(request.params.id, request.body)) })
+  );
+
+  rota('DELETE', '/admin/marcas/:id', {
+    params: s.marcaParamsSchema,
+    response: { ...erros }
+  }, async (request, reply) => {
+    await comStatus(() => deleteBrand(request.params.id));
+    return reply.code(204).send();
+  });
 
   rota('POST', '/admin/backup', {
     response: { 200: { type: 'object', properties: { sent: { type: 'boolean' }, generatedAt: { type: 'string' }, counts: { type: 'object', additionalProperties: true } } }, ...erros }

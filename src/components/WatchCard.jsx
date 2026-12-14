@@ -47,9 +47,13 @@ function WatchCard({ watch }) {
 
       {/* Informações do relógio */}
       <div className="p-4 space-y-2">
+        {/* Marca */}
+        {watch.brand?.name && (
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">{watch.brand.name}</p>
+        )}
         {/* Nome */}
         <h3 className="text-base font-semibold text-fg group-hover:text-primary transition-colors line-clamp-1">
-          {watch.name}
+          {watch.model || watch.name}
         </h3>
 
         {/* Tamanho da caixa */}

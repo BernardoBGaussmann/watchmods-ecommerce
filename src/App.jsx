@@ -22,6 +22,7 @@ import NotFound from './pages/NotFound';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminWatches from './pages/admin/AdminWatches';
+import AdminMarcas from './pages/admin/AdminMarcas';
 import AdminAudit from './pages/admin/AdminAudit';
 import { getWatches, reconcileCart } from './data/watches';
 
@@ -186,6 +187,7 @@ function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="pedidos" element={<AdminOrders />} />
               <Route path="relogios" element={<AdminWatches />} />
+              <Route path="marcas" element={<AdminMarcas />} />
               <Route path="auditoria" element={<AdminAudit />} />
             </Route>
             {/* Rota inexistente */}

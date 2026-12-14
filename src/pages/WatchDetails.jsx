@@ -1,6 +1,7 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getWatchById, formatPrice, calculateInstallments } from '../data/watches';
+import BrandLogo from '../components/BrandLogo';
 
 /**
  * WatchDetails - Página de detalhes do relógio
@@ -174,9 +175,10 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
           {/* Coluna das informações */}
           <div className="space-y-6">
-            {/* Nome */}
+            {/* Marca + Nome */}
+            <BrandLogo brand={watch.brand} />
             <h1 className="text-4xl font-bold text-fg">
-              {watch.name}
+              {watch.model || watch.name}
             </h1>
 
             {/* Descrição */}

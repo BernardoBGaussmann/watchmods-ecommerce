@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch } from '../../api.js';
+import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch, listMarcas } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import { precoReaisToCents, aplicarMascaraPreco } from '../../utils/precoReais.js';
+import BrandCombobox from '../../components/admin/BrandCombobox';
 import Modal from '../../components/admin/Modal';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
 
@@ -17,9 +18,10 @@ function Field({ label, children }) {
 }
 
 /** Formulário de criação/edição; envia priceCents e active conforme o contrato. */
-function WatchFormModal({ watch, onClose, onSaved }) {
+function WatchFormModal({ watch, brands, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
-    name: watch.name ?? '',
+    brandId: watch.brandId ?? '',
+    model: watch.model || watch.name || '',
     description: watch.description ?? '',
     price: watch.priceCents != null ? formatPrice(watch.priceCents) : (watch.price != null ? formatPrice(watch.price) : ''),
     caseSize: watch.caseSize ?? '',
@@ -46,12 +48,14 @@ function WatchFormModal({ watch, onClose, onSaved }) {
     event.preventDefault();
     const priceCents = precoReaisToCents(form.price);
     const stock = Number(form.stock);
-    if (!form.name.trim() || !form.caseSize.trim() || !form.imageUrl.trim()) { setError('Preencha nome, caixa e URL da imagem.'); return; }
+    if (!form.brandId || !form.model.trim() || !form.caseSize.trim() || !form.imageUrl.trim()) { setError('Selecione a marca e preencha modelo, caixa e URL da imagem.'); return; }
     if (priceCents === null || priceCents <= 0) { setError('Informe um preço válido em reais (ex.: 7.000,00).'); return; }
     if (create && (!Number.isInteger(stock) || stock < 0)) { setError('Estoque deve ser inteiro ≥ 0.'); return; }
 
     const body = {
-      name: form.name.trim(),
+      brandId: form.brandId,
+      model: form.model.trim(),
+      name: form.model.trim(),
       description: form.description.trim(),
       priceCents,
       caseSize: form.caseSize.trim(),
@@ -78,7 +82,10 @@ function WatchFormModal({ watch, onClose, onSaved }) {
   return (
     <Modal title={create ? 'Novo relógio' : 'Editar relógio'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Nome *"><input name="name" value={form.name} onChange={set} className={INPUT} required /></Field>
+        <Field label="Marca *">
+          <BrandCombobox brands={brands} valueId={form.brandId} onChange={(brand) => setForm((prev) => ({ ...prev, brandId: brand?.id ?? '' }))} />
+        </Field>
+        <Field label="Modelo *"><input name="model" value={form.model} onChange={set} className={INPUT} required /></Field>
         <Field label="Descrição"><textarea name="description" value={form.description} onChange={set} rows={2} className={INPUT} /></Field>
         <div className={create ? 'grid grid-cols-2 gap-3' : ''}>
           <Field label="Preço (R$) *">
@@ -175,6 +182,8 @@ export default function AdminWatches() {
   const [formFor, setFormFor] = useState(null); // null = fechado; {} = novo; watch = edição
   const [stockFor, setStockFor] = useState(null);
   const [notice, setNotice] = useState('');
+  const [marcas, setMarcas] = useState([]);
+  const [marcasError, setMarcasError] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -183,6 +192,15 @@ export default function AdminWatches() {
       .catch((err) => { if (alive) setError(err.message); });
     return () => { alive = false; };
   }, [page, reload]);
+
+  // Marcas para o combobox; falha aqui não trava a listagem de relógios
+  useEffect(() => {
+    let alive = true;
+    listMarcas()
+      .then((result) => { if (alive) { setMarcas(Array.isArray(result) ? result : (result?.marcas ?? [])); setMarcasError(null); } })
+      .catch((err) => { if (alive) setMarcasError(err.message); });
+    return () => { alive = false; };
+  }, []);
 
   const saved = (message) => {
     setFormFor(null);
@@ -213,6 +231,7 @@ export default function AdminWatches() {
 
       {notice && <p role="status" className="mb-4 rounded-[var(--radius-lg)] bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
+      {marcasError && <p role="alert" className="mb-4 text-red-600 dark:text-red-400">Não foi possível carregar as marcas: {marcasError}</p>}
 
       {data && (
         <>
@@ -267,7 +286,7 @@ export default function AdminWatches() {
       )}
 
       {formFor && (
-        <WatchFormModal watch={formFor} onClose={() => setFormFor(null)} onSaved={() => saved('Relógio salvo.')} />
+        <WatchFormModal watch={formFor} brands={marcas} onClose={() => setFormFor(null)} onSaved={() => saved('Relógio salvo.')} />
       )}
       {stockFor && (
         <StockModal watch={stockFor} onClose={() => setStockFor(null)} onSaved={() => saved('Estoque ajustado.')} />
