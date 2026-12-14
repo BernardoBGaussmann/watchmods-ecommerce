@@ -10,7 +10,7 @@ const CARDS = [
   ['estoqueBaixo', 'Estoque baixo (≤ 2)']
 ];
 
-const LIST = 'divide-y divide-border rounded-2xl border border-border';
+const LIST = 'divide-y divide-border rounded-[var(--radius-2xl)] border border-border';
 
 /** Visão geral: cards operacionais e listas do que precisa de ação. */
 export default function AdminDashboard() {
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
       </div>
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {CARDS.map(([key, label]) => (
-          <div key={key} className="rounded-2xl border border-border p-4">
+          <div key={key} className="rounded-[var(--radius-2xl)] border border-border p-4">
             <p className="text-sm text-muted">{label}</p>
             <p className="mt-1 text-3xl font-bold text-fg">{data.cards?.[key] ?? 0}</p>
           </div>
