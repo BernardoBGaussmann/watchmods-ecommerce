@@ -27,6 +27,15 @@ function WatchCard({ watch }) {
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
         />
+        {watch.images?.[1] && (
+          <img
+            src={watch.images[1]}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            loading="lazy"
+          />
+        )}
         {/* Badge fora de estoque */}
         {!inStock && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

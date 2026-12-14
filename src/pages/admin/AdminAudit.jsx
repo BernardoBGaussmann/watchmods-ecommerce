@@ -63,7 +63,7 @@ function descreverEvento(evento) {
       if (before?.name !== after?.name) mudancas.push('nome');
       if (before?.priceCents !== after?.priceCents) mudancas.push('preço');
       if (before?.caseSize !== after?.caseSize) mudancas.push('caixa');
-      if (before?.imageUrl !== after?.imageUrl) mudancas.push('imagem');
+      if (before?.imageUrl !== after?.imageUrl || JSON.stringify(before?.images ?? []) !== JSON.stringify(after?.images ?? [])) mudancas.push('imagem');
       if (before?.description !== after?.description) mudancas.push('descrição');
       if (before?.featured !== after?.featured) mudancas.push('destaque');
       if (before?.active !== after?.active) mudancas.push(after?.active ? 'reativado' : 'desativado');

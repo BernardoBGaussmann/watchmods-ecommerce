@@ -176,7 +176,8 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
     itens,
     relogio: relogio ? { active: true, stock: estoque, ...relogio } : null,
     movimentos: [],
-    auditoria: []
+    auditoria: [],
+    images: new Map()
   };
 
   const query = async (sql, params = []) => {
@@ -244,6 +245,28 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
       for (const [, col, n] of s.matchAll(/(\w+) = \$(\d+)/g)) state.relogio[col] = params[Number(n) - 1];
       state.relogio.updated_at = 'agora';
       return { rows: [{ ...state.relogio }] };
+    }
+    if (s.startsWith('SELECT watch_id, url, position FROM watch_images')) {
+      const ids = Array.isArray(params[0]) ? params[0] : (params[0] ? [params[0]] : []);
+      const rows = [];
+      for (const id of ids) {
+        const imgs = state.images.get(id) || (state.relogio?.image_url ? [{ url: state.relogio.image_url, position: 0 }] : []);
+        for (const img of imgs) rows.push({ watch_id: id, url: img.url, position: img.position });
+      }
+      return { rows };
+    }
+    if (s.startsWith('DELETE FROM watch_images')) {
+      state.images.delete(params[0]);
+      return { rows: [], rowCount: 1 };
+    }
+    if (s.startsWith('INSERT INTO watch_images')) {
+      const watchId = params[0];
+      const imgs = [];
+      for (let i = 1; i < params.length; i += 3) {
+        imgs.push({ url: params[i], position: params[i + 1] });
+      }
+      state.images.set(watchId, imgs);
+      return { rows: [], rowCount: imgs.length };
     }
     return { rows: [], rowCount: 0 };
   };

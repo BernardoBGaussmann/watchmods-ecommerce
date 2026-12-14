@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getWatchById, formatPrice, calculateInstallments } from '../data/watches';
 import BrandLogo from '../components/BrandLogo';
+import WatchGallery from '../components/WatchGallery';
 
 /**
  * WatchDetails - Página de detalhes do relógio
@@ -148,13 +149,8 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
         {/* Grid principal: imagem à esquerda, info à direita */}
         <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Coluna da imagem */}
-          <div className="relative aspect-square bg-accent-sand rounded-[var(--radius-2xl)] overflow-hidden">
-            <img
-              src={watch.imageUrl}
-              alt={watch.name}
-              className="w-full h-full object-cover"
-            />
+          {/* Coluna da imagem - carrossel de fotos */}
+          <WatchGallery key={watch.id} images={watch.images?.length ? watch.images : [watch.imageUrl]} name={watch.name}>
             {/* Badge fora de estoque */}
             {!watch.stock || watch.stock <= 0 ? (
               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -171,7 +167,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 </span>
               </div>
             )}
-          </div>
+          </WatchGallery>
 
           {/* Coluna das informações */}
           <div className="space-y-6">

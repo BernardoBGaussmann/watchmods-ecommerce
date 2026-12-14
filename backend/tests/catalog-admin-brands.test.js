@@ -7,7 +7,7 @@ import { createWatch, updateWatch, listAdminWatches } from '../services/catalogA
 
 function fakeDb({ relogio = null } = {}) {
   const marca = { id: 'marca-1', name: 'Rolex', slug: 'rolex', logo_url: 'data:image/svg+xml;base64,AAA' };
-  const state = { relogio, auditoria: [], queries: [] };
+  const state = { relogio, auditoria: [], queries: [], images: new Map() };
 
   const query = async (sql, params = []) => {
     const s = sql.replace(/\s+/g, ' ').trim();
@@ -35,6 +35,15 @@ function fakeDb({ relogio = null } = {}) {
       const r = state.relogio;
       return { rows: r ? [{ ...r, ...(r.brand_id === marca.id
         ? { b_id: marca.id, b_name: marca.name, b_slug: marca.slug, b_logo_url: marca.logo_url } : {}), total: 1 }] : [] };
+    }
+    if (s.startsWith('SELECT watch_id, url, position FROM watch_images')) {
+      const ids = params[0] ? [params[0]] : [];
+      const rows = [];
+      for (const id of ids) {
+        const imgs = state.images.get(id) || (state.relogio?.image_url ? [{ url: state.relogio.image_url, position: 0 }] : []);
+        for (const img of imgs) rows.push({ watch_id: id, url: img.url, position: img.position });
+      }
+      return { rows };
     }
     if (s.startsWith('INSERT INTO admin_audit_log')) {
       state.auditoria.push({ action: params[1], after: params[5] && JSON.parse(params[5]) });

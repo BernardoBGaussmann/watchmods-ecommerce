@@ -196,6 +196,7 @@ const relogioProps = {
   priceCents: { type: 'integer', minimum: 1, maximum: 100000000 },
   caseSize: { type: 'string', minLength: 1, maxLength: 20 },
   imageUrl: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 },
+  images: { type: 'array', items: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 } },
   stock: { type: 'integer', minimum: 0, maximum: 1000000 },
   featured: { type: 'boolean' },
   movement: { type: ['string', 'null'], maxLength: 60 },
@@ -205,7 +206,7 @@ const relogioProps = {
 
 export const relogioCreateSchema = {
   type: 'object',
-  required: ['name', 'priceCents', 'caseSize', 'imageUrl', 'stock', 'featured'],
+  required: ['name', 'priceCents', 'caseSize', 'stock', 'featured'],
   additionalProperties: false,
   properties: relogioProps
 };
@@ -251,6 +252,7 @@ const relogioSchema = {
     price: { type: 'integer' },
     caseSize: { type: 'string' },
     imageUrl: { type: 'string' },
+    images: { type: 'array', items: { type: 'string' } },
     stock: { type: 'integer' },
     featured: { type: 'boolean' },
     active: { type: 'boolean' },

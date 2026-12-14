@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch, listMarcas } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import { precoReaisToCents, aplicarMascaraPreco } from '../../utils/precoReais.js';
+import { normalizarUrlsFotos, urlFotoValida } from '../../utils/fotos.js';
 import BrandCombobox from '../../components/admin/BrandCombobox';
 import Modal from '../../components/admin/Modal';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
@@ -25,7 +26,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
     description: watch.description ?? '',
     price: watch.priceCents != null ? formatPrice(watch.priceCents) : (watch.price != null ? formatPrice(watch.price) : ''),
     caseSize: watch.caseSize ?? '',
-    imageUrl: watch.imageUrl ?? '',
+    fotos: watch.images?.length ? [...watch.images] : (watch.imageUrl ? [watch.imageUrl] : ['']),
     stock: watch.stock ?? 0,
     featured: Boolean(watch.featured),
     active: watch.active !== false,
@@ -44,11 +45,23 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
     }
   };
 
+  const atualizarFoto = (i, v) => setForm((p) => ({ ...p, fotos: p.fotos.map((f, j) => (j === i ? v : f)) }));
+  const moverFoto = (i, dir) => setForm((p) => {
+    const fotos = [...p.fotos]; const j = i + dir;
+    [fotos[i], fotos[j]] = [fotos[j], fotos[i]];
+    return { ...p, fotos };
+  });
+  const capaFoto = (i) => setForm((p) => ({ ...p, fotos: [p.fotos[i], ...p.fotos.filter((_, j) => j !== i)] }));
+  const removerFoto = (i) => setForm((p) => ({ ...p, fotos: p.fotos.filter((_, j) => j !== i).length ? p.fotos.filter((_, j) => j !== i) : [''] }));
+
   const submit = async (event) => {
     event.preventDefault();
     const priceCents = precoReaisToCents(form.price);
     const stock = Number(form.stock);
-    if (!form.brandId || !form.model.trim() || !form.caseSize.trim() || !form.imageUrl.trim()) { setError('Selecione a marca e preencha modelo, caixa e URL da imagem.'); return; }
+    const images = normalizarUrlsFotos(form.fotos);
+    if (!form.brandId || !form.model.trim() || !form.caseSize.trim()) { setError('Selecione a marca e preencha modelo e caixa.'); return; }
+    if (!images.length) { setError('Adicione ao menos uma foto.'); return; }
+    if (images.some((u) => !urlFotoValida(u) || u.length > 4096)) { setError('Cada foto deve ser URL https:// ou data:image/ de até 4096 caracteres.'); return; }
     if (priceCents === null || priceCents <= 0) { setError('Informe um preço válido em reais (ex.: 7.000,00).'); return; }
     if (create && (!Number.isInteger(stock) || stock < 0)) { setError('Estoque deve ser inteiro ≥ 0.'); return; }
 
@@ -59,7 +72,8 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
       description: form.description.trim(),
       priceCents,
       caseSize: form.caseSize.trim(),
-      imageUrl: form.imageUrl.trim(),
+      images,
+      imageUrl: images[0],
       featured: form.featured,
       movement: form.movement || null
     };
@@ -105,7 +119,27 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
           {create && <Field label="Estoque *"><input name="stock" type="number" min="0" value={form.stock} onChange={set} className={INPUT} required /></Field>}
         </div>
         <Field label="Caixa *"><input name="caseSize" value={form.caseSize} onChange={set} className={INPUT} required /></Field>
-        <Field label="URL da imagem *"><input name="imageUrl" value={form.imageUrl} onChange={set} className={INPUT} required /></Field>
+        <div>
+          <span className="mb-1 block text-sm font-medium text-fg">Fotos *</span>
+          <p className="mb-2 text-xs text-muted">A primeira foto é a capa. Use ↑/↓ ou “Tornar capa” para reordenar.</p>
+          <div className="space-y-2">
+            {form.fotos.map((foto, i) => (
+              <div key={i} className="flex items-center gap-2">
+                {foto.trim() && urlFotoValida(foto)
+                  ? <img src={foto.trim()} alt="" className="h-12 w-12 shrink-0 rounded-[var(--radius-lg)] object-cover" />
+                  : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-accent-sand text-xs text-muted">Foto {i + 1}</span>}
+                <input aria-label={`URL da foto ${i + 1}`} value={foto} onChange={(e) => atualizarFoto(i, e.target.value)} className={INPUT} placeholder="https://…" />
+                {i === 0
+                  ? <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">Capa</span>
+                  : <button type="button" onClick={() => capaFoto(i)} className={`${BTN_GHOST} shrink-0`}>Tornar capa</button>}
+                <button type="button" aria-label={`Subir foto ${i + 1}`} disabled={i === 0} onClick={() => moverFoto(i, -1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40`}>↑</button>
+                <button type="button" aria-label={`Descer foto ${i + 1}`} disabled={i === form.fotos.length - 1} onClick={() => moverFoto(i, 1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40`}>↓</button>
+                <button type="button" aria-label={`Remover foto ${i + 1}`} onClick={() => removerFoto(i)} className={`${BTN_DANGER} shrink-0`}>✕</button>
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={() => setForm((p) => ({ ...p, fotos: [...p.fotos, ''] }))} className={`${BTN_GHOST} mt-2`}>+ Adicionar foto</button>
+        </div>
         <Field label="Tipo de movimento">
           <select name="movement" value={form.movement} onChange={set} className={INPUT}>
             <option value="">Não informado</option>
