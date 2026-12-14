@@ -3,15 +3,18 @@
 
 import { query, getClient } from '../db/pool.js';
 
+const WATCH_SELECT = `SELECT w.*, br.id AS b_id, br.name AS b_name, br.slug AS b_slug, br.logo_url AS b_logo_url
+  FROM watches w LEFT JOIN brands br ON br.id = w.brand_id`;
+
 /** Retorna todo o catálogo */
 export async function getAllWatches() {
-  const { rows } = await query('SELECT * FROM watches ORDER BY featured DESC, created_at');
+  const { rows } = await query(`${WATCH_SELECT} ORDER BY w.featured DESC, w.created_at`);
   return rows.map(mapWatch);
 }
 
 /** Busca relógio por ID */
 export async function getWatchById(id) {
-  const { rows } = await query('SELECT * FROM watches WHERE id = $1', [id]);
+  const { rows } = await query(`${WATCH_SELECT} WHERE w.id = $1`, [id]);
   return rows[0] ? mapWatch(rows[0]) : null;
 }
 
@@ -80,6 +83,9 @@ export function mapWatch(row) {
     stock: row.stock,
     featured: row.featured,
     description: row.description ?? null,
-    movement: row.movement ?? null
+    movement: row.movement ?? null,
+    brandId: row.brand_id ?? null,
+    model: row.model ?? null,
+    brand: row.b_id ? { id: row.b_id, name: row.b_name, slug: row.b_slug, logoUrl: row.b_logo_url ?? null } : null
   };
 }

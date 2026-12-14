@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "migrate": "node scripts/migrate.js"
+    "migrate": "node scripts/migrate.js",
+    "seed-brands": "node scripts/seed-brands.js"
   },
   "engines": {
     "node": ">=20.0.0"
