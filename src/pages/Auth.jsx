@@ -3,9 +3,9 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { supabase, traduzErro } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 
-const inputClass = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
+const inputClass = 'w-full px-4 py-3 rounded-[var(--radius-lg)] border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
 const labelClass = 'block text-sm font-medium text-fg mb-1';
-const buttonClass = 'w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]';
+const buttonClass = 'w-full py-3 bg-primary text-primary-foreground font-semibold rounded-[var(--radius-xl)] hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]';
 const linkClass = 'text-primary hover:underline';
 
 /** Estrutura comum das páginas de autenticação. */
@@ -26,7 +26,7 @@ function Notice({ kind = 'error', children }) {
   return (
     <p
       role={success ? 'status' : 'alert'}
-      className={`mb-4 px-4 py-3 rounded-lg text-sm ${success
+      className={`mb-4 px-4 py-3 rounded-[var(--radius-lg)] text-sm ${success
         ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
         : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'}`}
     >
@@ -107,7 +107,7 @@ export function Login() {
         <Field id="password" label="Senha" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <button type="submit" disabled={busy} className={buttonClass}>{busy ? 'Entrando...' : 'Entrar'}</button>
       </form>
-      <button type="button" onClick={google} className="w-full mt-3 py-3 border border-border text-fg font-medium rounded-xl hover:bg-primary/10 transition-colors">
+      <button type="button" onClick={google} className="w-full mt-3 py-3 border border-border text-fg font-medium rounded-[var(--radius-xl)] hover:bg-primary/10 transition-colors">
         Continuar com Google
       </button>
       <p className="mt-6 text-sm text-muted">
