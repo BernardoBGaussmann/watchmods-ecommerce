@@ -8,6 +8,7 @@ import { pedidoResponseSchema } from '../schemas/pedidos.js';
 import { fingerprint, hashToken, newAccessToken, canAccess, mesmoPayload, getOrder, STATUS_INICIAL } from '../services/orders.js';
 import { transicao, transitionStatus, listAudit } from '../services/admin.js';
 import { createWatch, updateWatch, adjustStock } from '../services/catalogAdmin.js';
+import { relogioCreateSchema, relogioPatchSchema, relogioEnvelopeSchema } from '../schemas/admin.js';
 
 test('pix: total é o preço base, sem juros (lógica no service)', () => {
   // No service: metodo === 'pix' => total = subtotal (sem chamar calculateTotalWithInstallments)
@@ -232,7 +233,7 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
       state.relogio = {
         id: params[0], name: params[1], description: params[2], price_cents: params[3],
         image_url: params[4], case_size: params[5], stock: params[6],
-        featured: params[7], active: true, updated_at: 'agora'
+        featured: params[7], movement: params[8] ?? null, active: true, updated_at: 'agora'
       };
       return { rows: [{ ...state.relogio }] };
     }
@@ -481,7 +482,46 @@ test('criar relógio valida campos e audita', async () => {
 
   assert.equal(ok.active, true);
   assert.equal(ok.priceCents, 10000);
+  assert.equal(ok.movement, null);
   assert.equal(db.state.auditoria[0].action, 'relogio.criar');
+});
+
+test('criar relógio persiste movement aparado e vazio vira null', async () => {
+  const base = {
+    name: 'Novo', priceCents: 10000, caseSize: '40mm',
+    imageUrl: 'https://exemplo.com/relogio.png', stock: 2, featured: false
+  };
+  const db1 = fakeDb();
+  const com = await createWatch({ ...base, movement: '  Automático  ' }, {}, { db: db1 });
+  assert.equal(com.movement, 'Automático');
+  assert.equal(db1.state.relogio.movement, 'Automático');
+
+  const db2 = fakeDb();
+  const vazio = await createWatch({ ...base, movement: '   ' }, {}, { db: db2 });
+  assert.equal(vazio.movement, null);
+
+  await rejeita(createWatch({ ...base, movement: 'x'.repeat(61) }, {}, { db: fakeDb() }), 400, /Movimento/);
+});
+
+test('update de movement: define, limpa com null e vazia, sem movement preserva', async () => {
+  const db = fakeDb({ relogio: { id: 'w1', name: 'Antigo', price_cents: 100, stock: 2, movement: 'Quartzo' } });
+
+  assert.equal((await updateWatch('w1', { name: 'Novo' }, {}, { db })).movement, 'Quartzo');
+  assert.equal((await updateWatch('w1', { movement: ' Automático ' }, {}, { db })).movement, 'Automático');
+  assert.equal((await updateWatch('w1', { movement: null }, {}, { db })).movement, null);
+  assert.equal(db.state.relogio.movement, null);
+  assert.equal((await updateWatch('w1', { movement: 'Quartzo' }, {}, { db })).movement, 'Quartzo');
+  assert.equal((await updateWatch('w1', { movement: '' }, {}, { db })).movement, null);
+});
+
+test('schemas admin aceitam movement opcional string|null nos create/patch/list', () => {
+  const movimento = { type: ['string', 'null'], maxLength: 60 };
+  assert.deepEqual(relogioCreateSchema.properties.movement, movimento);
+  assert.deepEqual(relogioPatchSchema.properties.movement, movimento);
+  assert.deepEqual(
+    relogioEnvelopeSchema.properties.relogio.properties.movement,
+    { type: ['string', 'null'] }
+  );
 });
 
 test('update desativa com soft delete e guarda antes/depois', async () => {
