@@ -70,7 +70,7 @@ export default function OrderDetail({ order, error, onAction }) {
       {order.historico?.length ? (
         <ul className="space-y-2 text-sm text-muted">
           {order.historico.map((h, index) => (
-            <li key={index} className="rounded-lg bg-bg p-3">
+            <li key={index} className="rounded-[var(--radius-lg)] bg-bg p-3">
               <p>
                 {h.de ? <StatusBadge status={h.de} /> : '—'} → <StatusBadge status={h.para} />
                 <span className="ml-2">{fmtDate(h.criadoEm)}</span>
