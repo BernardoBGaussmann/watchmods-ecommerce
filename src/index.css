@@ -100,11 +100,11 @@
   --grid-gap: 1.5rem;   /* 24px desktop */
   --grid-gap-mobile: 1rem; /* 16px mobile */
 
-  /* Border radius */
-  --radius-sm: 0.25rem;   /* 4px */
-  --radius-md: 0.5rem;    /* 8px */
-  --radius-lg: 0.75rem;   /* 12px */
-  --radius-xl: 1rem;      /* 16px */
+  /* Border radius (reduzidos 15% para identidade visual mais sóbria) */
+  --radius-sm: 0.2125rem;   /* 3.4px (era 4px) */
+  --radius-md: 0.425rem;    /* 6.8px (era 8px) */
+  --radius-lg: 0.6375rem;   /* 10.2px (era 12px) */
+  --radius-xl: 0.85rem;     /* 13.6px (era 16px) */
   --radius-full: 9999px;
 
   /* Shadows */
