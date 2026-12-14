@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch } from '../../api.js';
 import { formatPrice } from '../../data/watches';
+import { precoReaisToCents, aplicarMascaraPreco } from '../../utils/precoReais.js';
 import Modal from '../../components/admin/Modal';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
 
@@ -20,12 +21,13 @@ function WatchFormModal({ watch, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
     name: watch.name ?? '',
     description: watch.description ?? '',
-    priceCents: watch.priceCents ?? watch.price ?? '',
+    price: watch.priceCents != null ? formatPrice(watch.priceCents) : (watch.price != null ? formatPrice(watch.price) : ''),
     caseSize: watch.caseSize ?? '',
     imageUrl: watch.imageUrl ?? '',
     stock: watch.stock ?? 0,
     featured: Boolean(watch.featured),
-    active: watch.active !== false
+    active: watch.active !== false,
+    movement: watch.movement ?? ''
   }));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -33,15 +35,19 @@ function WatchFormModal({ watch, onClose, onSaved }) {
 
   const set = (event) => {
     const { name, value, type, checked } = event.target;
-    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    if (name === 'price') {
+      setForm((prev) => ({ ...prev, [name]: aplicarMascaraPreco(value) }));
+    } else {
+      setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    }
   };
 
   const submit = async (event) => {
     event.preventDefault();
-    const priceCents = Number(form.priceCents);
+    const priceCents = precoReaisToCents(form.price);
     const stock = Number(form.stock);
     if (!form.name.trim() || !form.caseSize.trim() || !form.imageUrl.trim()) { setError('Preencha nome, caixa e URL da imagem.'); return; }
-    if (!Number.isInteger(priceCents) || priceCents <= 0) { setError('Preço em centavos deve ser inteiro > 0.'); return; }
+    if (priceCents === null || priceCents <= 0) { setError('Informe um preço válido em reais (ex.: 7.000,00).'); return; }
     if (create && (!Number.isInteger(stock) || stock < 0)) { setError('Estoque deve ser inteiro ≥ 0.'); return; }
 
     const body = {
@@ -50,7 +56,8 @@ function WatchFormModal({ watch, onClose, onSaved }) {
       priceCents,
       caseSize: form.caseSize.trim(),
       imageUrl: form.imageUrl.trim(),
-      featured: form.featured
+      featured: form.featured,
+      movement: form.movement || null
     };
     if (create) body.stock = stock;
     else body.active = form.active;
@@ -74,11 +81,33 @@ function WatchFormModal({ watch, onClose, onSaved }) {
         <Field label="Nome *"><input name="name" value={form.name} onChange={set} className={INPUT} required /></Field>
         <Field label="Descrição"><textarea name="description" value={form.description} onChange={set} rows={2} className={INPUT} /></Field>
         <div className={create ? 'grid grid-cols-2 gap-3' : ''}>
-          <Field label="Preço (centavos) *"><input name="priceCents" type="number" min="1" value={form.priceCents} onChange={set} className={INPUT} required /></Field>
+          <Field label="Preço (R$) *">
+            <input
+              name="price"
+              type="text"
+              inputMode="decimal"
+              value={form.price}
+              onChange={set}
+              className={INPUT}
+              required
+              placeholder="0,00"
+              aria-describedby="price-hint"
+            />
+            <p id="price-hint" className="mt-1 text-xs text-muted">Formato: 7.000,00</p>
+          </Field>
           {create && <Field label="Estoque *"><input name="stock" type="number" min="0" value={form.stock} onChange={set} className={INPUT} required /></Field>}
         </div>
         <Field label="Caixa *"><input name="caseSize" value={form.caseSize} onChange={set} className={INPUT} required /></Field>
         <Field label="URL da imagem *"><input name="imageUrl" value={form.imageUrl} onChange={set} className={INPUT} required /></Field>
+        <Field label="Tipo de movimento">
+          <select name="movement" value={form.movement} onChange={set} className={INPUT}>
+            <option value="">Não informado</option>
+            <option value="Automático">Automático</option>
+            <option value="Quartzo">Quartzo</option>
+            <option value="Corda Manual">Corda Manual</option>
+            <option value="Meca-Quartz">Meca-Quartz</option>
+          </select>
+        </Field>
         <label className="flex items-center gap-2 text-sm text-fg">
           <input type="checkbox" name="featured" checked={form.featured} onChange={set} /> Destaque na vitrine
         </label>
