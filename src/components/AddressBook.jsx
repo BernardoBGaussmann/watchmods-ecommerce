@@ -3,7 +3,7 @@ import { listAddresses, saveAddress, removeAddress, setPrincipalAddress, forgetL
 
 const EMPTY = { label: '', cep: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '' };
 const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
-const inputClass = 'w-full px-3 py-2 rounded-lg border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent';
+const inputClass = 'w-full px-3 py-2 rounded-[var(--radius-lg)] border border-border bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent';
 
 /** Formulário de criação/edição de um endereço. */
 function AddressForm({ address, onDone, onCancel }) {
@@ -31,7 +31,7 @@ function AddressForm({ address, onDone, onCancel }) {
   };
 
   return (
-    <form onSubmit={submit} className="mt-4 p-4 rounded-xl border border-border bg-bg">
+    <form onSubmit={submit} className="mt-4 p-4 rounded-[var(--radius-xl)] border border-border bg-bg">
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="sm:col-span-2">
           <label htmlFor="address-label" className="block text-sm text-fg mb-1">Identificação (opcional)</label>
@@ -73,8 +73,8 @@ function AddressForm({ address, onDone, onCancel }) {
       {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <div className="mt-4 flex gap-2">
-        <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Salvar endereço</button>
-        <button type="button" onClick={onCancel} className="px-4 py-2 text-sm text-fg border border-border rounded-lg hover:bg-border dark:hover:bg-card cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Cancelar</button>
+        <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Salvar endereço</button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 text-sm text-fg border border-border rounded-[var(--radius-lg)] hover:bg-border dark:hover:bg-card cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Cancelar</button>
       </div>
     </form>
   );
@@ -106,11 +106,11 @@ function AddressBook() {
   };
 
   return (
-    <div className="bg-card rounded-2xl border border-border p-6 mb-8">
+    <div className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h2 className="text-xl font-semibold text-fg">Meus endereços</h2>
         {!editing && (
-          <button type="button" onClick={() => setEditing({})} className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
+          <button type="button" onClick={() => setEditing({})} className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
             Adicionar endereço
           </button>
         )}
@@ -126,12 +126,12 @@ function AddressBook() {
       {addresses.length > 0 && (
         <ul className="space-y-3">
           {addresses.map((address) => (
-            <li key={address.id} className="p-4 rounded-xl border border-border">
+            <li key={address.id} className="p-4 rounded-[var(--radius-xl)] border border-border">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium text-fg">
                     {address.label || 'Endereço'}
-                    {address.principal && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-accent-sand text-accent-sand-foreground">Principal</span>}
+                    {address.principal && <span className="ml-2 text-xs px-2 py-0.5 rounded-[var(--radius-full)] bg-accent-sand text-accent-sand-foreground">Principal</span>}
                   </p>
                   <p className="text-sm text-muted">
                     {address.street}, {address.number}{address.complement ? ` - ${address.complement}` : ''}
