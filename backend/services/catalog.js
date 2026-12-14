@@ -2,6 +2,7 @@
 // Catálogo via PostgreSQL (Supabase)
 
 import { query, getClient } from '../db/pool.js';
+import { listarImages, resolverImages } from './watchImages.js';
 
 const WATCH_SELECT = `SELECT w.*, br.id AS b_id, br.name AS b_name, br.slug AS b_slug, br.logo_url AS b_logo_url
   FROM watches w LEFT JOIN brands br ON br.id = w.brand_id`;
@@ -9,13 +10,16 @@ const WATCH_SELECT = `SELECT w.*, br.id AS b_id, br.name AS b_name, br.slug AS b
 /** Retorna todo o catálogo */
 export async function getAllWatches() {
   const { rows } = await query(`${WATCH_SELECT} ORDER BY w.featured DESC, w.created_at`);
-  return rows.map(mapWatch);
+  const imagens = await listarImages(query, rows.map((r) => r.id));
+  return rows.map((r) => mapWatch(r, imagens.get(r.id)));
 }
 
 /** Busca relógio por ID */
 export async function getWatchById(id) {
   const { rows } = await query(`${WATCH_SELECT} WHERE w.id = $1`, [id]);
-  return rows[0] ? mapWatch(rows[0]) : null;
+  if (!rows[0]) return null;
+  const imagens = await listarImages(query, [rows[0].id]);
+  return mapWatch(rows[0], imagens.get(rows[0].id));
 }
 
 /**
@@ -73,13 +77,15 @@ export async function decrementStock(watchesMap, client = null) {
   }
 }
 
-export function mapWatch(row) {
+export function mapWatch(row, images) {
+  const lista = resolverImages(row, images);
   return {
     id: row.id,
     name: row.name,
     caseSize: row.case_size,
     price: row.price_cents,
-    imageUrl: row.image_url,
+    imageUrl: lista[0] ?? row.image_url,
+    images: lista,
     stock: row.stock,
     featured: row.featured,
     description: row.description ?? null,
