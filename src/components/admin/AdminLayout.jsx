@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 
 const link = ({ isActive }) =>
-  `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-primary text-primary-foreground' : 'text-fg hover:bg-primary/10'}`;
+  `px-4 py-2 rounded-[var(--radius-lg)] text-sm font-medium transition-colors ${isActive ? 'bg-primary text-primary-foreground' : 'text-fg hover:bg-primary/10'}`;
 
 /** Casca do painel: título + abas Visão geral, Pedidos, Relógios e Auditoria. */
 export default function AdminLayout() {
