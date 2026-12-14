@@ -23,15 +23,30 @@ describe('precoReaisToCents', () => {
 
 describe('aplicarMascaraPreco', () => {
   it.each([
-    ['7000', 7000],
-    ['7000,5', 7000.5],
-    ['7.000,00', 7000],
-  ])('formata %j como moeda', (entrada, valor) => {
-    expect(aplicarMascaraPreco(entrada)).toBe(brl(valor));
+    ['7000', '7.000'],
+    ['7000,5', '7.000,5'],
+    ['7000.50', '7.000,50'],
+    ['7.000,00', '7.000,00'],
+    [`R$ ${brl(7000)}`, '7.000,00'],
+  ])('formata %j sem forçar centavos', (entrada, esperado) => {
+    expect(aplicarMascaraPreco(entrada)).toBe(esperado);
   });
 
-  it.each(['7000,', '7000.'])('trata terminação incompleta %j como inteiro', (entrada) => {
-    expect(aplicarMascaraPreco(entrada)).toBe(brl(7000));
+  it.each([['7000,', '7.000,'], ['7000.', '7.000']])(
+    'preserva terminação incompleta %j',
+    (entrada, esperado) => {
+      expect(aplicarMascaraPreco(entrada)).toBe(esperado);
+    }
+  );
+
+  it('não apaga o campo ao digitar número sequencialmente', () => {
+    let texto = '';
+    for (const tecla of '7000,50') {
+      texto = aplicarMascaraPreco(texto + tecla);
+      expect(texto).not.toBe('');
+    }
+    expect(texto).toBe('7.000,50');
+    expect(precoReaisToCents(texto)).toBe(700050);
   });
 
   it('mantém vazio para entrada vazia', () => {

@@ -1,5 +1,3 @@
-const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-
 // "7.000" / "7.000.000" -> só dígitos; os grupos depois do 1º têm 3 dígitos
 function milharValido(parte) {
   const grupos = parte.split('.');
@@ -37,9 +35,31 @@ export function precoReaisToCents(texto) {
   return centavos > 0 ? centavos : null;
 }
 
+const INTEIRO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+function formatarInteiro(digitos) {
+  return INTEIRO.format(Number(digitos.replace(/^0+(?=\d)/, '') || '0'));
+}
+
+// Máscara ao vivo para digitação sequencial (anexando ao final): formata só o
+// que já foi digitado, sem forçar ",00" no meio — senão o próximo dígito cai
+// depois da vírgula formatada e a máscara apagaria o campo.
 export function aplicarMascaraPreco(textoDigitado) {
-  const s = String(textoDigitado ?? '').replace(/[^0-9.,]/g, '').replace(/[.,]+$/, '');
+  const s = String(textoDigitado ?? '').replace(/[^0-9.,]/g, '');
   if (!s) return '';
-  const centavos = paraCentavos(s);
-  return centavos == null ? '' : BRL.format(centavos / 100);
+
+   if (s.includes(',')) {
+    const i = s.indexOf(',');
+    const inteiros = s.slice(0, i).replaceAll('.', '').replace(/\D/g, '');
+    const decimais = s.slice(i + 1).replace(/\D/g, '').slice(0, 2);
+    return `${formatarInteiro(inteiros)},${decimais}`;
+  }
+  if (s.includes('.')) {
+    if (s.endsWith('.')) return formatarInteiro(s.replaceAll('.', ''));
+    const grupos = s.split('.');
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo.length <= 2) return `${formatarInteiro(grupos.slice(0, -1).join(''))},${ultimo}`;
+    return formatarInteiro(s.replaceAll('.', ''));
+  }
+  return formatarInteiro(s);
 }
