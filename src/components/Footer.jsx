@@ -84,14 +84,14 @@ function Footer() {
               <span className="text-sm text-muted">Formas de pagamento:</span>
               <div className="flex items-center gap-2">
                 {/* Pix */}
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-accent-sand rounded-full text-xs font-medium text-fg">
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-accent-sand rounded-[var(--radius-full)] text-xs font-medium text-fg">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
                   </svg>
                   Pix
                 </span>
                 {/* Cartão */}
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-accent-sand rounded-full text-xs font-medium text-fg">
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-accent-sand rounded-[var(--radius-full)] text-xs font-medium text-fg">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/>
                   </svg>
