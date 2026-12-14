@@ -66,7 +66,7 @@ function Header({ cartCount = 0 }) {
             {/* Toggle Tema - Sol/Lua */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg text-fg hover:bg-accent-sand transition-colors cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
+              className="p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand transition-colors cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
               aria-label={isDarkMode ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
               title={isDarkMode ? 'Modo claro' : 'Modo escuro'}
             >
@@ -94,12 +94,12 @@ function Header({ cartCount = 0 }) {
             )}
             
             {/* Carrinho - SVG com tamanho fixo */}
-            <Link to="/carrinho" className="relative text-fg hover:text-gold transition-colors p-2 rounded-lg hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
+            <Link to="/carrinho" className="relative text-fg hover:text-gold transition-colors p-2 rounded-[var(--radius-lg)] hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
               <svg className="w-6 h-6 shrink-0" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H5a2 2 0 00-2 2v7a2 2 0 002 2h2m4 0h10a2 2 0 002-2v-7a2 2 0 00-2-2H9a2 2 0 00-2 2v7a2 2 0 002 2h2m7-7a2 2 0 114 0 2 2 0 01-4 0z" />
               </svg>
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-[var(--radius-full)] flex items-center justify-center">
                   {cartCount > 9 ? '9+' : cartCount}
                 </span>
               )}
@@ -107,7 +107,7 @@ function Header({ cartCount = 0 }) {
           </div>
 
           {/* Mobile Hamburger */}
-          <button className="md:hidden p-2 rounded-lg text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]" onClick={toggleMobileMenu} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}>
+          <button className="md:hidden p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]" onClick={toggleMobileMenu} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}>
             {isMobileMenuOpen ? <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg> : <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>}
           </button>
         </div>
@@ -115,26 +115,26 @@ function Header({ cartCount = 0 }) {
         {/* Mobile Menu */}
         <div id="mobile-menu" className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`} role="navigation">
           <div className="py-4 space-y-2 border-t border-border">
-            <Link to="/" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>Início</Link>
-            <Link to="/relogios" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>Relógios</Link>
+            <Link to="/" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Início</Link>
+            <Link to="/relogios" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Relógios</Link>
             <hr className="my-3 border-border" />
-            <Link to="/carrinho" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg flex items-center justify-between" onClick={closeMobileMenu}>
-              Carrinho {cartCount > 0 && <span className="bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{cartCount > 9 ? '9+' : cartCount}</span>}
+            <Link to="/carrinho" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] flex items-center justify-between" onClick={closeMobileMenu}>
+              Carrinho {cartCount > 0 && <span className="bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-[var(--radius-full)] flex items-center justify-center">{cartCount > 9 ? '9+' : cartCount}</span>}
             </Link>
-            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
+            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
               Contato
             </Link>
             {user ? (
               <>
-                <Link to="/minha-conta" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
+                <Link to="/minha-conta" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
                   Minha conta ({nome})
                 </Link>
-                <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
+                <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
                   Sair
                 </button>
               </>
             ) : (
-              <Link to="/entrar" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg" onClick={closeMobileMenu}>
+              <Link to="/entrar" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
                 Entrar
               </Link>
             )}
@@ -142,7 +142,7 @@ function Header({ cartCount = 0 }) {
             <hr className="my-3 border-border" />
             <button
               onClick={toggleTheme}
-              className="w-full flex items-center justify-between px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-lg cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
+              className="w-full flex items-center justify-between px-2 py-2 text-base font-medium text-fg hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
             >
               <span>{isDarkMode ? '☀️ Modo claro' : '🌙 Modo escuro'}</span>
             </button>
