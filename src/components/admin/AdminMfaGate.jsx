@@ -52,7 +52,7 @@ export default function AdminMfaGate({ mode, onDone }) {
 
   return (
     <section className="min-h-screen flex items-center justify-center bg-bg px-6 py-10">
-      <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6">
+      <div className="w-full max-w-md bg-card border border-border rounded-[var(--radius-2xl)] p-6">
         <h1 className="text-2xl font-bold text-fg mb-2">Verificação em 2 etapas</h1>
 
         {step === 'start' && (
@@ -68,10 +68,10 @@ export default function AdminMfaGate({ mode, onDone }) {
             <p className="text-sm text-muted">Abra o app autenticador e leia o QR code abaixo. Se preferir, digite a chave manualmente.</p>
             {qrUrl && (
               <div className="flex justify-center">
-                <img src={qrUrl} alt="QR code para configurar o app autenticador" width={220} height={220} className="rounded-lg bg-card p-2" />
+                <img src={qrUrl} alt="QR code para configurar o app autenticador" width={220} height={220} className="rounded-[var(--radius-lg)] bg-card p-2" />
               </div>
             )}
-            <div className="rounded-lg bg-bg p-3 text-sm">
+            <div className="rounded-[var(--radius-lg)] bg-bg p-3 text-sm">
               <p className="text-muted">Chave (se não usar QR):</p>
               <p className="font-mono break-all text-fg">{setup.secret}</p>
               <p className="mt-2 text-muted">Link otpauth:</p>
@@ -89,7 +89,7 @@ export default function AdminMfaGate({ mode, onDone }) {
         {step === 'recovery' && (
           <div className="space-y-4">
             <p className="text-sm text-muted">MFA ativado. Guarde estes códigos de recuperação em local seguro. Cada um só pode ser usado uma vez.</p>
-            <div className="rounded-lg bg-bg p-3 font-mono text-sm text-fg grid grid-cols-2 gap-2">
+            <div className="rounded-[var(--radius-lg)] bg-bg p-3 font-mono text-sm text-fg grid grid-cols-2 gap-2">
               {(recoveryCodes || []).map((c) => <span key={c}>{c}</span>)}
             </div>
             <button type="button" onClick={onDone} className={BTN_PRIMARY}>Concluir</button>
