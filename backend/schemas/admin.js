@@ -197,7 +197,8 @@ const relogioProps = {
   caseSize: { type: 'string', minLength: 1, maxLength: 20 },
   imageUrl: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 },
   stock: { type: 'integer', minimum: 0, maximum: 1000000 },
-  featured: { type: 'boolean' }
+  featured: { type: 'boolean' },
+  movement: { type: ['string', 'null'], maxLength: 60 }
 };
 
 export const relogioCreateSchema = {
@@ -251,7 +252,7 @@ const relogioSchema = {
     stock: { type: 'integer' },
     featured: { type: 'boolean' },
     active: { type: 'boolean' },
-    movement: { type: 'string' },
+    movement: { type: ['string', 'null'] },
     updatedAt: { type: 'string' }
   }
 };

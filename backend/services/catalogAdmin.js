@@ -8,19 +8,22 @@ import { erro, motivoValido, writeAudit } from './admin.js';
 const CAMPOS = {
   name: 'name', description: 'description', priceCents: 'price_cents',
   caseSize: 'case_size', imageUrl: 'image_url', stock: 'stock',
-  featured: 'featured', active: 'active'
+  featured: 'featured', movement: 'movement', active: 'active'
 };
 
 const mapRelogio = (r) => ({
   id: r.id, name: r.name, description: r.description, caseSize: r.case_size,
   priceCents: r.price_cents, imageUrl: r.image_url, stock: r.stock,
-  featured: r.featured, active: r.active, updatedAt: r.updated_at
+  featured: r.featured, movement: r.movement ?? null, active: r.active, updatedAt: r.updated_at
 });
 
 const mapMovimento = (r) => ({
   id: r.id, watchId: r.watch_id, delta: r.delta, motivo: r.motivo,
   adminUserId: r.admin_user_id, criadoEm: r.created_at
 });
+
+/** Movimento vazio/null vira null; senão o texto aparado. */
+const normalizarMovement = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 /** Validação compartilhada por create (completo) e update (parcial). */
 export function validarRelogio(dados, parcial = false) {
@@ -41,6 +44,9 @@ export function validarRelogio(dados, parcial = false) {
       if (!['https:', 'data:'].includes(url.protocol)) erros.push('imageUrl deve ser https:// ou data:image');
     } catch { erros.push('imageUrl inválida'); }
   }
+  if (dados.movement !== undefined && dados.movement !== null &&
+      (typeof dados.movement !== 'string' || dados.movement.trim().length > 60))
+    erros.push('Movimento inválido (máx. 60 caracteres)');
   for (const k of ['featured', 'active'])
     if (k in dados && typeof dados[k] !== 'boolean') erros.push(`${k} deve ser boolean`);
 
@@ -58,10 +64,11 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
 
   return withTx(async (exec) => {
     const { rows: [relogio] } = await exec.query(
-      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, stock, featured)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, stock, featured, movement)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
       [id, dados.name.trim(), dados.description ?? null, dados.priceCents,
-        dados.imageUrl.trim(), dados.caseSize.trim(), dados.stock, dados.featured]
+        dados.imageUrl.trim(), dados.caseSize.trim(), dados.stock, dados.featured,
+        normalizarMovement(dados.movement)]
     );
     // Buscar email do admin
     let adminEmail = null;
@@ -88,7 +95,8 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
     if (!antes) throw erro(404, 'Relógio não encontrado');
 
     const sets = campos.map((k, i) => `${CAMPOS[k]} = $${i + 2}`);
-    const valores = campos.map(k => typeof dados[k] === 'string' ? dados[k].trim() : dados[k]);
+    const valores = campos.map(k => k === 'movement' ? normalizarMovement(dados[k])
+      : typeof dados[k] === 'string' ? dados[k].trim() : dados[k]);
     const { rows: [depois] } = await exec.query(
       `UPDATE watches SET ${sets.join(', ')}, updated_at = now() WHERE id = $1 RETURNING *`,
       [id, ...valores]
