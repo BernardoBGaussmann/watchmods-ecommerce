@@ -17,6 +17,16 @@ async function getApp() {
 
 export default async function handler(req, res) {
   const app = await getApp();
+  // A Vercel injeta o catch-all como ?path=... na URL. Sem remover, a validação
+  // das rotas (additionalProperties:false) rejeita qualquer rota com querystring
+  // validada, como GET /pedidos/:id ("Campo não permitido: path").
+  if (req.url) {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.searchParams.has('path')) {
+      url.searchParams.delete('path');
+      req.url = `${url.pathname}${url.search}`;
+    }
+  }
   // Vercel passes Node-like req/res; Fastify's emit('request') expects them
   app.server.emit('request', req, res);
 }
