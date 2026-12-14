@@ -105,6 +105,7 @@
   --radius-md: 0.425rem;    /* 6.8px (era 8px) */
   --radius-lg: 0.6375rem;   /* 10.2px (era 12px) */
   --radius-xl: 0.85rem;     /* 13.6px (era 16px) */
+  --radius-2xl: 1.275rem;   /* 20.4px (era 24px) */
   --radius-full: 9999px;
 
   /* Shadows */
