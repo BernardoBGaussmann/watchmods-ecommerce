@@ -50,7 +50,7 @@ function Checkout({ cart, onClearCart }) {
   const [errors, setErrors] = useState({});
 
   // Classes reutilizáveis para inputs
-  const inputClass = 'w-full px-4 py-3 rounded-lg border bg-card bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
+  const inputClass = 'w-full px-4 py-3 rounded-[var(--radius-lg)] border bg-card bg-card text-fg focus:ring-2 focus:ring-gold focus:border-transparent transition-colors';
   const errorClass = 'border-destructive/40';
   const normalClass = 'border-border';
 
@@ -199,7 +199,7 @@ function Checkout({ cart, onClearCart }) {
           <p className="text-6xl mb-4">🛒</p>
           <h1 className="text-3xl font-bold text-fg mb-4">Nenhum item para finalizar</h1>
           <p className="text-muted mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">← Voltar para a vitrine</Link>
+          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">← Voltar para a vitrine</Link>
         </div>
       </section>
     );
@@ -221,14 +221,14 @@ function Checkout({ cart, onClearCart }) {
           <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-8">
             {/* Avisos do carrinho sincronizado */}
             {hasUnavailable && (
-              <div className="bg-destructive/10 border border-destructive/40 rounded-xl p-4 mb-6" role="alert">
+              <div className="bg-destructive/10 border border-destructive/40 rounded-[var(--radius-xl)] p-4 mb-6" role="alert">
                 <p className="text-destructive font-medium">
                   Há itens indisponíveis no carrinho. <Link to="/carrinho" className="underline">Volte ao carrinho</Link> e remova-os para finalizar.
                 </p>
               </div>
             )}
             {cart.some((item) => item.priceChangedFrom) && (
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6" role="status">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-[var(--radius-xl)] p-4 mb-6" role="status">
                 <p className="text-yellow-800 dark:text-yellow-200 font-medium">
                   O preço de um item foi atualizado. O resumo ao lado já usa o valor atual.
                 </p>
@@ -237,13 +237,13 @@ function Checkout({ cart, onClearCart }) {
 
             {/* Erro de submissão (ex: estoque insuficiente) */}
             {submitError && (
-              <div className="bg-destructive/10 border border-destructive/40 rounded-xl p-4 mb-6" role="alert">
+              <div className="bg-destructive/10 border border-destructive/40 rounded-[var(--radius-xl)] p-4 mb-6" role="alert">
                 <p className="text-destructive font-medium">{submitError}</p>
               </div>
             )}
 
             {/* Dados Pessoais */}
-            <fieldset className="bg-card rounded-2xl border border-border p-6">
+            <fieldset className="bg-card rounded-[var(--radius-2xl)] border border-border p-6">
               <legend className="text-xl font-semibold text-fg mb-6">Dados Pessoais</legend>
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="sm:col-span-2">
@@ -265,7 +265,7 @@ function Checkout({ cart, onClearCart }) {
             </fieldset>
 
             {/* Endereço */}
-            <fieldset className="bg-card rounded-2xl border border-border p-6">
+            <fieldset className="bg-card rounded-[var(--radius-2xl)] border border-border p-6">
               <legend className="text-xl font-semibold text-fg mb-6">Endereço de Entrega</legend>
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="relative">
@@ -329,14 +329,14 @@ function Checkout({ cart, onClearCart }) {
             </label>
 
             {/* Pagamento */}
-            <fieldset className="bg-card rounded-2xl border border-border p-6">
+            <fieldset className="bg-card rounded-[var(--radius-2xl)] border border-border p-6">
               <legend className="text-xl font-semibold text-fg mb-6">Forma de Pagamento</legend>
               <div className="grid sm:grid-cols-2 gap-4">
                 {['pix', 'credito'].map(method => (
-                  <label key={method} className={`relative cursor-pointer p-4 rounded-xl border-2 transition-colors ${formData.paymentMethod === method ? 'border-primary bg-primary/10' : 'border-border hover:border-primary'}`}>
+                  <label key={method} className={`relative cursor-pointer p-4 rounded-[var(--radius-xl)] border-2 transition-colors ${formData.paymentMethod === method ? 'border-primary bg-primary/10' : 'border-border hover:border-primary'}`}>
                     <input type="radio" name="paymentMethod" value={method} checked={formData.paymentMethod === method} onChange={handleChange} className="sr-only" />
                     <div className="flex items-center gap-4">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl ${method === 'pix' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-primary/10'}`}>
+                      <div className={`w-10 h-10 rounded-[var(--radius-lg)] flex items-center justify-center text-xl ${method === 'pix' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-primary/10'}`}>
                         {method === 'pix' ? '💚' : '💳'}
                       </div>
                       <div>
@@ -344,7 +344,7 @@ function Checkout({ cart, onClearCart }) {
                         <p className="text-sm text-muted">{method === 'pix' ? 'Simulação — nenhum pagamento é cobrado' : 'Simulação de parcelamento — 1x com 3,16% de juros'}</p>
                       </div>
                     </div>
-                    {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">✓</span>}
+                    {formData.paymentMethod === method && <span className="absolute top-2 right-2 w-5 h-5 bg-primary text-primary-foreground rounded-[var(--radius-full)] flex items-center justify-center text-xs">✓</span>}
                   </label>
                 ))}
               </div>
@@ -404,12 +404,12 @@ function Checkout({ cart, onClearCart }) {
 
           {/* Resumo do Pedido */}
           <aside className="lg:col-span-1">
-            <div className="bg-card rounded-2xl border border-border p-6 sticky top-24">
+            <div className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 sticky top-24">
               <h2 className="text-xl font-semibold text-fg mb-4">Resumo do Pedido</h2>
               <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
                 {cart.map(item => (
                   <div key={item.id} className="flex gap-3">
-                    <img src={item.imageUrl} alt={item.name} className="w-16 h-16 object-cover rounded-lg" />
+                    <img src={item.imageUrl} alt={item.name} className="w-16 h-16 object-cover rounded-[var(--radius-lg)]" />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-fg truncate">{item.name}</p>
                       <p className="text-sm text-muted">
