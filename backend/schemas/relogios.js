@@ -17,7 +17,8 @@ export const relogiosResponseSchema = {
           imageUrl: { type: 'string', format: 'uri' },
           stock: { type: 'integer', minimum: 0 },
           featured: { type: 'boolean' },
-          movement: { type: 'string' }
+          description: { type: ['string', 'null'] },
+          movement: { type: ['string', 'null'] }
         }
       }
     }
@@ -35,7 +36,8 @@ export const relogioResponseSchema = {
     imageUrl: { type: 'string', format: 'uri' },
     stock: { type: 'integer', minimum: 0 },
     featured: { type: 'boolean' },
-    movement: { type: 'string' }
+    description: { type: ['string', 'null'] },
+    movement: { type: ['string', 'null'] }
   },
   required: ['id', 'name', 'caseSize', 'price', 'imageUrl', 'stock', 'featured']
 };

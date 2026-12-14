@@ -70,7 +70,7 @@ export async function decrementStock(watchesMap, client = null) {
   }
 }
 
-function mapWatch(row) {
+export function mapWatch(row) {
   return {
     id: row.id,
     name: row.name,
@@ -79,6 +79,7 @@ function mapWatch(row) {
     imageUrl: row.image_url,
     stock: row.stock,
     featured: row.featured,
-    movement: 'Automático'
+    description: row.description ?? null,
+    movement: row.movement ?? null
   };
 }
