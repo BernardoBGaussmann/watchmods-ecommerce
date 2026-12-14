@@ -138,7 +138,7 @@ export default function AdminAudit() {
 
       {data && (
         <>
-          <ul className="divide-y divide-border rounded-2xl border border-border">
+          <ul className="divide-y divide-border rounded-[var(--radius-2xl)] border border-border">
             {eventos.map((evento) => {
               const { principal, detalhe, numero } = descreverEvento(evento);
               const idLabel = (evento.entityType === 'watch' || evento.action?.startsWith('relogio.')) ? 'Relógio' : 'Pedido';
