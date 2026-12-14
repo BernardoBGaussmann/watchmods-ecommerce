@@ -182,12 +182,12 @@ export default function AdminWatches() {
         <button onClick={() => setFormFor({})} className={BTN_PRIMARY}>Novo relógio</button>
       </div>
 
-      {notice && <p role="status" className="mb-4 rounded-lg bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
+      {notice && <p role="status" className="mb-4 rounded-[var(--radius-lg)] bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border">
+          <div className="overflow-x-auto rounded-[var(--radius-2xl)] border border-border">
             <table className="min-w-full text-sm">
               <thead className="bg-bg text-left text-muted">
                 <tr>
@@ -205,7 +205,7 @@ export default function AdminWatches() {
                     <td className="px-4 py-3">{formatPrice(Number(watch.priceCents ?? watch.price ?? 0))}</td>
                     <td className="px-4 py-3">{watch.stock}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${watch.active === false ? 'bg-border text-fg' : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>
+                      <span className={`inline-block px-2 py-0.5 rounded-[var(--radius-full)] text-xs font-medium ${watch.active === false ? 'bg-border text-fg' : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'}`}>
                         {watch.active === false ? 'Inativo' : 'Ativo'}
                       </span>
                     </td>
