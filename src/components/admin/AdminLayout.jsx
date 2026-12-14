@@ -13,6 +13,7 @@ export default function AdminLayout() {
           <NavLink to="/admin" end className={link}>Visão geral</NavLink>
           <NavLink to="/admin/pedidos" className={link}>Pedidos</NavLink>
           <NavLink to="/admin/relogios" className={link}>Relógios</NavLink>
+          <NavLink to="/admin/marcas" className={link}>Marcas</NavLink>
           <NavLink to="/admin/auditoria" className={link}>Auditoria</NavLink>
         </nav>
         <Outlet />
