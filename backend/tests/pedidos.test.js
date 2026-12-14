@@ -221,6 +221,8 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
     }
     if (s.startsWith('SELECT *, COUNT(*) OVER()::int AS total FROM admin_audit_log'))
       return { rows: state.auditoria.map(a => ({ ...a, total: state.auditoria.length })) };
+    if (s.startsWith('SELECT * FROM brands WHERE id = $1'))
+      return { rows: params[0] === 'marca-1' ? [{ id: 'marca-1', name: 'Rolex', slug: 'rolex', logo_url: null }] : [] };
     if (s.startsWith('SELECT * FROM watches WHERE id = $1 FOR UPDATE'))
       return { rows: state.relogio ? [{ ...state.relogio }] : [] };
     if (s.startsWith('UPDATE watches SET stock = stock + $2, updated_at = now() WHERE id = $1 AND stock + $2 >= 0 RETURNING *')) {
@@ -233,7 +235,8 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
       state.relogio = {
         id: params[0], name: params[1], description: params[2], price_cents: params[3],
         image_url: params[4], case_size: params[5], stock: params[6],
-        featured: params[7], movement: params[8] ?? null, active: true, updated_at: 'agora'
+        featured: params[7], movement: params[8] ?? null, brand_id: params[9] ?? null,
+        model: params[10] ?? null, active: true, updated_at: 'agora'
       };
       return { rows: [{ ...state.relogio }] };
     }
@@ -476,10 +479,11 @@ test('criar relógio valida campos e audita', async () => {
   }, {}, { db }), 400);
 
   const ok = await createWatch({
-    name: 'Novo', priceCents: 10000, caseSize: '40mm',
+    name: 'Novo', brandId: 'marca-1', model: 'Novo Modelo', priceCents: 10000, caseSize: '40mm',
     imageUrl: 'https://exemplo.com/relogio.png', stock: 2, featured: false
   }, { adminUserId: 'adm-1' }, { db });
 
+  assert.equal(ok.name, 'Rolex Novo Modelo');
   assert.equal(ok.active, true);
   assert.equal(ok.priceCents, 10000);
   assert.equal(ok.movement, null);
@@ -488,7 +492,7 @@ test('criar relógio valida campos e audita', async () => {
 
 test('criar relógio persiste movement aparado e vazio vira null', async () => {
   const base = {
-    name: 'Novo', priceCents: 10000, caseSize: '40mm',
+    name: 'Novo', brandId: 'marca-1', model: 'Novo Modelo', priceCents: 10000, caseSize: '40mm',
     imageUrl: 'https://exemplo.com/relogio.png', stock: 2, featured: false
   };
   const db1 = fakeDb();

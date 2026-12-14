@@ -18,7 +18,16 @@ export const relogiosResponseSchema = {
           stock: { type: 'integer', minimum: 0 },
           featured: { type: 'boolean' },
           description: { type: ['string', 'null'] },
-          movement: { type: ['string', 'null'] }
+          movement: { type: ['string', 'null'] },
+          brandId: { type: ['string', 'null'] },
+          model: { type: ['string', 'null'] },
+          brand: {
+            type: ['object', 'null'], additionalProperties: true,
+            properties: {
+              id: { type: 'string' }, name: { type: 'string' }, slug: { type: 'string' },
+              logoUrl: { type: ['string', 'null'] }
+            }
+          }
         }
       }
     }
@@ -37,7 +46,16 @@ export const relogioResponseSchema = {
     stock: { type: 'integer', minimum: 0 },
     featured: { type: 'boolean' },
     description: { type: ['string', 'null'] },
-    movement: { type: ['string', 'null'] }
+    movement: { type: ['string', 'null'] },
+    brandId: { type: ['string', 'null'] },
+    model: { type: ['string', 'null'] },
+    brand: {
+      type: ['object', 'null'], additionalProperties: true,
+      properties: {
+        id: { type: 'string' }, name: { type: 'string' }, slug: { type: 'string' },
+        logoUrl: { type: ['string', 'null'] }
+      }
+    }
   },
   required: ['id', 'name', 'caseSize', 'price', 'imageUrl', 'stock', 'featured']
 };
