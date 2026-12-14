@@ -82,13 +82,13 @@ export default function AdminOrders() {
         <button type="submit" className={BTN_PRIMARY}>Buscar</button>
       </form>
 
-      {notice && <p role="status" className="mb-4 rounded-lg bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
+      {notice && <p role="status" className="mb-4 rounded-[var(--radius-lg)] bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
       {!data && !error && <p className="text-muted">Carregando pedidos...</p>}
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border">
+          <div className="overflow-x-auto rounded-[var(--radius-2xl)] border border-border">
             <table className="min-w-full text-sm">
               <thead className="bg-bg text-left text-muted">
                 <tr>
