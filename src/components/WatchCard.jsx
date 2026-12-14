@@ -18,7 +18,7 @@ function WatchCard({ watch }) {
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block cursor-pointer">
-      <article className="group bg-card rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
+      <article className="group bg-card rounded-[var(--radius-2xl)] border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
       {/* Imagem do relógio - aspect-square object-cover */}
       <div className="aspect-square relative bg-bg overflow-hidden">
         <img
@@ -30,7 +30,7 @@ function WatchCard({ watch }) {
         {/* Badge fora de estoque */}
         {!inStock && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="px-3 py-1 bg-destructive text-destructive-foreground text-sm font-semibold rounded-lg">
+            <span className="px-3 py-1 bg-destructive text-destructive-foreground text-sm font-semibold rounded-[var(--radius-lg)]">
               Fora de estoque
             </span>
           </div>
@@ -38,7 +38,7 @@ function WatchCard({ watch }) {
         {/* Badge destaque */}
         {watch.featured && (
           <div className="absolute top-2 left-2">
-            <span className="px-2 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
+            <span className="px-2 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-[var(--radius-full)]">
               Destaque
             </span>
           </div>
