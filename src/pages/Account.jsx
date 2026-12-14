@@ -35,7 +35,7 @@ function Account() {
       <div className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold text-fg mb-8">Minha conta</h1>
 
-        <div className="bg-card rounded-2xl border border-border p-6 mb-8">
+        <div className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 mb-8">
           <p className="text-fg font-medium">{nome}</p>
           <p className="text-muted">{user.email}</p>
           <button onClick={() => signOut()} className="mt-4 text-sm text-primary hover:underline cursor-pointer">
@@ -56,7 +56,7 @@ function Account() {
         )}
 
         {orders?.length > 0 && (
-          <ul className="divide-y divide-border border border-border rounded-2xl">
+          <ul className="divide-y divide-border border border-border rounded-[var(--radius-2xl)]">
             {orders.map((order) => (
               <li key={order.pedidoId} className="flex flex-wrap items-center justify-between gap-2 p-4">
                 <div>
