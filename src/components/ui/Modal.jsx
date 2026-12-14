@@ -36,7 +36,7 @@ export function Modal({ isOpen, onClose, children, className = '' }) {
           type="button"
           onClick={onClose}
           aria-label="Fechar modal"
-          className="absolute top-3 right-3 z-10 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full bg-[var(--color-fg)]/10 hover:bg-[var(--color-fg)]/20 transition-colors"
+          className="absolute top-3 right-3 z-10 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[var(--radius-full)] bg-[var(--color-fg)]/10 hover:bg-[var(--color-fg)]/20 transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
