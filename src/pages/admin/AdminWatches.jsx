@@ -20,6 +20,29 @@ function Field({ label, children }) {
 
 /** Formulário de criação/edição; envia priceCents e active conforme o contrato. */
 function WatchFormModal({ watch, brands, onClose, onSaved }) {
+  // Labels pré-definidos por bloco (nenhum é obrigatório; vazios não são salvos/exibidos)
+  const SPEC_LABELS_POR_BLOCO = {
+    GERAL: ['marca', 'Linha', 'referencia', 'tamanho', 'Estilo', 'Função'],
+    CAIXA: ['Material da caixa', 'Espessura', 'Lug-to-lug', 'Largura entre alças', 'Luneta', 'Coroa', 'Fundo', 'Vidro', 'Resistência à água', 'Peso'],
+    PROCEDENCIA: ['Origem', 'Lançamento'],
+    MOVIMENTO: ['Movimento', 'Calibre', 'Reserva de marcha', 'Frequência', 'Rubis', 'Indicações'],
+    MOSTRADOR_E_PULSEIRA: ['Mostrador', 'Luminescência', 'Pulseira', 'Fecho'],
+  };
+
+  const BLOCOS = ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'];
+
+  // Inicializa specItems com labels pré-definidos ao criar; ao editar usa o que veio do banco
+  const initialSpecItems = watch.specItems?.length
+    ? watch.specItems.map(s => ({ ...s }))
+    : BLOCOS.flatMap((block, blockIdx) =>
+        SPEC_LABELS_POR_BLOCO[block].map((label, labelIdx) => ({
+          block,
+          label,
+          value: '',
+          position: blockIdx * 100 + labelIdx,
+        }))
+      );
+
   const [form, setForm] = useState(() => ({
     brandId: watch.brandId ?? '',
     model: watch.model || watch.name || '',
@@ -35,7 +58,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
     featured: Boolean(watch.featured),
     active: watch.active !== false,
     movement: watch.movement ?? '',
-    specItems: watch.specItems?.length ? watch.specItems.map(s => ({ ...s })) : []
+    specItems: initialSpecItems,
   }));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -59,8 +82,6 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
   const capaFoto = (i) => setForm((p) => ({ ...p, fotos: [p.fotos[i], ...p.fotos.filter((_, j) => j !== i)] }));
   const removerFoto = (i) => setForm((p) => ({ ...p, fotos: p.fotos.filter((_, j) => j !== i).length ? p.fotos.filter((_, j) => j !== i) : [''] }));
 
-  // specItems helpers
-  const BLOCOS = ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'];
   const atualizarSpec = (idx, field, value) => setForm((p) => ({
     ...p, specItems: p.specItems.map((s, i) => i === idx ? { ...s, [field]: value } : s)
   }));
