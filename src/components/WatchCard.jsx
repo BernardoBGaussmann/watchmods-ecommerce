@@ -64,6 +64,10 @@ function WatchCard({ watch }) {
         <h3 className="text-base font-semibold text-fg group-hover:text-primary transition-colors line-clamp-1">
           {watch.model || watch.name}
         </h3>
+        {/* Referência */}
+        {watch.reference && (
+          <p className="text-xs font-mono text-muted">Ref. {watch.reference}</p>
+        )}
 
         {/* Tamanho da caixa */}
         <div className="flex items-center gap-1.5 text-sm text-muted">
