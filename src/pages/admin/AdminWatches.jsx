@@ -215,7 +215,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
                 <h4 className="text-sm font-medium text-fg uppercase tracking-wide">{labelBloco}</h4>
                 <div className="space-y-1.5">
                   {items.map((item, idx) => (
-                    <div key={idx} className="grid grid-cols-[25%_50%_25%] gap-2 items-center min-w-0">
+                    <div key={idx} className="grid grid-cols-[25%_50%_25%] gap-x-1.5 gap-y-1.5 items-center min-w-0">
                       <input
                         aria-label={`Rótulo ${idx + 1}`}
                         value={item.label}
