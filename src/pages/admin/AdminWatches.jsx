@@ -126,7 +126,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={create ? 'Novo relógio' : 'Editar relógio'} onClose={onClose}>
+    <Modal title={create ? 'Novo relógio' : 'Editar relógio'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Marca *">
           <BrandCombobox brands={brands} valueId={form.brandId} onChange={(brand) => setForm((prev) => ({ ...prev, brandId: brand?.id ?? '' }))} />
