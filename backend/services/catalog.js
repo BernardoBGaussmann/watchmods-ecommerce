@@ -3,6 +3,7 @@
 
 import { query, getClient } from '../db/pool.js';
 import { listarImages, resolverImages } from './watchImages.js';
+import { listarSpecItems } from './specItems.js';
 
 const WATCH_SELECT = `SELECT w.*, br.id AS b_id, br.name AS b_name, br.slug AS b_slug, br.logo_url AS b_logo_url
   FROM watches w LEFT JOIN brands br ON br.id = w.brand_id`;
@@ -11,7 +12,8 @@ const WATCH_SELECT = `SELECT w.*, br.id AS b_id, br.name AS b_name, br.slug AS b
 export async function getAllWatches() {
   const { rows } = await query(`${WATCH_SELECT} ORDER BY w.featured DESC, w.created_at`);
   const imagens = await listarImages(query, rows.map((r) => r.id));
-  return rows.map((r) => mapWatch(r, imagens.get(r.id)));
+  const specs = await listarSpecItems(query, rows.map((r) => r.id));
+  return rows.map((r) => mapWatch(r, imagens.get(r.id), specs.get(r.id)));
 }
 
 /** Busca relógio por ID */
@@ -19,7 +21,8 @@ export async function getWatchById(id) {
   const { rows } = await query(`${WATCH_SELECT} WHERE w.id = $1`, [id]);
   if (!rows[0]) return null;
   const imagens = await listarImages(query, [rows[0].id]);
-  return mapWatch(rows[0], imagens.get(rows[0].id));
+  const specs = await listarSpecItems(query, [rows[0].id]);
+  return mapWatch(rows[0], imagens.get(rows[0].id), specs.get(rows[0].id));
 }
 
 /**
@@ -77,7 +80,7 @@ export async function decrementStock(watchesMap, client = null) {
   }
 }
 
-export function mapWatch(row, images) {
+export function mapWatch(row, images, specItems) {
   const lista = resolverImages(row, images);
   return {
     id: row.id,
@@ -92,6 +95,11 @@ export function mapWatch(row, images) {
     movement: row.movement ?? null,
     brandId: row.brand_id ?? null,
     model: row.model ?? null,
-    brand: row.b_id ? { id: row.b_id, name: row.b_name, slug: row.b_slug, logoUrl: row.b_logo_url ?? null } : null
+    internalCode: row.internal_code ?? null,
+    reference: row.reference ?? null,
+    size: row.size ?? null,
+    line: row.line ?? null,
+    brand: row.b_id ? { id: row.b_id, name: row.b_name, slug: row.b_slug, logoUrl: row.b_logo_url ?? null } : null,
+    specItems: specItems ?? []
   };
 }
