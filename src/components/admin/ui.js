@@ -1,6 +1,6 @@
 // Fragmentos de estilo compartilhados pelas telas de admin.
 
-export const INPUT = 'w-full px-3 py-2 rounded-lg border border-muted/50 bg-card text-fg placeholder:text-muted/50 focus:ring-2 focus:ring-primary focus:border-primary focus:bg-card transition-colors';
+export const INPUT = 'w-full px-3 py-2.5 rounded-lg border border-muted/50 bg-card text-fg placeholder:text-muted/50 focus:ring-2 focus:ring-primary focus:border-primary focus:bg-card transition-colors';
 
 const BTN = 'inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
