@@ -26,11 +26,16 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
     description: watch.description ?? '',
     price: watch.priceCents != null ? formatPrice(watch.priceCents) : (watch.price != null ? formatPrice(watch.price) : ''),
     caseSize: watch.caseSize ?? '',
+    reference: watch.reference ?? '',
+    internalCode: watch.internalCode ?? '',
+    size: watch.size ?? '',
+    line: watch.line ?? '',
     fotos: watch.images?.length ? [...watch.images] : (watch.imageUrl ? [watch.imageUrl] : ['']),
     stock: watch.stock ?? 0,
     featured: Boolean(watch.featured),
     active: watch.active !== false,
-    movement: watch.movement ?? ''
+    movement: watch.movement ?? '',
+    specItems: watch.specItems?.length ? watch.specItems.map(s => ({ ...s })) : []
   }));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -54,6 +59,23 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
   const capaFoto = (i) => setForm((p) => ({ ...p, fotos: [p.fotos[i], ...p.fotos.filter((_, j) => j !== i)] }));
   const removerFoto = (i) => setForm((p) => ({ ...p, fotos: p.fotos.filter((_, j) => j !== i).length ? p.fotos.filter((_, j) => j !== i) : [''] }));
 
+  // specItems helpers
+  const BLOCOS = ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'];
+  const atualizarSpec = (idx, field, value) => setForm((p) => ({
+    ...p, specItems: p.specItems.map((s, i) => i === idx ? { ...s, [field]: value } : s)
+  }));
+  const moverSpec = (i, dir) => setForm((p) => {
+    const items = [...p.specItems]; const j = i + dir;
+    [items[i], items[j]] = [items[j], items[i]];
+    return { ...p, specItems: items.map((s, idx) => ({ ...s, position: idx })) };
+  });
+  const removerSpec = (i) => setForm((p) => ({
+    ...p, specItems: p.specItems.filter((_, j) => j !== i).map((s, idx) => ({ ...s, position: idx }))
+  }));
+  const adicionarSpec = (block) => setForm((p) => ({
+    ...p, specItems: [...p.specItems, { block, label: '', value: '', position: p.specItems.length }]
+  }));
+
   const submit = async (event) => {
     event.preventDefault();
     const priceCents = precoReaisToCents(form.price);
@@ -65,6 +87,11 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
     if (priceCents === null || priceCents <= 0) { setError('Informe um preço válido em reais (ex.: 7.000,00).'); return; }
     if (create && (!Number.isInteger(stock) || stock < 0)) { setError('Estoque deve ser inteiro ≥ 0.'); return; }
 
+    // Filtrar specItems válidos (com label e value preenchidos)
+    const specItems = form.specItems
+      .filter(s => s.label.trim() && s.value.trim())
+      .map((s, idx) => ({ ...s, position: idx }));
+
     const body = {
       brandId: form.brandId,
       model: form.model.trim(),
@@ -72,10 +99,15 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
       description: form.description.trim(),
       priceCents,
       caseSize: form.caseSize.trim(),
+      reference: form.reference.trim() || null,
+      internalCode: form.internalCode.trim() || null,
+      size: form.size.trim() || null,
+      line: form.line.trim() || null,
       images,
       imageUrl: images[0],
       featured: form.featured,
-      movement: form.movement || null
+      movement: form.movement || null,
+      specItems
     };
     if (create) body.stock = stock;
     else body.active = form.active;
@@ -101,6 +133,15 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
         </Field>
         <Field label="Modelo *"><input name="model" value={form.model} onChange={set} className={INPUT} required /></Field>
         <Field label="Descrição"><textarea name="description" value={form.description} onChange={set} rows={2} className={INPUT} /></Field>
+        
+        {/* Novos campos de identificação */}
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Referência (código fabricante)"><input name="reference" value={form.reference} onChange={set} className={INPUT} placeholder="Ex.: 126610LN" /></Field>
+          <Field label="Código interno"><input name="internalCode" value={form.internalCode} onChange={set} className={INPUT} placeholder="Ex.: WM-001" /></Field>
+          <Field label="Tamanho"><input name="size" value={form.size} onChange={set} className={INPUT} placeholder="Ex.: 40mm" /></Field>
+          <Field label="Linha (coleção)"><input name="line" value={form.line} onChange={set} className={INPUT} placeholder="Ex.: Ocean Star" /></Field>
+        </div>
+        
         <div className={create ? 'grid grid-cols-2 gap-3' : ''}>
           <Field label="Preço (R$) *">
             <input
@@ -140,6 +181,47 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
           </div>
           <button type="button" onClick={() => setForm((p) => ({ ...p, fotos: [...p.fotos, ''] }))} className={`${BTN_GHOST} mt-2`}>+ Adicionar foto</button>
         </div>
+
+        {/* Editor da Ficha Técnica — 5 blocos fixos */}
+        <div className="space-y-4 border-t border-border pt-4">
+          <h3 className="text-lg font-semibold text-fg">Ficha Técnica</h3>
+          <p className="text-xs text-muted mb-3">Adicione linhas em cada bloco. Linhas sem label/valor não são salvas.</p>
+          {BLOCOS.map((bloco) => {
+            const items = form.specItems.filter(s => s.block === bloco);
+            const labelBloco = bloco === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : bloco === 'PROCEDENCIA' ? 'PROCEDÊNCIA' : bloco;
+            return (
+              <div key={bloco} className="space-y-2">
+                <h4 className="text-sm font-medium text-fg uppercase tracking-wide">{labelBloco}</h4>
+                <div className="space-y-1 ml-4">
+                  {items.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <input
+                        aria-label={`Rótulo ${idx + 1}`}
+                        value={item.label}
+                        onChange={(e) => atualizarSpec(form.specItems.findIndex(s => s === item), 'label', e.target.value)}
+                        className={`${INPUT} w-40`}
+                        placeholder="Rótulo"
+                      />
+                      <span className="text-muted shrink-0">:</span>
+                      <input
+                        aria-label={`Valor ${idx + 1}`}
+                        value={item.value}
+                        onChange={(e) => atualizarSpec(form.specItems.findIndex(s => s === item), 'value', e.target.value)}
+                        className={`${INPUT} flex-1`}
+                        placeholder="Valor"
+                      />
+                      <button type="button" aria-label={`Subir linha ${idx + 1}`} disabled={idx === 0} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), -1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40`}>↑</button>
+                      <button type="button" aria-label={`Descer linha ${idx + 1}`} disabled={idx === items.length - 1} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), 1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40`}>↓</button>
+                      <button type="button" aria-label={`Remover linha ${idx + 1}`} onClick={() => removerSpec(form.specItems.findIndex(s => s === item))} className={`${BTN_DANGER} shrink-0`}>✕</button>
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => adicionarSpec(bloco)} className={`${BTN_GHOST} text-xs`}>+ Adicionar linha</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
         <Field label="Tipo de movimento">
           <select name="movement" value={form.movement} onChange={set} className={INPUT}>
             <option value="">Não informado</option>
