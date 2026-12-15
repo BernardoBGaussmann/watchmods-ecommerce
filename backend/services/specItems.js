@@ -20,13 +20,14 @@ export function normalizarSpecItems(input) {
     const block = (item.block ?? '').trim().toUpperCase();
     const label = (item.label ?? '').trim();
     const value = (item.value ?? '').trim();
-    const position = Number.isInteger(item.position) ? item.position : itens.length;
     if (!block || !label || !value) continue;
     if (!blocoValido(block)) throw erro(400, `Bloco inválido: ${block}`);
     const key = `${block}|${label}|${value}`;
     if (vistos.has(key)) continue;
     vistos.add(key);
-    itens.push({ block, label, value, position });
+    // Positions are reassigned sequentially: the array order is the display
+    // order, and duplicates would violate the (watch_id, position) index.
+    itens.push({ block, label, value, position: itens.length });
   }
   return itens;
 }
