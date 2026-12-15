@@ -368,7 +368,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             <h2 id="ficha-tecnica-title" className="text-2xl font-bold text-fg uppercase tracking-wider mb-8 text-center">
               Ficha Técnica
             </h2>
-            <div className="grid lg:grid-cols-2 gap-12">
+            <div className="hidden lg:grid lg:grid-cols-2 gap-12">
               {/* Coluna esquerda: GERAL, CAIXA, PROCEDENCIA */}
               <div className="space-y-8">
                 {renderSpecColumn(watch.specItems, ['GERAL', 'CAIXA', 'PROCEDENCIA'])}
