@@ -6,21 +6,26 @@ import { withTx } from './tx.js';
 import { erro, motivoValido, writeAudit } from './admin.js';
 import { getBrandById } from './brands.js';
 import { normalizarImages, imagemValida, listarImages, substituirImages } from './watchImages.js';
+import { normalizarSpecItems, listarSpecItems, substituirSpecItems, blocoValido } from './specItems.js';
 
 const CAMPOS = {
   name: 'name', description: 'description', priceCents: 'price_cents',
   caseSize: 'case_size', imageUrl: 'image_url', stock: 'stock',
   featured: 'featured', movement: 'movement', active: 'active',
-  brandId: 'brand_id', model: 'model'
+  brandId: 'brand_id', model: 'model',
+  internalCode: 'internal_code', reference: 'reference', size: 'size', line: 'line'
 };
 
-const mapRelogio = (r, images) => ({
+const mapRelogio = (r, images, specItems) => ({
   id: r.id, name: r.name, description: r.description, caseSize: r.case_size,
   priceCents: r.price_cents, imageUrl: r.image_url, stock: r.stock,
   featured: r.featured, movement: r.movement ?? null, active: r.active, updatedAt: r.updated_at,
   brandId: r.brand_id ?? null, model: r.model ?? null,
+  internalCode: r.internal_code ?? null, reference: r.reference ?? null,
+  size: r.size ?? null, line: r.line ?? null,
   brand: r.b_id ? { id: r.b_id, name: r.b_name, slug: r.b_slug, logoUrl: r.b_logo_url ?? null } : null,
-  images: images ?? (r.image_url ? [r.image_url] : [])
+  images: images ?? (r.image_url ? [r.image_url] : []),
+  specItems: specItems ?? []
 });
 
 /** Enriquece a linha RETURNING (sem JOIN) com a marca já resolvida. */
@@ -80,6 +85,22 @@ export function validarRelogio(dados, parcial = false) {
       }
     }
   }
+  if ('internalCode' in dados && dados.internalCode !== null &&
+      (typeof dados.internalCode !== 'string' || dados.internalCode.trim().length > 60))
+    erros.push('Código interno inválido (máx. 60 caracteres)');
+  if ('reference' in dados && dados.reference !== null &&
+      (typeof dados.reference !== 'string' || dados.reference.trim().length > 60))
+    erros.push('Referência inválida (máx. 60 caracteres)');
+  if ('size' in dados && dados.size !== null &&
+      (typeof dados.size !== 'string' || dados.size.trim().length > 20))
+    erros.push('Tamanho inválido (máx. 20 caracteres)');
+  if ('line' in dados && dados.line !== null &&
+      (typeof dados.line !== 'string' || dados.line.trim().length > 60))
+    erros.push('Linha inválida (máx. 60 caracteres)');
+  if ('specItems' in dados) {
+    try { normalizarSpecItems(dados.specItems); }
+    catch (e) { erros.push(e.message); }
+  }
 
   return erros;
 }
@@ -101,17 +122,23 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
   let fotos = dados.images ? normalizarImages(dados.images) : (dados.imageUrl ? [dados.imageUrl.trim()] : []);
   if (!fotos.length) throw erro(400, 'Adicione pelo menos uma foto.');
 
+  const specs = dados.specItems ? normalizarSpecItems(dados.specItems) : [];
+
   return withTx(async (exec) => {
     const marca = await getBrandById(dados.brandId, { db: exec });
     if (!marca) throw erro(400, 'Marca não encontrada.');
     const { rows: [relogio] } = await exec.query(
-      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, stock, featured, movement, brand_id, model)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, stock, featured, movement, brand_id, model,
+         internal_code, reference, size, line)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
       [id, `${marca.name} ${model}`, dados.description ?? null, dados.priceCents,
         fotos[0], dados.caseSize.trim(), dados.stock, dados.featured,
-        normalizarMovement(dados.movement), dados.brandId, model]
+        normalizarMovement(dados.movement), dados.brandId, model,
+        dados.internalCode?.trim() ?? null, dados.reference?.trim() ?? null,
+        dados.size?.trim() ?? null, dados.line?.trim() ?? null]
     );
     await substituirImages(exec, id, fotos);
+    if (specs.length) await substituirSpecItems(exec, id, specs);
     // Buscar email do admin
     let adminEmail = null;
     if (ctx.adminUserId) {
@@ -120,9 +147,9 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
     }
     await writeAudit(exec, {
       ...ctx, action: 'relogio.criar', entityType: 'watch', entityId: id,
-      after: { ...mapRelogio(comMarca(relogio, marca), fotos), adminEmail }
+      after: { ...mapRelogio(comMarca(relogio, marca), fotos, specs), adminEmail }
     });
-    return mapRelogio(comMarca(relogio, marca), fotos);
+    return mapRelogio(comMarca(relogio, marca), fotos, specs);
   }, db);
 }
 
@@ -136,7 +163,8 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
   // images/imageUrl são tratados separadamente (substituem o conjunto inteiro)
   const temImages = 'images' in dados;
   const temImageUrl = 'imageUrl' in dados && !temImages;
-  if (!campos.length && !comMarcaUpdate && !temImages && !temImageUrl) throw erro(400, 'Nenhum campo para atualizar');
+  const temSpecItems = 'specItems' in dados;
+  if (!campos.length && !comMarcaUpdate && !temImages && !temImageUrl && !temSpecItems) throw erro(400, 'Nenhum campo para atualizar');
 
   return withTx(async (exec) => {
     const { rows: [antes] } = await exec.query('SELECT * FROM watches WHERE id = $1 FOR UPDATE', [id]);
@@ -145,6 +173,9 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
     // Carregar imagens atuais para auditoria before/after
     const imagensAntes = await listarImages(exec, [id]);
     const imagesAntes = imagensAntes.get(id) ?? (antes.image_url ? [antes.image_url] : []);
+    // Carregar specItems atuais
+    const specsAntesMap = await listarSpecItems(exec, [id]);
+    const specsAntes = specsAntesMap.get(id) ?? [];
 
     let marcaFinal = null;
     const sets = campos.map((k, i) => `${CAMPOS[k]} = $${i + 2}`);
@@ -172,6 +203,12 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
       valores.push(fotosFinais[0]);
     }
 
+    // Processar specItems: substitui todo o conjunto
+    let specsFinais = specsAntes;
+    if (temSpecItems) {
+      specsFinais = normalizarSpecItems(dados.specItems);
+    }
+
     const { rows: [depois] } = await exec.query(
       `UPDATE watches SET ${sets.join(', ')}, updated_at = now() WHERE id = $1 RETURNING *`,
       [id, ...valores]
@@ -179,6 +216,9 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
 
     if (temImages || temImageUrl) {
       await substituirImages(exec, id, fotosFinais);
+    }
+    if (temSpecItems) {
+      await substituirSpecItems(exec, id, specsFinais);
     }
 
     // Buscar email do admin
@@ -189,9 +229,9 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
     }
     await writeAudit(exec, {
       ...ctx, action: 'relogio.atualizar', entityType: 'watch', entityId: id,
-      before: { ...mapRelogio(antes, imagesAntes), adminEmail }, after: { ...mapRelogio(comMarca(depois, marcaFinal), fotosFinais), adminEmail }
+      before: { ...mapRelogio(antes, imagesAntes, specsAntes), adminEmail }, after: { ...mapRelogio(comMarca(depois, marcaFinal), fotosFinais, specsFinais), adminEmail }
     });
-    return mapRelogio(comMarca(depois, marcaFinal), fotosFinais);
+    return mapRelogio(comMarca(depois, marcaFinal), fotosFinais, specsFinais);
   }, db);
 }
 
@@ -228,7 +268,9 @@ export async function adjustStock(id, opts = {}, { db } = {}) {
       after: { name: relogio.name, stock: relogio.stock, delta, motivo, adminEmail }
     });
     const imgs = (await listarImages(exec, [id])).get(id) ?? (relogio.image_url ? [relogio.image_url] : []);
-    return { relogio: mapRelogio(relogio, imgs), movimento: mapMovimento(movimento) };
+    const specsMap = await listarSpecItems(exec, [id]);
+    const specs = specsMap.get(id) ?? [];
+    return { relogio: mapRelogio(relogio, imgs, specs), movimento: mapMovimento(movimento) };
   }, db);
 }
 
@@ -246,8 +288,9 @@ export async function listAdminWatches({ includeInactive = false, page = 1, limi
   );
   const ids = rows.map(r => r.id);
   const imagesMap = ids.length ? await listarImages(db ?? query, ids) : new Map();
+  const specsMap = ids.length ? await listarSpecItems(db ?? query, ids) : new Map();
   return {
-    relogios: rows.map(r => mapRelogio(r, imagesMap.get(r.id))),
+    relogios: rows.map(r => mapRelogio(r, imagesMap.get(r.id), specsMap.get(r.id))),
     total: rows[0]?.total ?? 0, page: p, limit: l
   };
 }
