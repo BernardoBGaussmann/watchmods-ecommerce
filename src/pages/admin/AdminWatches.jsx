@@ -230,7 +230,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
                         className={`${INPUT} min-w-0`}
                         placeholder="Valor"
                       />
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex items-center justify-center gap-1">
                         <button type="button" aria-label={`Subir linha ${idx + 1}`} disabled={idx === 0} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), -1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40 p-1.5`} title="Subir">↑</button>
                         <button type="button" aria-label={`Descer linha ${idx + 1}`} disabled={idx === items.length - 1} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), 1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40 p-1.5`} title="Descer">↓</button>
                         <button type="button" aria-label={`Remover linha ${idx + 1}`} onClick={() => removerSpec(form.specItems.findIndex(s => s === item))} className={`${BTN_DANGER} shrink-0 p-1.5`} title="Remover">✕</button>
