@@ -95,7 +95,6 @@ export function mapWatch(row, images, specItems) {
     movement: row.movement ?? null,
     brandId: row.brand_id ?? null,
     model: row.model ?? null,
-    internalCode: row.internal_code ?? null,
     reference: row.reference ?? null,
     size: row.size ?? null,
     line: row.line ?? null,
