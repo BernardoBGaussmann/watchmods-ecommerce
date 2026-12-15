@@ -209,8 +209,9 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
       specsFinais = normalizarSpecItems(dados.specItems);
     }
 
+    const setClause = sets.length ? `${sets.join(', ')}, ` : '';
     const { rows: [depois] } = await exec.query(
-      `UPDATE watches SET ${sets.join(', ')}, updated_at = now() WHERE id = $1 RETURNING *`,
+      `UPDATE watches SET ${setClause}updated_at = now() WHERE id = $1 RETURNING *`,
       [id, ...valores]
     );
 
