@@ -22,11 +22,27 @@ export const relogiosResponseSchema = {
           movement: { type: ['string', 'null'] },
           brandId: { type: ['string', 'null'] },
           model: { type: ['string', 'null'] },
+          internalCode: { type: ['string', 'null'] },
+          reference: { type: ['string', 'null'] },
+          size: { type: ['string', 'null'] },
+          line: { type: ['string', 'null'] },
           brand: {
             type: ['object', 'null'], additionalProperties: true,
             properties: {
               id: { type: 'string' }, name: { type: 'string' }, slug: { type: 'string' },
               logoUrl: { type: ['string', 'null'] }
+            }
+          },
+          specItems: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                block: { type: 'string' },
+                label: { type: 'string' },
+                value: { type: 'string' },
+                position: { type: 'integer' }
+              }
             }
           }
         }
@@ -51,11 +67,27 @@ export const relogioResponseSchema = {
     movement: { type: ['string', 'null'] },
     brandId: { type: ['string', 'null'] },
     model: { type: ['string', 'null'] },
+    internalCode: { type: ['string', 'null'] },
+    reference: { type: ['string', 'null'] },
+    size: { type: ['string', 'null'] },
+    line: { type: ['string', 'null'] },
     brand: {
       type: ['object', 'null'], additionalProperties: true,
       properties: {
         id: { type: 'string' }, name: { type: 'string' }, slug: { type: 'string' },
         logoUrl: { type: ['string', 'null'] }
+      }
+    },
+    specItems: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          block: { type: 'string' },
+          label: { type: 'string' },
+          value: { type: 'string' },
+          position: { type: 'integer' }
+        }
       }
     }
   },
