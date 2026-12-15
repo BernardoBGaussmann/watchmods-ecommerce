@@ -6,7 +6,7 @@ import { withTx } from './tx.js';
 import { erro, motivoValido, writeAudit } from './admin.js';
 import { getBrandById } from './brands.js';
 import { normalizarImages, imagemValida, listarImages, substituirImages } from './watchImages.js';
-import { normalizarSpecItems, listarSpecItems, substituirSpecItems, blocoValido } from './specItems.js';
+import { normalizarSpecItems, listarSpecItems, substituirSpecItems } from './specItems.js';
 
 const CAMPOS = {
   name: 'name', description: 'description', priceCents: 'price_cents',

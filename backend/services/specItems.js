@@ -53,7 +53,7 @@ export async function substituirSpecItems(exec, watchId, items) {
   const itens = normalizarSpecItems(items);
   const run = q(exec);
   await run('DELETE FROM spec_items WHERE watch_id = $1', [watchId]);
-  for (const [idx, { block, label, value, position }] of itens.entries()) {
+  for (const [, { block, label, value, position }] of itens.entries()) {
     await run(
       'INSERT INTO spec_items (watch_id, block, label, value, position) VALUES ($1, $2, $3, $4, $5)',
       [watchId, block, label, value, position]
