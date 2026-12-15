@@ -213,27 +213,28 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
             return (
               <div key={bloco} className="space-y-2">
                 <h4 className="text-sm font-medium text-fg uppercase tracking-wide">{labelBloco}</h4>
-                <div className="space-y-1 ml-4">
+                <div className="space-y-1.5">
                   {items.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
+                    <div key={idx} className="grid grid-cols-[140px_auto_64px] gap-2 items-center">
                       <input
                         aria-label={`Rótulo ${idx + 1}`}
                         value={item.label}
                         onChange={(e) => atualizarSpec(form.specItems.findIndex(s => s === item), 'label', e.target.value)}
-                        className={`${INPUT} w-40`}
+                        className={INPUT}
                         placeholder="Rótulo"
                       />
-                      <span className="text-muted shrink-0">:</span>
                       <input
                         aria-label={`Valor ${idx + 1}`}
                         value={item.value}
                         onChange={(e) => atualizarSpec(form.specItems.findIndex(s => s === item), 'value', e.target.value)}
-                        className={`${INPUT} flex-1`}
+                        className={INPUT}
                         placeholder="Valor"
                       />
-                      <button type="button" aria-label={`Subir linha ${idx + 1}`} disabled={idx === 0} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), -1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40`}>↑</button>
-                      <button type="button" aria-label={`Descer linha ${idx + 1}`} disabled={idx === items.length - 1} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), 1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40`}>↓</button>
-                      <button type="button" aria-label={`Remover linha ${idx + 1}`} onClick={() => removerSpec(form.specItems.findIndex(s => s === item))} className={`${BTN_DANGER} shrink-0`}>✕</button>
+                      <div className="flex items-center justify-end gap-1">
+                        <button type="button" aria-label={`Subir linha ${idx + 1}`} disabled={idx === 0} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), -1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40 p-1.5`} title="Subir">↑</button>
+                        <button type="button" aria-label={`Descer linha ${idx + 1}`} disabled={idx === items.length - 1} onClick={() => moverSpec(form.specItems.findIndex(s => s === item), 1)} className={`${BTN_GHOST} shrink-0 disabled:opacity-40 p-1.5`} title="Descer">↓</button>
+                        <button type="button" aria-label={`Remover linha ${idx + 1}`} onClick={() => removerSpec(form.specItems.findIndex(s => s === item))} className={`${BTN_DANGER} shrink-0 p-1.5`} title="Remover">✕</button>
+                      </div>
                     </div>
                   ))}
                   <button type="button" onClick={() => adicionarSpec(bloco)} className={`${BTN_GHOST} text-xs`}>+ Adicionar linha</button>
