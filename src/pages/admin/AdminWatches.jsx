@@ -220,14 +220,14 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
                         aria-label={`Rótulo ${idx + 1}`}
                         value={item.label}
                         onChange={(e) => atualizarSpec(form.specItems.findIndex(s => s === item), 'label', e.target.value)}
-                        className={INPUT}
+                        className={`${INPUT} min-w-0`}
                         placeholder="Rótulo"
                       />
                       <input
                         aria-label={`Valor ${idx + 1}`}
                         value={item.value}
                         onChange={(e) => atualizarSpec(form.specItems.findIndex(s => s === item), 'value', e.target.value)}
-                        className={INPUT}
+                        className={`${INPUT} min-w-0`}
                         placeholder="Valor"
                       />
                       <div className="flex items-center justify-end gap-1">
