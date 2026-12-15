@@ -133,12 +133,14 @@ function WatchDetails({ onAddToCart, cart = [] }) {
     navigate('/carrinho');
   };
 
+  const BLOCK_LABELS = { PROCEDENCIA: 'PROCEDÊNCIA', MOSTRADOR_E_PULSEIRA: 'MOSTRADOR E PULSEIRA' };
+
   // Helper para renderizar uma coluna da ficha técnica (desktop)
   const renderSpecColumn = (specItems, blocks) => {
     return blocks.map((block) => {
       const items = specItems.filter(s => s.block === block);
       if (!items.length) return null;
-      const label = block === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : block;
+      const label = BLOCK_LABELS[block] ?? block;
       return (
         <div key={block} className="space-y-4">
           <h3 className="text-sm font-semibold text-fg uppercase tracking-wider text-primary pb-2 border-b border-border">
@@ -384,7 +386,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
               {['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'].map((block) => {
                 const items = watch.specItems.filter(s => s.block === block);
                 if (!items.length) return null;
-                const label = block === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : block;
+                const label = BLOCK_LABELS[block] ?? block;
                 return (
                   <details key={block} className="group border border-border rounded-[var(--radius-xl)] overflow-hidden bg-card">
                     <summary className="flex items-center justify-between p-4 bg-accent-sand cursor-pointer list-none select-none">
