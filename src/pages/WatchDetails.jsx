@@ -133,6 +133,30 @@ function WatchDetails({ onAddToCart, cart = [] }) {
     navigate('/carrinho');
   };
 
+  // Helper para renderizar uma coluna da ficha técnica (desktop)
+  const renderSpecColumn = (specItems, blocks) => {
+    return blocks.map((block) => {
+      const items = specItems.filter(s => s.block === block);
+      if (!items.length) return null;
+      const label = block === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : block;
+      return (
+        <div key={block} className="space-y-4">
+          <h3 className="text-sm font-semibold text-fg uppercase tracking-wider text-primary pb-2 border-b border-border">
+            {label}
+          </h3>
+          <dl className="space-y-3 divide-y divide-border">
+            {items.map((item, idx) => (
+              <div key={idx} className="flex flex-col sm:flex-row gap-2 py-1">
+                <dt className="text-sm font-medium text-muted shrink-0 sm:w-48">{item.label}</dt>
+                <dd className="text-sm text-fg break-words">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      );
+    });
+  };
+
   return (
     <section className="min-h-screen bg-bg py-16 px-6">
       <div className="max-w-7xl mx-auto">
@@ -176,6 +200,9 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             <h1 className="text-4xl font-bold text-fg">
               {watch.model || watch.name}
             </h1>
+            {watch.reference && (
+              <p className="text-sm text-muted font-mono">Ref. {watch.reference}</p>
+            )}
 
             {/* Descrição */}
             {watch.description?.trim() ? (
@@ -333,6 +360,56 @@ function WatchDetails({ onAddToCart, cart = [] }) {
           </div>
         </div>
       </div>
+
+      {/* Ficha Técnica — abaixo dos botões */}
+      {watch.specItems?.length ? (
+        <section className="mt-16 px-6" aria-labelledby="ficha-tecnica-title">
+          <div className="max-w-7xl mx-auto">
+            <h2 id="ficha-tecnica-title" className="text-2xl font-bold text-fg uppercase tracking-wider mb-8 text-center">
+              Ficha Técnica
+            </h2>
+            <div className="grid lg:grid-cols-2 gap-12">
+              {/* Coluna esquerda: GERAL, CAIXA, PROCEDENCIA */}
+              <div className="space-y-8">
+                {renderSpecColumn(watch.specItems, ['GERAL', 'CAIXA', 'PROCEDENCIA'])}
+              </div>
+              {/* Coluna direita: MOVIMENTO, MOSTRADOR_E_PULSEIRA */}
+              <div className="space-y-8">
+                {renderSpecColumn(watch.specItems, ['MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'])}
+              </div>
+            </div>
+
+            {/* Mobile: accordion por bloco */}
+            <div className="lg:hidden mt-8 space-y-4">
+              {['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'].map((block) => {
+                const items = watch.specItems.filter(s => s.block === block);
+                if (!items.length) return null;
+                const label = block === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : block;
+                return (
+                  <details key={block} className="group border border-border rounded-[var(--radius-xl)] overflow-hidden bg-card">
+                    <summary className="flex items-center justify-between p-4 bg-accent-sand cursor-pointer list-none select-none">
+                      <span className="font-semibold text-fg uppercase tracking-wide">{label}</span>
+                      <svg className="w-5 h-5 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </summary>
+                    <div className="p-4 space-y-3">
+                      <dl className="space-y-2 divide-y divide-border">
+                        {items.map((item, idx) => (
+                          <div key={idx} className="flex flex-col sm:flex-row gap-2">
+                            <dt className="text-sm font-medium text-muted shrink-0 sm:w-48">{item.label}</dt>
+                            <dd className="text-sm text-fg break-words">{item.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }
