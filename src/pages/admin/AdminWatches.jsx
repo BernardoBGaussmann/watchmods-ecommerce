@@ -22,7 +22,7 @@ function Field({ label, children }) {
 function WatchFormModal({ watch, brands, onClose, onSaved }) {
   // Labels pré-definidos por bloco (nenhum é obrigatório; vazios não são salvos/exibidos)
   const SPEC_LABELS_POR_BLOCO = {
-    GERAL: ['marca', 'Linha', 'referencia', 'tamanho', 'Estilo', 'Função'],
+    GERAL: ['Marca', 'Linha', 'Referência', 'Tamanho', 'Estilo', 'Função'],
     CAIXA: ['Material da caixa', 'Espessura', 'Lug-to-lug', 'Largura entre alças', 'Luneta', 'Coroa', 'Fundo', 'Vidro', 'Resistência à água', 'Peso'],
     PROCEDENCIA: ['Origem', 'Lançamento'],
     MOVIMENTO: ['Movimento', 'Calibre', 'Reserva de marcha', 'Frequência', 'Rubis', 'Indicações'],
