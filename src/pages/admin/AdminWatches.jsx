@@ -188,7 +188,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
           <p className="text-xs text-muted mb-3">Adicione linhas em cada bloco. Linhas sem label/valor não são salvas.</p>
           {BLOCOS.map((bloco) => {
             const items = form.specItems.filter(s => s.block === bloco);
-            const labelBloco = bloco === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : bloco;
+            const labelBloco = bloco === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : bloco === 'PROCEDENCIA' ? 'PROCEDÊNCIA' : bloco;
             return (
               <div key={bloco} className="space-y-2">
                 <h4 className="text-sm font-medium text-fg uppercase tracking-wide">{labelBloco}</h4>
