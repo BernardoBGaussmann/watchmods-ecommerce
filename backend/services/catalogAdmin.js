@@ -134,8 +134,8 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
       [id, `${marca.name} ${model}`, dados.description ?? null, dados.priceCents,
         fotos[0], dados.caseSize.trim(), dados.stock, dados.featured,
         normalizarMovement(dados.movement), dados.brandId, model,
-        dados.internalCode?.trim() ?? null, dados.reference?.trim() ?? null,
-        dados.size?.trim() ?? null, dados.line?.trim() ?? null]
+        dados.internalCode?.trim() || null, dados.reference?.trim() || null,
+        dados.size?.trim() || null, dados.line?.trim() || null]
     );
     await substituirImages(exec, id, fotos);
     if (specs.length) await substituirSpecItems(exec, id, specs);
@@ -179,8 +179,13 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
 
     let marcaFinal = null;
     const sets = campos.map((k, i) => `${CAMPOS[k]} = $${i + 2}`);
-    const valores = campos.map(k => k === 'movement' ? normalizarMovement(dados[k])
-      : typeof dados[k] === 'string' ? dados[k].trim() : dados[k]);
+    const valores = campos.map(k => {
+      if (k === 'movement') return normalizarMovement(dados[k]);
+      if (typeof dados[k] !== 'string') return dados[k];
+      const trimmed = dados[k].trim();
+      // Blank optional fields become NULL (internal_code is UNIQUE: '' would collide).
+      return ['internalCode', 'reference', 'size', 'line'].includes(k) ? (trimmed || null) : trimmed;
+    });
     if (comMarcaUpdate) {
       marcaFinal = await getBrandById(dados.brandId ?? antes.brand_id, { db: exec });
       if (!marcaFinal) throw erro(400, 'Selecione a marca do relógio.');
