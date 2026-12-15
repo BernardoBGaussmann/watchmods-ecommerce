@@ -135,6 +135,20 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
   const BLOCK_LABELS = { PROCEDENCIA: 'PROCEDÊNCIA', MOSTRADOR_E_PULSEIRA: 'MOSTRADOR E PULSEIRA' };
 
+  // GERAL is assembled from the watch fields (brand, line, reference, size);
+  // a manual spec row with the same label wins over the assembled one.
+  const allSpecs = watch.specItems ?? [];
+  const geralLabels = new Set(
+    allSpecs.filter(s => s.block === 'GERAL').map(s => s.label.trim().toLowerCase())
+  );
+  const injectedGeral = [
+    watch.brand?.name ? { block: 'GERAL', label: 'Marca', value: watch.brand.name } : null,
+    watch.line ? { block: 'GERAL', label: 'Linha', value: watch.line } : null,
+    watch.reference ? { block: 'GERAL', label: 'Referência', value: watch.reference } : null,
+    watch.size ? { block: 'GERAL', label: 'Tamanho', value: watch.size } : null
+  ].filter(item => item && !geralLabels.has(item.label.toLowerCase()));
+  const effectiveSpecItems = [...injectedGeral, ...allSpecs];
+
   // Helper para renderizar uma coluna da ficha técnica (desktop)
   const renderSpecColumn = (specItems, blocks) => {
     return blocks.map((block) => {
@@ -364,7 +378,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
       </div>
 
       {/* Ficha Técnica — abaixo dos botões */}
-      {watch.specItems?.length ? (
+      {effectiveSpecItems.length ? (
         <section className="mt-16 px-6" aria-labelledby="ficha-tecnica-title">
           <div className="max-w-7xl mx-auto">
             <h2 id="ficha-tecnica-title" className="text-2xl font-bold text-fg uppercase tracking-wider mb-8 text-center">
@@ -373,18 +387,18 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             <div className="hidden lg:grid lg:grid-cols-2 gap-12">
               {/* Coluna esquerda: GERAL, CAIXA, PROCEDENCIA */}
               <div className="space-y-8">
-                {renderSpecColumn(watch.specItems, ['GERAL', 'CAIXA', 'PROCEDENCIA'])}
+                {renderSpecColumn(effectiveSpecItems, ['GERAL', 'CAIXA', 'PROCEDENCIA'])}
               </div>
               {/* Coluna direita: MOVIMENTO, MOSTRADOR_E_PULSEIRA */}
               <div className="space-y-8">
-                {renderSpecColumn(watch.specItems, ['MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'])}
+                {renderSpecColumn(effectiveSpecItems, ['MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'])}
               </div>
             </div>
 
             {/* Mobile: accordion por bloco */}
             <div className="lg:hidden mt-8 space-y-4">
               {['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'].map((block) => {
-                const items = watch.specItems.filter(s => s.block === block);
+                const items = effectiveSpecItems.filter(s => s.block === block);
                 if (!items.length) return null;
                 const label = BLOCK_LABELS[block] ?? block;
                 return (
