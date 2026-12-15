@@ -201,7 +201,25 @@ const relogioProps = {
   featured: { type: 'boolean' },
   movement: { type: ['string', 'null'], maxLength: 60 },
   brandId: { type: 'string', minLength: 1, maxLength: 64 },
-  model: { type: 'string', minLength: 1, maxLength: 120 }
+  model: { type: 'string', minLength: 1, maxLength: 120 },
+  internalCode: { type: ['string', 'null'], maxLength: 60 },
+  reference: { type: ['string', 'null'], maxLength: 60 },
+  size: { type: ['string', 'null'], maxLength: 20 },
+  line: { type: ['string', 'null'], maxLength: 60 },
+  specItems: {
+    type: 'array',
+    items: {
+      type: 'object',
+      required: ['block', 'label', 'value'],
+      additionalProperties: false,
+      properties: {
+        block: { type: 'string', enum: ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'] },
+        label: { type: 'string', minLength: 1, maxLength: 80 },
+        value: { type: 'string', minLength: 1, maxLength: 200 },
+        position: { type: 'integer', minimum: 0 }
+      }
+    }
+  }
 };
 
 export const relogioCreateSchema = {
@@ -259,11 +277,27 @@ const relogioSchema = {
     movement: { type: ['string', 'null'] },
     brandId: { type: ['string', 'null'] },
     model: { type: ['string', 'null'] },
+    internalCode: { type: ['string', 'null'] },
+    reference: { type: ['string', 'null'] },
+    size: { type: ['string', 'null'] },
+    line: { type: ['string', 'null'] },
     brand: {
       type: ['object', 'null'], additionalProperties: true,
       properties: {
         id: { type: 'string' }, name: { type: 'string' }, slug: { type: 'string' },
         logoUrl: { type: ['string', 'null'] }
+      }
+    },
+    specItems: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          block: { type: 'string' },
+          label: { type: 'string' },
+          value: { type: 'string' },
+          position: { type: 'integer' }
+        }
       }
     },
     updatedAt: { type: 'string' }
