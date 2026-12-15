@@ -15,7 +15,7 @@ export default function Modal({ title, onClose, children, wide = false }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${wide ? 'max-w-2xl max-h-[88vh] overflow-y-auto' : 'max-w-lg'} rounded-[var(--radius-2xl)] border border-border bg-card p-6`}
+        className={`w-full ${wide ? 'max-w-4xl max-h-[88vh] overflow-y-auto' : 'max-w-lg'} rounded-[var(--radius-2xl)] border border-border bg-card p-6`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
