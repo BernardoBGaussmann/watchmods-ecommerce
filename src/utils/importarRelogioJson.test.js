@@ -56,6 +56,13 @@ describe('importarRelogioJson', () => {
     const porLabel = Object.fromEntries(fields.specItems.map((s) => [s.label, s.value]));
     expect(porLabel.Calibre).toBe('Caliber 72');
     expect(porLabel['Função']).toBe('');
+    expect(fields.specItems.some((s) => ['Marca', 'Linha', 'Referência', 'Tamanho'].includes(s.label))).toBe(false);
+  });
+
+  it('não duplica em GERAL os campos preenchidos no topo, mesmo sem acento', () => {
+    const { fields } = importarRelogioJson({ marca: 'Mido', especificacoes: { Linha: 'X', Marca: 'Mido', Referencia: 'R1', Tamanho: '40mm' } }, BRANDS);
+    expect(fields.line).toBe('X');
+    expect(fields.specItems.some((s) => ['Marca', 'Linha', 'Referência', 'Tamanho'].includes(s.label))).toBe(false);
   });
 
   it('prefere a base recebida e anexa chaves extras ao fim de GERAL', () => {
