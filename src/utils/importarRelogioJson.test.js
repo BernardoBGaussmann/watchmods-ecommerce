@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { criarSpecItemsBase, importarRelogioJson, precoParaMascara, precoParaNumero } from './importarRelogioJson.js';
+import { criarSpecItemsBase, importarListaRelogiosJson, importarRelogioJson, montarPayloadRelogio, precoParaMascara, precoParaNumero } from './importarRelogioJson.js';
 
 const BRANDS = [{ id: 'b1', name: 'Mido' }, { id: 'b2', name: 'Seiko' }];
 
@@ -95,5 +95,83 @@ describe('importarRelogioJson', () => {
     const { fields } = importarRelogioJson({ modelo: 'X', disponibilidade: -2 }, BRANDS);
     expect(fields.fotos).toEqual(['']);
     expect(fields.stock).toBe(0);
+  });
+});
+
+const camposValidos = {
+  brandId: 'b1',
+  model: ' Mido X ',
+  caseSize: '40mm',
+  price: '8.490,00',
+  stock: 2,
+  fotos: ['https://a.jpg'],
+  featured: true,
+  movement: 'Automático',
+  specItems: [{ block: 'GERAL', label: 'Estilo', value: 'Esportivo' }, { block: 'GERAL', label: 'Função', value: '' }],
+};
+
+describe('montarPayloadRelogio', () => {
+  it('monta o payload de criação com specItems válidos e reindexados', () => {
+    const { body, erro } = montarPayloadRelogio(camposValidos, { isCreate: true });
+    expect(erro).toBeUndefined();
+    expect(body).toMatchObject({
+      brandId: 'b1',
+      model: 'Mido X',
+      name: 'Mido X',
+      priceCents: 849000,
+      images: ['https://a.jpg'],
+      imageUrl: 'https://a.jpg',
+      stock: 2,
+      featured: true,
+      movement: 'Automático',
+    });
+    expect(body.specItems).toEqual([{ block: 'GERAL', label: 'Estilo', value: 'Esportivo', position: 0 }]);
+  });
+
+  it('na edição envia active e não exige nem envia estoque', () => {
+    const { body } = montarPayloadRelogio({ ...camposValidos, active: false, stock: '' }, { isCreate: false });
+    expect(body.active).toBe(false);
+    expect(body).not.toHaveProperty('stock');
+  });
+
+  it.each([
+    [{ brandId: '' }, 'marca'],
+    [{ model: '  ' }, 'modelo'],
+    [{ caseSize: '' }, 'caixa'],
+    [{ price: '' }, 'preço'],
+    [{ fotos: [] }, 'foto'],
+    [{ fotos: ['http://x.jpg'] }, 'foto'],
+    [{ stock: -1 }, 'estoque'],
+  ])('valida %#', (override, trecho) => {
+    const { erro } = montarPayloadRelogio({ ...camposValidos, ...override }, { isCreate: true });
+    expect(erro.toLowerCase()).toContain(trecho);
+  });
+});
+
+describe('importarListaRelogiosJson', () => {
+  const valido = { marca: 'Mido', modelo: 'X', tamanho: '40mm', precoPix: 'R$ 1.000', disponibilidade: 1, fotos: ['https://a.jpg'] };
+
+  it('mapeia a lista com válidos e inválidos sem abortar', () => {
+    const itens = importarListaRelogiosJson([valido, { ...valido, precoPix: null }], BRANDS);
+    expect(itens).toHaveLength(2);
+    expect(itens[0]).toMatchObject({ index: 0, erro: null, payload: { brandId: 'b1', priceCents: 100000, stock: 1 } });
+    expect(itens[1].payload).toBeNull();
+    expect(itens[1].erro).toContain('preço');
+  });
+
+  it('aceita objeto único', () => {
+    const itens = importarListaRelogiosJson(valido, BRANDS);
+    expect(itens).toHaveLength(1);
+    expect(itens[0].payload.name).toBe('X');
+  });
+
+  it('lista vazia não gera itens', () => {
+    expect(importarListaRelogiosJson([], BRANDS)).toEqual([]);
+  });
+
+  it('marca desconhecida vira erro com aviso', () => {
+    const [item] = importarListaRelogiosJson({ ...valido, marca: 'Oris' }, BRANDS);
+    expect(item.payload).toBeNull();
+    expect(item.aviso).toContain('Oris');
   });
 });
