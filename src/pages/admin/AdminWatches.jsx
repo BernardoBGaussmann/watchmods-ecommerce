@@ -235,6 +235,19 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
               <div key={bloco} className="space-y-2">
                 <h4 className="text-sm font-medium text-fg uppercase tracking-wide">{labelBloco}</h4>
                 <div className="space-y-1.5">
+                  {/* Campos do topo aparecem no GERAL só para leitura */}
+                  {bloco === 'GERAL' && [
+                    ['Marca', brands.find((b) => String(b.id) === String(form.brandId))?.name ?? ''],
+                    ['Linha', form.line],
+                    ['Referência', form.reference],
+                    ['Tamanho', form.size],
+                  ].map(([label, value]) => (
+                    <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] gap-2 items-center min-w-0">
+                      <input aria-label={`Rótulo ${label} (automático)`} value={label} readOnly className={`${INPUT} min-w-0 opacity-70 bg-accent-sand/40 cursor-not-allowed`} />
+                      <input aria-label={`Valor ${label} (automático)`} value={value} readOnly placeholder="Preencha no topo" className={`${INPUT} min-w-0 opacity-70 bg-accent-sand/40 cursor-not-allowed`} />
+                      <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted whitespace-nowrap">Automático</span>
+                    </div>
+                  ))}
                   {items.map((item, idx) => (
                     <div key={idx} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] gap-2 items-center min-w-0">
                       <input
