@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch, listMarcas } from '../../api.js';
 import { formatPrice } from '../../data/watches';
-import { precoReaisToCents, aplicarMascaraPreco } from '../../utils/precoReais.js';
-import { normalizarUrlsFotos, urlFotoValida } from '../../utils/fotos.js';
-import { SPEC_BLOCOS, criarSpecItemsBase, importarRelogioJson } from '../../utils/importarRelogioJson.js';
+import { aplicarMascaraPreco } from '../../utils/precoReais.js';
+import { urlFotoValida } from '../../utils/fotos.js';
+import { SPEC_BLOCOS, criarSpecItemsBase, importarRelogioJson, montarPayloadRelogio } from '../../utils/importarRelogioJson.js';
+import BatchImportModal from '../../components/admin/BatchImportModal';
 import BrandCombobox from '../../components/admin/BrandCombobox';
 import Modal from '../../components/admin/Modal';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
@@ -101,39 +102,8 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
 
   const submit = async (event) => {
     event.preventDefault();
-    const priceCents = precoReaisToCents(form.price);
-    const stock = Number(form.stock);
-    const images = normalizarUrlsFotos(form.fotos);
-    if (!form.brandId || !form.model.trim() || !form.caseSize.trim()) { setError('Selecione a marca e preencha modelo e caixa.'); return; }
-    if (!images.length) { setError('Adicione ao menos uma foto.'); return; }
-    if (images.some((u) => !urlFotoValida(u) || u.length > 4096)) { setError('Cada foto deve ser URL https:// ou data:image/ de até 4096 caracteres.'); return; }
-    if (priceCents === null || priceCents <= 0) { setError('Informe um preço válido em reais (ex.: 7.000,00).'); return; }
-    if (create && (!Number.isInteger(stock) || stock < 0)) { setError('Estoque deve ser inteiro ≥ 0.'); return; }
-
-    // Filtrar specItems válidos (com label e value preenchidos)
-    const specItems = form.specItems
-      .filter(s => s.label.trim() && s.value.trim())
-      .map((s, idx) => ({ ...s, position: idx }));
-
-    const body = {
-      brandId: form.brandId,
-      model: form.model.trim(),
-      name: form.model.trim(),
-      description: form.description.trim(),
-      priceCents,
-      caseSize: form.caseSize.trim(),
-      reference: form.reference.trim() || null,
-      internalCode: form.internalCode.trim() || null,
-      size: form.size.trim() || null,
-      line: form.line.trim() || null,
-      images,
-      imageUrl: images[0],
-      featured: form.featured,
-      movement: form.movement || null,
-      specItems
-    };
-    if (create) body.stock = stock;
-    else body.active = form.active;
+    const { body, erro } = montarPayloadRelogio(form, { isCreate: create });
+    if (erro) { setError(erro); return; }
 
     setSaving(true);
     setError(null);
@@ -353,6 +323,7 @@ export default function AdminWatches() {
   const [reload, setReload] = useState(0);
   const [formFor, setFormFor] = useState(null); // null = fechado; {} = novo; watch = edição
   const [stockFor, setStockFor] = useState(null);
+  const [batchOpen, setBatchOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [marcas, setMarcas] = useState([]);
   const [marcasError, setMarcasError] = useState(null);
@@ -398,7 +369,10 @@ export default function AdminWatches() {
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
         <p className="text-sm text-muted">{data ? `${data.total} relógio(s)` : 'Carregando...'}</p>
-        <button onClick={() => setFormFor({})} className={BTN_PRIMARY}>Novo relógio</button>
+        <div className="flex gap-2">
+          <button onClick={() => setBatchOpen(true)} className={BTN_GHOST}>Importar em lote</button>
+          <button onClick={() => setFormFor({})} className={BTN_PRIMARY}>Novo relógio</button>
+        </div>
       </div>
 
       {notice && <p role="status" className="mb-4 rounded-[var(--radius-lg)] bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
@@ -462,6 +436,17 @@ export default function AdminWatches() {
       )}
       {stockFor && (
         <StockModal watch={stockFor} onClose={() => setStockFor(null)} onSaved={() => saved('Estoque ajustado.')} />
+      )}
+      {batchOpen && (
+        <BatchImportModal
+          brands={marcas}
+          onClose={() => setBatchOpen(false)}
+          onImported={(count) => {
+            setBatchOpen(false);
+            setNotice(`${count} relógio(s) cadastrado(s) em lote.`);
+            setReload((n) => n + 1);
+          }}
+        />
       )}
     </div>
   );
