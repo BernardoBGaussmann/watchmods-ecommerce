@@ -3,6 +3,7 @@ import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch,
 import { formatPrice } from '../../data/watches';
 import { precoReaisToCents, aplicarMascaraPreco } from '../../utils/precoReais.js';
 import { normalizarUrlsFotos, urlFotoValida } from '../../utils/fotos.js';
+import { SPEC_BLOCOS, criarSpecItemsBase, importarRelogioJson } from '../../utils/importarRelogioJson.js';
 import BrandCombobox from '../../components/admin/BrandCombobox';
 import Modal from '../../components/admin/Modal';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
@@ -20,28 +21,10 @@ function Field({ label, children }) {
 
 /** Formulário de criação/edição; envia priceCents e active conforme o contrato. */
 function WatchFormModal({ watch, brands, onClose, onSaved }) {
-  // Labels pré-definidos por bloco (nenhum é obrigatório; vazios não são salvos/exibidos)
-  const SPEC_LABELS_POR_BLOCO = {
-    GERAL: ['Marca', 'Linha', 'Referência', 'Tamanho', 'Estilo', 'Função'],
-    CAIXA: ['Material da caixa', 'Espessura', 'Lug-to-lug', 'Largura entre alças', 'Luneta', 'Coroa', 'Fundo', 'Vidro', 'Resistência à água', 'Peso'],
-    PROCEDENCIA: ['Origem', 'Lançamento'],
-    MOVIMENTO: ['Movimento', 'Calibre', 'Reserva de marcha', 'Frequência', 'Rubis', 'Indicações'],
-    MOSTRADOR_E_PULSEIRA: ['Mostrador', 'Luminescência', 'Pulseira', 'Fecho'],
-  };
-
-  const BLOCOS = ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'];
-
   // Inicializa specItems com labels pré-definidos ao criar; ao editar usa o que veio do banco
   const initialSpecItems = watch.specItems?.length
     ? watch.specItems.map(s => ({ ...s }))
-    : BLOCOS.flatMap((block, blockIdx) =>
-        SPEC_LABELS_POR_BLOCO[block].map((label, labelIdx) => ({
-          block,
-          label,
-          value: '',
-          position: blockIdx * 100 + labelIdx,
-        }))
-      );
+    : criarSpecItemsBase();
 
   const [form, setForm] = useState(() => ({
     brandId: watch.brandId ?? '',
@@ -62,7 +45,26 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
   }));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [importMsg, setImportMsg] = useState(null); // { tipo: 'erro' | 'aviso' | 'ok', texto }
   const create = !watch.id;
+
+  // Lê um arquivo .json e preenche os campos de UM relógio (lote virá depois)
+  const importarJson = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    let dados;
+    try {
+      dados = JSON.parse(await file.text());
+    } catch {
+      setImportMsg({ tipo: 'erro', texto: 'Arquivo JSON inválido.' });
+      return;
+    }
+    const { fields, aviso, erro } = importarRelogioJson(dados, brands, form.specItems);
+    if (erro) { setImportMsg({ tipo: 'erro', texto: erro }); return; }
+    setForm((prev) => ({ ...prev, ...fields }));
+    setImportMsg({ tipo: aviso ? 'aviso' : 'ok', texto: aviso || 'Dados importados.' });
+  };
 
   const set = (event) => {
     const { name, value, type, checked } = event.target;
@@ -149,6 +151,25 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
   return (
     <Modal title={create ? 'Novo relógio' : 'Editar relógio'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-3">
+        {create && (
+          <div className="rounded-lg border border-dashed border-border p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className={`${BTN_GHOST} cursor-pointer`}>
+                Importar JSON
+                <input type="file" accept=".json,application/json" onChange={importarJson} className="sr-only" />
+              </label>
+              <span className="text-xs text-muted">Preenche os campos a partir de um arquivo .json de um relógio.</span>
+            </div>
+            {importMsg && (
+              <p
+                role={importMsg.tipo === 'erro' ? 'alert' : 'status'}
+                className={`mt-2 text-xs ${importMsg.tipo === 'erro' ? 'text-red-600 dark:text-red-400' : importMsg.tipo === 'aviso' ? 'text-amber-600 dark:text-amber-400' : 'text-muted'}`}
+              >
+                {importMsg.texto}
+              </p>
+            )}
+          </div>
+        )}
         <Field label="Marca *">
           <BrandCombobox brands={brands} valueId={form.brandId} onChange={(brand) => setForm((prev) => ({ ...prev, brandId: brand?.id ?? '' }))} />
         </Field>
@@ -207,7 +228,7 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
         <div className="space-y-4 border-t border-border pt-4">
           <h3 className="text-lg font-semibold text-fg">Ficha Técnica</h3>
           <p className="text-xs text-muted mb-3">Adicione linhas em cada bloco. Linhas sem label/valor não são salvas.</p>
-          {BLOCOS.map((bloco) => {
+          {SPEC_BLOCOS.map((bloco) => {
             const items = form.specItems.filter(s => s.block === bloco);
             const labelBloco = bloco === 'MOSTRADOR_E_PULSEIRA' ? 'MOSTRADOR E PULSEIRA' : bloco === 'PROCEDENCIA' ? 'PROCEDÊNCIA' : bloco;
             return (
