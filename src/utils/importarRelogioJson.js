@@ -1,5 +1,5 @@
-import { aplicarMascaraPreco } from './precoReais.js';
-import { normalizarUrlsFotos } from './fotos.js';
+import { aplicarMascaraPreco, precoReaisToCents } from './precoReais.js';
+import { normalizarUrlsFotos, urlFotoValida } from './fotos.js';
 
 export const SPEC_BLOCOS = ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'];
 
@@ -100,4 +100,51 @@ export function importarRelogioJson(dados, brands, specItemsBase = criarSpecItem
       specItems: mesclarEspecificacoes(esp, specItemsBase),
     },
   };
+}
+
+/** Campos do formulário -> payload de POST/PUT /relogios, com a mesma validação do modal. */
+export function montarPayloadRelogio(fields, { isCreate } = {}) {
+  const priceCents = precoReaisToCents(fields.price);
+  const stock = Number(fields.stock);
+  const images = normalizarUrlsFotos(fields.fotos);
+  if (!fields.brandId || !texto(fields.model) || !texto(fields.caseSize)) return { erro: 'Selecione a marca e preencha modelo e caixa.' };
+  if (!images.length) return { erro: 'Adicione ao menos uma foto.' };
+  if (images.some((u) => !urlFotoValida(u) || u.length > 4096)) return { erro: 'Cada foto deve ser URL https:// ou data:image/ de até 4096 caracteres.' };
+  if (priceCents === null) return { erro: 'Informe um preço válido em reais (ex.: 7.000,00).' };
+  if (isCreate && (!Number.isInteger(stock) || stock < 0)) return { erro: 'Estoque deve ser inteiro ≥ 0.' };
+
+  const body = {
+    brandId: fields.brandId,
+    model: texto(fields.model),
+    name: texto(fields.model),
+    description: texto(fields.description),
+    priceCents,
+    caseSize: texto(fields.caseSize),
+    reference: texto(fields.reference) || null,
+    internalCode: texto(fields.internalCode) || null,
+    size: texto(fields.size) || null,
+    line: texto(fields.line) || null,
+    images,
+    imageUrl: images[0],
+    featured: Boolean(fields.featured),
+    movement: fields.movement || null,
+    specItems: (fields.specItems ?? [])
+      .filter((s) => texto(s.label) && texto(s.value))
+      .map((s, idx) => ({ ...s, position: idx })),
+  };
+  if (isCreate) body.stock = stock;
+  else body.active = Boolean(fields.active);
+  return { body };
+}
+
+/** JSON (lista ou objeto único) -> itens do lote com fields, payload, erro e aviso. */
+export function importarListaRelogiosJson(dados, brands) {
+  const lista = Array.isArray(dados) ? dados : [dados];
+  return lista.map((item, index) => {
+    const { fields, aviso, erro } = importarRelogioJson(item, brands);
+    if (erro) return { index, fields: null, payload: null, erro, aviso: null };
+    const campos = { featured: false, active: true, ...fields };
+    const { body, erro: erroPayload } = montarPayloadRelogio(campos, { isCreate: true });
+    return { index, fields: campos, payload: erroPayload ? null : body, erro: erroPayload ?? null, aviso };
+  });
 }
