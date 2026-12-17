@@ -5,7 +5,8 @@ export const SPEC_BLOCOS = ['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTR
 
 // Labels pré-definidos por bloco da ficha técnica
 export const SPEC_LABELS_POR_BLOCO = {
-  GERAL: ['Marca', 'Linha', 'Referência', 'Tamanho', 'Estilo', 'Função'],
+  // Marca, Linha, Referência e Tamanho vêm dos campos do topo do formulário
+  GERAL: ['Estilo', 'Função'],
   CAIXA: ['Material da caixa', 'Espessura', 'Lug-to-lug', 'Largura entre alças', 'Luneta', 'Coroa', 'Fundo', 'Vidro', 'Resistência à água', 'Peso'],
   PROCEDENCIA: ['Origem', 'Lançamento'],
   MOVIMENTO: ['Movimento', 'Calibre', 'Reserva de marcha', 'Frequência', 'Rubis', 'Indicações'],
@@ -38,16 +39,21 @@ export function precoParaMascara(valor) {
   return numero == null ? '' : aplicarMascaraPreco(numero.toFixed(2).replace('.', ','));
 }
 
-/** Preenche os specItems pelos labels (sem diferenciar caixa) e anexa chaves extras ao fim de GERAL. */
+// Campos já preenchidos no topo do formulário: não viram linhas extras da ficha
+const CAMPOS_DO_TOPO = ['Marca', 'Linha', 'Referência', 'Tamanho'];
+const normalizarChave = (s) => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+/** Preenche os specItems pelos labels (sem caixa/acento) e anexa chaves extras ao fim de GERAL. */
 export function mesclarEspecificacoes(especificacoes, base) {
   const items = (base ?? []).map((s) => ({ ...s }));
   const extras = [];
   Object.entries(especificacoes ?? {}).forEach(([chave, valor]) => {
     const v = texto(valor);
     if (!v) return;
-    const alvo = items.find((s) => s.label.trim().toLowerCase() === chave.trim().toLowerCase());
+    const k = normalizarChave(chave);
+    const alvo = items.find((s) => normalizarChave(s.label) === k);
     if (alvo) alvo.value = v;
-    else extras.push({ block: 'GERAL', label: chave.trim(), value: v });
+    else if (!CAMPOS_DO_TOPO.some((c) => normalizarChave(c) === k)) extras.push({ block: 'GERAL', label: chave.trim(), value: v });
   });
   return [...items, ...extras.map((s, i) => ({ ...s, position: items.length + i }))];
 }
