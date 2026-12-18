@@ -228,7 +228,16 @@ function WatchDetails({ onAddToCart, cart = [] }) {
               )}
             </div>
 
-            {/* Preço */}
+            {/* Frete grátis com seguro */}
+            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-[var(--radius-lg)] bg-accent-sage/10 text-accent-sage">
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span className="text-sm font-semibold uppercase tracking-wide">Frete grátis</span>
+              <span className="text-sm">com seguro</span>
+            </div>
+
+            {/* Preço + parcelas */}
             <div>
               <p className="text-3xl sm:text-4xl font-bold text-fg">
                 {formatPrice(watch.price)}{' '}
@@ -239,57 +248,48 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                   ou 12x de {formatPrice(opcao12.installmentAmount)} no cartão
                 </p>
               )}
-            </div>
 
-            {/* Frete grátis com seguro */}
-            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-[var(--radius-lg)] bg-accent-sage/10 text-accent-sage">
-              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <span className="text-sm font-semibold uppercase tracking-wide">Frete grátis</span>
-              <span className="text-sm">com seguro</span>
-            </div>
-
-            {/* Parcelas: painel somente leitura (a escolha acontece no checkout) */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setParcelasAbertas((abertas) => !abertas)}
-                aria-expanded={parcelasAbertas}
-                aria-controls={parcelasAbertas ? 'installments-panel' : undefined}
-                className="inline-flex items-center gap-1 text-sm font-medium text-fg underline underline-offset-4 decoration-border hover:decoration-gold hover:text-gold transition-colors cursor-pointer"
-              >
-                Ver todas as parcelas
-                <svg
-                  className={`w-4 h-4 transition-transform ${parcelasAbertas ? 'rotate-180' : ''}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+              {/* Parcelas: painel somente leitura (a escolha acontece no checkout) */}
+              <div className="mt-1">
+                <button
+                  type="button"
+                  onClick={() => setParcelasAbertas((abertas) => !abertas)}
+                  aria-expanded={parcelasAbertas}
+                  aria-controls={parcelasAbertas ? 'installments-panel' : undefined}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-fg underline underline-offset-4 decoration-border hover:decoration-gold hover:text-gold transition-colors cursor-pointer"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {parcelasAbertas && (
-                <div
-                  id="installments-panel"
-                  className="mt-3 grid grid-cols-3 gap-x-3 gap-y-2 p-4 bg-accent-sand rounded-[var(--radius-lg)]"
-                >
-                  {installmentOptions.map((opt) => (
-                    <div key={opt.installments} className="text-xs sm:text-sm">
-                      <span className="font-semibold text-fg">
-                        {opt.installments === 1 ? '1x no cartão' : `${opt.installments}x`}
-                      </span>{' '}
-                      <span className="text-muted">{formatPrice(opt.installmentAmount)}</span>
-                      {opt.valorUltimaParcela !== opt.installmentAmount && (
-                        <span className="block text-[11px] text-muted">
-                          última de {formatPrice(opt.valorUltimaParcela)}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
+                  Ver todas as parcelas
+                  <svg
+                    className={`w-4 h-4 transition-transform ${parcelasAbertas ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                {parcelasAbertas && (
+                  <div
+                    id="installments-panel"
+                    className="mt-3 grid grid-cols-3 gap-x-3 gap-y-2 p-4 bg-accent-sand rounded-[var(--radius-lg)]"
+                  >
+                    {installmentOptions.map((opt) => (
+                      <div key={opt.installments} className="text-xs sm:text-sm">
+                        <span className="font-semibold text-fg">
+                          {opt.installments === 1 ? '1x no cartão' : `${opt.installments}x`}
+                        </span>{' '}
+                        <span className="text-muted">{formatPrice(opt.installmentAmount)}</span>
+                        {opt.valorUltimaParcela !== opt.installmentAmount && (
+                          <span className="block text-[11px] text-muted">
+                            última de {formatPrice(opt.valorUltimaParcela)}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Ações */}
