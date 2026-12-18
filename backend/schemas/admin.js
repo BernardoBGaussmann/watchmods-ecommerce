@@ -315,6 +315,8 @@ const relogioSchema = {
         }
       }
     },
+    // Somente na listagem: true quando inativo e sem pedidos/movimentações
+    podeExcluir: { type: 'boolean' },
     updatedAt: { type: 'string' }
   }
 };
@@ -342,6 +344,17 @@ export const estoqueResponseSchema = {
   properties: {
     relogio: relogioSchema,
     movimento: { type: 'object', additionalProperties: true }
+  }
+};
+
+export const relogioExclusaoSchema = {
+  type: 'object',
+  required: ['id', 'excluido', 'imagensRemovidas', 'imagensComFalha'],
+  properties: {
+    id: { type: 'string' },
+    excluido: { type: 'boolean' },
+    imagensRemovidas: { type: 'integer' },
+    imagensComFalha: { type: 'integer' }
   }
 };
 

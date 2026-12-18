@@ -12,7 +12,7 @@ import * as brandsSvc from '../services/brands.js';
 // Contrato dos services (CORE-2/3), importados estaticamente para o
 // empacotador serverless incluir os arquivos no deploy:
 // admin: listAdminOrders(query), getAdminOrder(id), transitionStatus(id,destino,opts), listAudit(query)
-// catalogAdmin: listAdminWatches(query), createWatch(body,ctx), updateWatch(id,body,ctx), adjustStock(id,opts,ctx)
+// catalogAdmin: listAdminWatches(query), createWatch(body,ctx), updateWatch(id,body,ctx), adjustStock(id,opts,ctx), deleteWatch(id,ctx)
 
 const erros = {
   400: s.erroSchema, 401: s.erroSchema, 403: s.erroSchema,
@@ -37,6 +37,7 @@ export async function adminRoutes(fastify, {
   createWatch = catalogAdminSvc.createWatch,
   updateWatch = catalogAdminSvc.updateWatch,
   adjustStock = catalogAdminSvc.adjustStock,
+  deleteWatch = catalogAdminSvc.deleteWatch,
   listBrands = brandsSvc.listBrands,
   createBrand = brandsSvc.createBrand,
   updateBrand = brandsSvc.updateBrand,
@@ -170,6 +171,14 @@ export async function adminRoutes(fastify, {
     response: { 200: s.estoqueResponseSchema, ...erros }
   }, async (request) =>
     adjustStock(request.params.id, { ...request.body, ...meta(request) })
+  );
+
+  // Exclusão definitiva: 200 no sucesso; 404 inexistente; 409 ativo/com pedidos/com movimentações
+  rota('DELETE', '/admin/relogios/:id', {
+    params: s.relogioParamsSchema,
+    response: { 200: s.relogioExclusaoSchema, ...erros }
+  }, async (request) =>
+    comStatus(() => deleteWatch(request.params.id, meta(request)))
   );
 
   rota('GET', '/admin/marcas', {

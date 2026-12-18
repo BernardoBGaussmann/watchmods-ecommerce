@@ -7,6 +7,7 @@ import { erro, motivoValido, writeAudit } from './admin.js';
 import { getBrandById } from './brands.js';
 import { normalizarImages, imagemValida, listarImages, substituirImages } from './watchImages.js';
 import { normalizarSpecItems, listarSpecItems, substituirSpecItems } from './specItems.js';
+import { removeStorageImages } from './imageStorage.js';
 
 const CAMPOS = {
   name: 'name', description: 'description', priceCents: 'price_cents',
@@ -25,7 +26,9 @@ const mapRelogio = (r, images, specItems) => ({
   size: r.size ?? null, line: r.line ?? null,
   brand: r.b_id ? { id: r.b_id, name: r.b_name, slug: r.b_slug, logoUrl: r.b_logo_url ?? null } : null,
   images: images ?? (r.image_url ? [r.image_url] : []),
-  specItems: specItems ?? []
+  specItems: specItems ?? [],
+  // Só a listagem do admin calcula a elegibilidade (em lote, sem N+1)
+  ...(typeof r.pode_excluir === 'boolean' ? { podeExcluir: r.pode_excluir } : {})
 });
 
 /** Enriquece a linha RETURNING (sem JOIN) com a marca já resolvida. */
@@ -280,13 +283,70 @@ export async function adjustStock(id, opts = {}, { db } = {}) {
   }, db);
 }
 
+/**
+ * Permanent deletion, only for inactive watches without orders or stock movements.
+ * The audit keeps a full snapshot; Storage cleanup happens after the commit and
+ * is best effort (a bucket failure never undoes the database deletion).
+ */
+export async function deleteWatch(id, ctx = {}, { db, removeImages = removeStorageImages } = {}) {
+  const { images } = await withTx(async (exec) => {
+    const { rows: [relogio] } = await exec.query('SELECT * FROM watches WHERE id = $1 FOR UPDATE', [id]);
+    if (!relogio) throw erro(404, 'Relógio não encontrado');
+    if (relogio.active !== false) {
+      throw erro(409, 'Relógio ativo não pode ser excluído. Desative-o antes.');
+    }
+
+    const { rows: [vinculos] } = await exec.query(
+      `SELECT EXISTS (SELECT 1 FROM order_items WHERE watch_id = $1) AS has_orders,
+              EXISTS (SELECT 1 FROM stock_movements WHERE watch_id = $1) AS has_movements`,
+      [id]
+    );
+    if (vinculos?.has_orders) throw erro(409, 'Relógio possui pedidos vinculados e não pode ser excluído.');
+    if (vinculos?.has_movements) throw erro(409, 'Relógio possui movimentações de estoque e não pode ser excluído.');
+
+    const fotosMap = await listarImages(exec, [id]);
+    const fotos = fotosMap.get(id) ?? (relogio.image_url ? [relogio.image_url] : []);
+    const specsMap = await listarSpecItems(exec, [id]);
+    const specs = specsMap.get(id) ?? [];
+
+    let adminEmail = null;
+    if (ctx.adminUserId) {
+      const { rows: [adm] } = await exec.query('SELECT email FROM auth.users WHERE id = $1', [ctx.adminUserId]);
+      adminEmail = adm?.email ?? null;
+    }
+
+    // watch_images/spec_items saem por ON DELETE CASCADE
+    await exec.query('DELETE FROM watches WHERE id = $1', [id]);
+    await writeAudit(exec, {
+      ...ctx, action: 'relogio.excluir', entityType: 'watch', entityId: String(id),
+      before: { ...mapRelogio(relogio, fotos, specs), adminEmail }
+    });
+    return { images: fotos };
+  }, db);
+
+  let imagensRemovidas = 0;
+  let imagensComFalha = 0;
+  try {
+    const r = await removeImages(images);
+    imagensRemovidas = r?.removed ?? 0;
+    imagensComFalha = r?.failed ?? 0;
+  } catch {
+    imagensComFalha = images.length;
+  }
+
+  return { id, excluido: true, imagensRemovidas, imagensComFalha };
+}
+
 export async function listAdminWatches({ includeInactive = false, page = 1, limit = 20 } = {}, { db } = {}) {
   const p = Math.max(1, Number(page) || 1);
   const l = Math.min(100, Math.max(1, Number(limit) || 20));
   const run = db ? (sql, args) => db.query(sql, args) : query;
   const { rows } = await run(
     `SELECT w.*, b.id AS b_id, b.name AS b_name, b.slug AS b_slug, b.logo_url AS b_logo_url,
-            COUNT(*) OVER()::int AS total
+            COUNT(*) OVER()::int AS total,
+            (NOT w.active
+              AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.watch_id = w.id)
+              AND NOT EXISTS (SELECT 1 FROM stock_movements sm WHERE sm.watch_id = w.id)) AS pode_excluir
      FROM watches w LEFT JOIN brands b ON b.id = w.brand_id
      ${includeInactive ? '' : 'WHERE w.active = true'}
      ORDER BY w.created_at DESC LIMIT $1 OFFSET $2`,
