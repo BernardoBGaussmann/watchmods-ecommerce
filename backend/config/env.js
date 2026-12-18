@@ -17,6 +17,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   supabaseDbUrl: process.env.SUPABASE_DB_URL || '',
   supabaseUrl: process.env.SUPABASE_URL || '',
+  // Opcional: só para limpar fotos do Storage ao excluir um relógio (nunca vai ao front)
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   supabaseJwtSecret: process.env.SUPABASE_JWT_SECRET || '', // opcional: só para projetos com JWT secret legado
   // Chave estável do token de pedido; em produção defina ORDER_TOKEN_SECRET
   orderTokenSecret: process.env.ORDER_TOKEN_SECRET || process.env.SUPABASE_JWT_SECRET || process.env.SUPABASE_DB_URL || 'dev-only-order-token'
