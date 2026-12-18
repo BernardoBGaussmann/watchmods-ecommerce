@@ -54,16 +54,21 @@ export function buildApp(opts = {}) {
 
   app.register(cors, {
     origin: env.corsOrigins, methods: ['GET', 'POST', 'PATCH'],
-    allowedHeaders: CORS_ALLOWED_HEADERS
+    allowedHeaders: CORS_ALLOWED_HEADERS,
+    // O front lê o Retry-After do 429 para saber quanto esperar antes do retry
+    exposedHeaders: ['Retry-After']
   });
   app.register(helmet);
   app.register(rateLimit, {
     max: 100,
     timeWindow: '1 minute',
-    errorResponseBuilder: (request, ctx) => ({
-      error: `Muitas requisições. Tente novamente em ${Math.ceil(ctx.ttl / 1000)}s.`,
-      requestId: request.id
-    })
+    // O plugin lança o retorno deste builder: precisa ser um Error com
+    // statusCode, senão o error handler global responde 500 em vez de 429.
+    errorResponseBuilder: (request, ctx) => {
+      const error = new Error(`Muitas requisições. Tente novamente em ${Math.ceil(ctx.ttl / 1000)}s.`);
+      error.statusCode = ctx.statusCode;
+      return error;
+    }
   });
 
   // Prefixo /api em tudo: evita colisão com as rotas da SPA (/relogios, /pedido/:id...)
@@ -87,7 +92,10 @@ export function errorHandler(error, request, reply) {
     return reply.code(413).send({ error: 'Payload muito grande', requestId: request.id });
   }
   if (error.statusCode === 429) {
-    return reply.code(429).send({ error: 'Muitas requisições. Tente novamente mais tarde.', requestId: request.id });
+    return reply.code(429).send({
+      error: error.message || 'Muitas requisições. Tente novamente mais tarde.',
+      requestId: request.id
+    });
   }
   if (error.statusCode >= 400 && error.statusCode < 500) {
     return reply.code(error.statusCode).send({ error: error.message, requestId: request.id });

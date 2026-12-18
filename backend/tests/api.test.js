@@ -198,6 +198,19 @@ test('preflight CORS libera os headers usados pelo front (inclui X-Admin-MFA)', 
   await app.close();
 });
 
+test('rate limit excedido responde 429 (nunca 500) com mensagem em pt-BR e Retry-After', async () => {
+  const app = buildApp({ logger: false });
+  let res;
+  // POST /api/pedidos tem max 20/min: a 21ª requisição é bloqueada.
+  // Payload vazio para na validação (400) sem tocar no banco.
+  for (let i = 0; i < 21; i++) res = await app.inject({ method: 'POST', url: '/api/pedidos', headers: { origin: 'http://localhost:5173' }, payload: {} });
+  assert.equal(res.statusCode, 429);
+  assert.match(res.json().error, /^Muitas requisições\. Tente novamente em \d+s\.$/);
+  assert.ok(Number(res.headers['retry-after']) > 0, 'Retry-After deve vir no 429');
+  assert.ok(String(res.headers['access-control-expose-headers']).toLowerCase().includes('retry-after'), 'CORS deve expor Retry-After');
+  await app.close();
+});
+
 test('buildApp serve /api/health na raiz do prefixo e nao responde em /health', async () => {
   const app = buildApp({ logger: false });
   const ok = await app.inject({ method: 'GET', url: '/api/health' });
