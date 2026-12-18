@@ -3,6 +3,7 @@
  * Card individual de relógio para exibição em grid
  * Recebe prop `watch` com: id, name, caseSize, price, imageUrl, stock (inteiro), featured
  */
+import { useState } from "react";
 import { formatPrice } from "../data/watches";
 import { Link } from 'react-router-dom';
 
@@ -15,18 +16,29 @@ import { Link } from 'react-router-dom';
 function WatchCard({ watch }) {
   // Verifica estoque: stock > 0 significa disponível
   const inStock = watch.stock && watch.stock > 0;
+  const [fotoFalhou, setFotoFalhou] = useState(false);
+  const foto = watch.imageUrl ?? watch.images?.[0] ?? null;
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block cursor-pointer">
       <article className="group bg-card rounded-[var(--radius-2xl)] border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
       {/* Imagem do relógio - aspect-square object-cover */}
       <div className="aspect-square relative bg-bg overflow-hidden">
-        <img
-          src={watch.imageUrl}
-          alt={watch.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
-        />
+        {foto && !fotoFalhou ? (
+          <img
+            src={foto}
+            alt={watch.name}
+            onError={() => setFotoFalhou(true)}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <div role="img" aria-label={`${watch.name}: foto indisponível`} className="flex h-full w-full items-center justify-center text-muted">
+            <svg className="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        )}
         {watch.images?.[1] && (
           <img
             src={watch.images[1]}
@@ -74,7 +86,7 @@ function WatchCard({ watch }) {
           <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>{watch.caseSize}</span>
+          <span>{watch.caseSize || 'Tamanho não informado'}</span>
         </div>
 
         {/* Preço formatado BRL + botão Ver Detalhes */}

@@ -239,7 +239,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 </div>
                 <div>
                   <p className="text-sm text-muted">Tamanho da caixa</p>
-                  <p className="text-xl font-semibold text-fg">{watch.caseSize}</p>
+                  <p className="text-xl font-semibold text-fg">{watch.caseSize || 'Não informado'}</p>
                 </div>
               </div>
 
