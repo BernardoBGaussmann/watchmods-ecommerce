@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminRunBackup, getAdminDashboard } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import { BTN_GHOST, fmtDate } from '../../components/admin/ui';
+import Thumb, { ThumbStack } from '../../components/admin/Thumb';
 
 const CARDS = [
   ['aguardandoPagamento', 'Aguardando pagamento'],
@@ -69,6 +70,11 @@ export default function AdminDashboard() {
           <ul className={LIST}>
             {pedidos.map((pedido) => (
               <li key={pedido.pedidoId} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                <ThumbStack
+                  images={pedido.images}
+                  alt={`Relógios do pedido ${pedido.pedidoId}`}
+                  to={`/admin/pedidos?pedido=${encodeURIComponent(pedido.pedidoId)}`}
+                />
                 <span className="font-medium text-fg">{pedido.pedidoId}</span>
                 <span className="text-muted">{pedido.clienteNome ?? '—'}</span>
                 <span className="text-fg">{formatPrice(pedido.total)}</span>
@@ -84,7 +90,10 @@ export default function AdminDashboard() {
           <ul className={LIST}>
             {relogios.map((watch) => (
               <li key={watch.id} className="flex items-center justify-between gap-2 p-3 text-sm">
-                <span className="font-medium text-fg">{watch.name}</span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <Thumb src={watch.imageUrl} alt={`Foto de ${watch.name}`} to={`/relogio/${watch.id}`} size="sm" />
+                  <span className="truncate font-medium text-fg">{watch.name}</span>
+                </div>
                 <span className="text-muted">{watch.stock} em estoque</span>
               </li>
             ))}
