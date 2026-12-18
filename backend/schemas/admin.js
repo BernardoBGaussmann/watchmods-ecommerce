@@ -209,7 +209,7 @@ const relogioProps = {
   name: { type: 'string', minLength: 2, maxLength: 120 },
   description: { type: 'string', maxLength: 5000 },
   priceCents: { type: 'integer', minimum: 1, maximum: 100000000 },
-  caseSize: { type: 'string', minLength: 1, maxLength: 20 },
+  caseSize: { type: 'string', minLength: 1, maxLength: 60 },
   imageUrl: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 },
   images: { type: 'array', items: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 } },
   stock: { type: 'integer', minimum: 0, maximum: 1000000 },
@@ -219,7 +219,7 @@ const relogioProps = {
   model: { type: 'string', minLength: 1, maxLength: 120 },
   internalCode: { type: ['string', 'null'], maxLength: 60 },
   reference: { type: ['string', 'null'], maxLength: 60 },
-  size: { type: ['string', 'null'], maxLength: 20 },
+  size: { type: ['string', 'null'], maxLength: 60 },
   line: { type: ['string', 'null'], maxLength: 60 },
   specItems: {
     type: 'array',

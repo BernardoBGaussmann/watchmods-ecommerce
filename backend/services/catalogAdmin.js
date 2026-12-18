@@ -44,6 +44,27 @@ const mapMovimento = (r) => ({
 /** Movimento vazio/null vira null; senão o texto aparado. */
 const normalizarMovement = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
+/** Medidas como "42 mm": apara e colapsa espaços internos. */
+const normalizarMedida = (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v);
+
+/** Erros de constraint do Postgres viram 4xx claros em vez do 500 genérico. */
+function mapearErroPg(e) {
+  switch (e?.code) {
+    case '23505':
+      return erro(409, e.constraint === 'watches_internal_code_key'
+        ? 'Código interno já cadastrado.'
+        : 'Já existe um registro com estes dados.');
+    case '23503': return erro(400, 'Marca inválida ou inexistente.');
+    case '23514': return erro(400, 'Valor inválido para um campo do relógio.');
+    case '22001': return erro(400, 'Campo muito longo.');
+    default: return e;
+  }
+}
+
+const comErrosPg = async (fn) => {
+  try { return await fn(); } catch (e) { throw mapearErroPg(e); }
+};
+
 /** Validação compartilhada por create (completo) e update (parcial). */
 export function validarRelogio(dados, parcial = false) {
   const erros = [];
@@ -95,8 +116,8 @@ export function validarRelogio(dados, parcial = false) {
       (typeof dados.reference !== 'string' || dados.reference.trim().length > 60))
     erros.push('Referência inválida (máx. 60 caracteres)');
   if ('size' in dados && dados.size !== null &&
-      (typeof dados.size !== 'string' || dados.size.trim().length > 20))
-    erros.push('Tamanho inválido (máx. 20 caracteres)');
+      (typeof dados.size !== 'string' || dados.size.trim().length > 60))
+    erros.push('Tamanho inválido (máx. 60 caracteres)');
   if ('line' in dados && dados.line !== null &&
       (typeof dados.line !== 'string' || dados.line.trim().length > 60))
     erros.push('Linha inválida (máx. 60 caracteres)');
@@ -127,7 +148,7 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
 
   const specs = dados.specItems ? normalizarSpecItems(dados.specItems) : [];
 
-  return withTx(async (exec) => {
+  return comErrosPg(() => withTx(async (exec) => {
     const marca = await getBrandById(dados.brandId, { db: exec });
     if (!marca) throw erro(400, 'Marca não encontrada.');
     const { rows: [relogio] } = await exec.query(
@@ -135,10 +156,10 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
          internal_code, reference, size, line)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
       [id, `${marca.name} ${model}`, dados.description ?? null, dados.priceCents,
-        fotos[0], dados.caseSize.trim(), dados.stock, dados.featured,
+        fotos[0], normalizarMedida(dados.caseSize), dados.stock, dados.featured,
         normalizarMovement(dados.movement), dados.brandId, model,
         dados.internalCode?.trim() || null, dados.reference?.trim() || null,
-        dados.size?.trim() || null, dados.line?.trim() || null]
+        normalizarMedida(dados.size) || null, dados.line?.trim() || null]
     );
     await substituirImages(exec, id, fotos);
     if (specs.length) await substituirSpecItems(exec, id, specs);
@@ -153,7 +174,7 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
       after: { ...mapRelogio(comMarca(relogio, marca), fotos, specs), adminEmail }
     });
     return mapRelogio(comMarca(relogio, marca), fotos, specs);
-  }, db);
+  }, db));
 }
 
 export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
@@ -169,7 +190,7 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
   const temSpecItems = 'specItems' in dados;
   if (!campos.length && !comMarcaUpdate && !temImages && !temImageUrl && !temSpecItems) throw erro(400, 'Nenhum campo para atualizar');
 
-  return withTx(async (exec) => {
+  return comErrosPg(() => withTx(async (exec) => {
     const { rows: [antes] } = await exec.query('SELECT * FROM watches WHERE id = $1 FOR UPDATE', [id]);
     if (!antes) throw erro(404, 'Relógio não encontrado');
 
@@ -185,7 +206,7 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
     const valores = campos.map(k => {
       if (k === 'movement') return normalizarMovement(dados[k]);
       if (typeof dados[k] !== 'string') return dados[k];
-      const trimmed = dados[k].trim();
+      const trimmed = normalizarMedida(dados[k]);
       // Blank optional fields become NULL (internal_code is UNIQUE: '' would collide).
       return ['internalCode', 'reference', 'size', 'line'].includes(k) ? (trimmed || null) : trimmed;
     });
@@ -241,7 +262,7 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
       before: { ...mapRelogio(antes, imagesAntes, specsAntes), adminEmail }, after: { ...mapRelogio(comMarca(depois, marcaFinal), fotosFinais, specsFinais), adminEmail }
     });
     return mapRelogio(comMarca(depois, marcaFinal), fotosFinais, specsFinais);
-  }, db);
+  }, db));
 }
 
 export async function adjustStock(id, opts = {}, { db } = {}) {
