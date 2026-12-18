@@ -24,8 +24,8 @@ function WatchCard({ watch }) {
   const temSegundaFoto = Boolean(watch.images?.[1]) && !segundaFalhou;
 
   return (
-    <Link to={`/relogio/${watch.id}`} className="block cursor-pointer">
-      <article className="group bg-card rounded-[var(--radius-2xl)] border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
+    <Link to={`/relogio/${watch.id}`} className="block h-full cursor-pointer">
+      <article className="group flex h-full flex-col bg-card rounded-[var(--radius-2xl)] border border-border overflow-hidden transition-all duration-300 hover:shadow-lg">
       {/* Imagem do relógio - aspect-square object-cover */}
       <div className="aspect-square relative bg-bg overflow-hidden">
         {foto && !fotoFalhou ? (
@@ -72,30 +72,26 @@ function WatchCard({ watch }) {
       </div>
 
       {/* Informações do relógio */}
-      <div className="p-4 space-y-2">
-        {/* Marca */}
-        {watch.brand?.name && (
-          <p className="text-xs font-bold uppercase tracking-wider text-muted">{watch.brand.name}</p>
-        )}
+      <div className="flex flex-1 flex-col p-4 space-y-2">
+        {/* Marca: linha reservada mesmo quando vazia para manter a altura do card */}
+        <p className="min-h-4 truncate text-xs font-bold uppercase tracking-wider text-muted">{watch.brand?.name ?? ''}</p>
         {/* Nome */}
         <h3 className="text-base font-semibold text-fg group-hover:text-primary transition-colors line-clamp-1">
           {watch.model || watch.name}
         </h3>
-        {/* Referência */}
-        {watch.reference && (
-          <p className="text-xs font-mono text-muted">Ref. {watch.reference}</p>
-        )}
+        {/* Referência: linha reservada para não encurtar o card */}
+        <p className="min-h-4 text-xs font-mono text-muted truncate">{watch.reference ? `Ref. ${watch.reference}` : ''}</p>
 
         {/* Tamanho da caixa */}
-        <div className="flex items-center gap-1.5 text-sm text-muted">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
           <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>{watch.caseSize || 'Tamanho não informado'}</span>
+          <span className="truncate">{watch.caseSize || 'Tamanho não informado'}</span>
         </div>
 
-        {/* Preço formatado BRL + botão Ver Detalhes */}
-        <div className="pt-2 border-t border-border flex items-center justify-between">
+        {/* Preço formatado BRL + botão Ver Detalhes, sempre no rodapé do card */}
+        <div className="mt-auto pt-2 border-t border-border flex items-center justify-between">
           <span className="text-lg font-bold text-fg">
             {formatPrice(watch.price)}
           </span>
