@@ -23,6 +23,7 @@
   --color-gold: #96762A;           /* amarelo queimado puxado p/ dourado — so detalhes/UI/texto grande */
   --color-gold-foreground: #000000;
   --color-gold-on-light: #8A6A1F;  /* dourado legível sobre superficie clara (4.62:1 em #F5F5F2) */
+  --color-gold-bright: #EFD79A;    /* dourado claro p/ texto sobre superficie escura (13.36:1 em #111111) */
   --color-accent-sage: #557A66;    /* 4.81:1 com sage-foreground — semantico (sucesso) */
   --color-accent-sage-foreground: #FFFFFF;
   --color-accent-sand: #ECEAE4;    /* superficie neutra suave */
