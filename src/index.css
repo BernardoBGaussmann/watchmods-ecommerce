@@ -22,6 +22,8 @@
   --color-primary-foreground: #FFFFFF;  /* 18.9:1 on --color-primary */
   --color-gold: #96762A;           /* amarelo queimado puxado p/ dourado — so detalhes/UI/texto grande */
   --color-gold-foreground: #000000;
+  --color-gold-on-light: #8A6A1F;  /* dourado legível sobre superficie clara (4.62:1 em #F5F5F2) */
+  --color-gold-on-dark: #9C7A2E;   /* dourado legível sobre superficie escura (4.71:1 em #111111) */
   --color-accent-sage: #557A66;    /* 4.81:1 com sage-foreground — semantico (sucesso) */
   --color-accent-sage-foreground: #FFFFFF;
   --color-accent-sand: #ECEAE4;    /* superficie neutra suave */
@@ -290,6 +292,29 @@ a { color: inherit; text-decoration: none; }
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: var(--radius-md);
+}
+
+/* Brilho periódico do botão COMPRAR (respeita prefers-reduced-motion) */
+@keyframes button-shine {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  6%, 100% { transform: translateX(250%) skewX(-20deg); }
+}
+.button-shine {
+  position: relative;
+  overflow: hidden;
+}
+.button-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: button-shine 34s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-shine::after { animation: none; opacity: 0; }
 }
 
 /* ===== UTILITÁRIOS DE INTERAÇÃO ===== */
