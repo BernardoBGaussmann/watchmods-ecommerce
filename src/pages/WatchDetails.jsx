@@ -212,24 +212,19 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
           {/* Coluna das informações */}
           <div className="space-y-6">
-            {/* Marca + Nome + Referência/Tamanho + Estoque */}
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-              <div className="min-w-0">
-                <BrandLogo brand={watch.brand} />
-                <h1 className="mt-3 text-3xl sm:text-4xl font-bold text-fg">
-                  {watch.model || watch.name}
-                </h1>
-                {(watch.reference || watch.caseSize) && (
-                  <p className="mt-1 text-sm text-muted">
-                    {[
-                      watch.reference ? `Ref. ${watch.reference}` : null,
-                      caseSizeLabel
-                    ].filter(Boolean).join(' · ')}
-                  </p>
-                )}
-              </div>
-              {watch.stock > 0 && (
-                <p className="ml-auto shrink-0 pt-1 text-xs text-muted">{watch.stock} em estoque</p>
+            {/* Marca + Nome + Referência/Tamanho */}
+            <div>
+              <BrandLogo brand={watch.brand} />
+              <h1 className="mt-3 text-3xl sm:text-4xl font-bold text-fg">
+                {watch.model || watch.name}
+              </h1>
+              {(watch.reference || watch.caseSize) && (
+                <p className="mt-1 text-sm text-muted">
+                  {[
+                    watch.reference ? `Ref. ${watch.reference}` : null,
+                    caseSizeLabel
+                  ].filter(Boolean).join(' · ')}
+                </p>
               )}
             </div>
 
@@ -296,6 +291,10 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 )}
               </div>
             </div>
+
+            {watch.stock > 0 && (
+              <p className="text-xs text-muted">{watch.stock} em estoque</p>
+            )}
 
             {/* Ações */}
             <div className="space-y-3">
