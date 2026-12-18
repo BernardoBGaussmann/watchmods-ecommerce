@@ -94,7 +94,8 @@ export const pedidosListaSchema = {
           criadoEm: { type: 'string' },
           itens: { type: 'integer' },
           clienteNome: { type: ['string', 'null'] },
-          relogios: { type: ['string', 'null'] }
+          relogios: { type: ['string', 'null'] },
+          images: { type: 'array', items: { type: 'string' } }
         }
       }
     },
@@ -113,7 +114,21 @@ export const pedidoDetalheSchema = {
     status: { type: 'string' },
     total: { type: 'integer' },
     criadoEm: { type: 'string' },
-    itens: { type: 'array', items: { type: 'object', additionalProperties: true } },
+    itens: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: true,
+        properties: {
+          id: { type: 'string' },
+          name: { type: ['string', 'null'] },
+          quantity: { type: 'integer' },
+          precoUnitario: { type: 'integer' },
+          totalItem: { type: 'integer' },
+          imageUrl: { type: ['string', 'null'] }
+        }
+      }
+    },
     cliente: {
       type: 'object',
       additionalProperties: true,
@@ -269,7 +284,7 @@ const relogioSchema = {
     priceCents: { type: 'integer' },
     price: { type: 'integer' },
     caseSize: { type: 'string' },
-    imageUrl: { type: 'string' },
+    imageUrl: { type: ['string', 'null'] },
     images: { type: 'array', items: { type: 'string' } },
     stock: { type: 'integer' },
     featured: { type: 'boolean' },
@@ -368,7 +383,8 @@ export const dashboardSchema = {
               pedidoId: { type: 'string' },
               clienteNome: { type: ['string', 'null'] },
               total: { type: 'integer' },
-              criadoEm: { type: 'string' }
+              criadoEm: { type: 'string' },
+              images: { type: 'array', items: { type: 'string' } }
             }
           }
         },
@@ -380,7 +396,8 @@ export const dashboardSchema = {
             properties: {
               id: { type: 'string' },
               name: { type: 'string' },
-              stock: { type: 'integer' }
+              stock: { type: 'integer' },
+              imageUrl: { type: ['string', 'null'] }
             }
           }
         }
@@ -393,7 +410,17 @@ export const auditListaSchema = {
   type: 'object',
   required: ['eventos', 'total', 'page', 'limit'],
   properties: {
-    eventos: { type: 'array', items: { type: 'object', additionalProperties: true } },
+    eventos: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: true,
+        properties: {
+          imageUrl: { type: ['string', 'null'] },
+          images: { type: 'array', items: { type: 'string' } }
+        }
+      }
+    },
     total: { type: 'integer' },
     page: { type: 'integer' },
     limit: { type: 'integer' }

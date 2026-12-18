@@ -18,7 +18,7 @@ const CAMPOS = {
 
 const mapRelogio = (r, images, specItems) => ({
   id: r.id, name: r.name, description: r.description, caseSize: r.case_size,
-  priceCents: r.price_cents, imageUrl: r.image_url, stock: r.stock,
+  priceCents: r.price_cents, imageUrl: r.image_url ?? null, stock: r.stock,
   featured: r.featured, movement: r.movement ?? null, active: r.active, updatedAt: r.updated_at,
   brandId: r.brand_id ?? null, model: r.model ?? null,
   internalCode: r.internal_code ?? null, reference: r.reference ?? null,

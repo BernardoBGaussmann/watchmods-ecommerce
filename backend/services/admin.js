@@ -6,6 +6,9 @@ import { sendOrderPaid, sendOrderShipped, sendOrderDelivered, sendOrderCancelled
 
 export const erro = (statusCode, message) => Object.assign(new Error(message), { statusCode });
 
+/** Fotos únicas preservando a ordem de entrada (um pedido pode repetir o mesmo relógio). */
+const uniq = (lista) => [...new Set((lista ?? []).filter(Boolean))];
+
 const TRANSICOES = {
   pago:      { de: ['aguardando_pagamento', 'confirmado'],        campo: 'pago_em' },
   cancelado: { de: ['aguardando_pagamento', 'pago', 'confirmado'], campo: 'cancelado_em' },
@@ -234,10 +237,15 @@ export async function listAdminOrders({ status, q, page = 1, limit = 20 } = {}, 
     `SELECT o.public_id, o.status, o.total_cents, o.criado_em, o.cliente_nome,
             COALESCE(SUM(oi.quantity), 0)::int AS itens,
             STRING_AGG(DISTINCT w.name, ', ') AS relogios,
+            ARRAY_AGG(COALESCE(wi.url, NULLIF(trim(w.image_url), '')) ORDER BY oi.id)
+              FILTER (WHERE COALESCE(wi.url, NULLIF(trim(w.image_url), '')) IS NOT NULL) AS images,
             COUNT(*) OVER()::int AS total
      FROM orders o
      LEFT JOIN order_items oi ON oi.order_id = o.id
      LEFT JOIN watches w ON w.id = oi.watch_id
+     LEFT JOIN LATERAL (
+       SELECT url FROM watch_images WHERE watch_id = oi.watch_id ORDER BY ordem LIMIT 1
+     ) wi ON true
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      GROUP BY o.id
      ORDER BY o.criado_em DESC
@@ -249,7 +257,7 @@ export async function listAdminOrders({ status, q, page = 1, limit = 20 } = {}, 
     pedidos: rows.map(r => ({
       pedidoId: r.public_id, status: r.status, total: r.total_cents,
       criadoEm: r.criado_em, itens: r.itens, clienteNome: r.cliente_nome,
-      relogios: r.relogios ?? '—'
+      relogios: r.relogios ?? '—', images: uniq(r.images)
     })),
     total: rows[0]?.total ?? 0, page: p, limit: l
   };
@@ -263,10 +271,15 @@ export async function getAdminOrder(publicId, { db } = {}) {
 
   const { rows: itens } = await run(
     `SELECT oi.watch_id AS id, w.name, oi.quantity,
-            oi.preco_unitario_cents AS "precoUnitario", oi.total_item_cents AS "totalItem"
+            oi.preco_unitario_cents AS "precoUnitario", oi.total_item_cents AS "totalItem",
+            COALESCE(wi.url, NULLIF(trim(w.image_url), '')) AS "imageUrl"
      FROM order_items oi
      LEFT JOIN watches w ON w.id = oi.watch_id
-     WHERE oi.order_id = $1`,
+     LEFT JOIN LATERAL (
+       SELECT url FROM watch_images WHERE watch_id = oi.watch_id ORDER BY ordem LIMIT 1
+     ) wi ON true
+     WHERE oi.order_id = $1
+     ORDER BY oi.id`,
     [o.id]
   );
 
@@ -330,12 +343,54 @@ export async function listAudit({ action, entityType, page = 1, limit = 20 } = {
     params
   );
 
+  // Miniaturas por entidade em lote (2 queries por página, nunca uma por evento).
+  const ids = (tipo) => [...new Set(rows.filter(r => r.entity_type === tipo && r.entity_id).map(r => r.entity_id))];
+  const watchIds = ids('watch'), orderIds = ids('order');
+  const [relogios, pedidos] = await Promise.all([
+    watchIds.length
+      ? run(
+        `SELECT w.id,
+                ARRAY_AGG(COALESCE(wi.url, NULLIF(trim(w.image_url), '')))
+                  FILTER (WHERE COALESCE(wi.url, NULLIF(trim(w.image_url), '')) IS NOT NULL) AS images
+         FROM watches w
+         LEFT JOIN LATERAL (
+           SELECT url FROM watch_images WHERE watch_id = w.id ORDER BY ordem LIMIT 1
+         ) wi ON true
+         WHERE w.id = ANY($1) GROUP BY w.id`,
+        [watchIds]
+      )
+      : { rows: [] },
+    orderIds.length
+      ? run(
+        `SELECT o.public_id::text AS public_id,
+                ARRAY_AGG(COALESCE(wi.url, NULLIF(trim(w.image_url), '')) ORDER BY oi.id)
+                  FILTER (WHERE COALESCE(wi.url, NULLIF(trim(w.image_url), '')) IS NOT NULL) AS images
+         FROM orders o
+         LEFT JOIN order_items oi ON oi.order_id = o.id
+         LEFT JOIN watches w ON w.id = oi.watch_id
+         LEFT JOIN LATERAL (
+           SELECT url FROM watch_images WHERE watch_id = oi.watch_id ORDER BY ordem LIMIT 1
+         ) wi ON true
+         WHERE o.public_id::text = ANY($1) GROUP BY o.id`,
+        [orderIds]
+      )
+      : { rows: [] }
+  ]);
+  const fotos = new Map([
+    ...relogios.rows.map(r => [`watch:${r.id}`, uniq(r.images)]),
+    ...pedidos.rows.map(r => [`order:${r.public_id}`, uniq(r.images)])
+  ]);
+
   return {
-    eventos: rows.map((r) => ({
-      id: r.id, adminUserId: r.admin_user_id, action: r.action,
-      entityType: r.entity_type, entityId: r.entity_id, before: r.before,
-      after: r.after, ip: r.ip, userAgent: r.user_agent, criadoEm: r.created_at
-    })),
+    eventos: rows.map((r) => {
+      const images = fotos.get(`${r.entity_type}:${r.entity_id}`) ?? [];
+      return {
+        id: r.id, adminUserId: r.admin_user_id, action: r.action,
+        entityType: r.entity_type, entityId: r.entity_id, before: r.before,
+        after: r.after, ip: r.ip, userAgent: r.user_agent, criadoEm: r.created_at,
+        imageUrl: images[0] ?? null, images
+      };
+    }),
     total: rows[0]?.total ?? 0, page: p, limit: l
   };
 }
@@ -353,16 +408,32 @@ export async function getAdminDashboard({ db } = {}) {
     'SELECT COUNT(*)::int AS n FROM watches WHERE stock <= 2 AND active = true'
   );
   const { rows: pedidosAguardando } = await run(
-    `SELECT public_id AS "pedidoId", cliente_nome AS "clienteNome",
-            total_cents AS "total", criado_em AS "criadoEm"
-     FROM orders WHERE status = 'aguardando_pagamento' ORDER BY criado_em ASC LIMIT 10`
+    `SELECT o.public_id AS "pedidoId", o.cliente_nome AS "clienteNome",
+            o.total_cents AS "total", o.criado_em AS "criadoEm",
+            ARRAY_AGG(COALESCE(wi.url, NULLIF(trim(w.image_url), '')) ORDER BY oi.id)
+              FILTER (WHERE COALESCE(wi.url, NULLIF(trim(w.image_url), '')) IS NOT NULL) AS images
+     FROM orders o
+     LEFT JOIN order_items oi ON oi.order_id = o.id
+     LEFT JOIN watches w ON w.id = oi.watch_id
+     LEFT JOIN LATERAL (
+       SELECT url FROM watch_images WHERE watch_id = oi.watch_id ORDER BY ordem LIMIT 1
+     ) wi ON true
+     WHERE o.status = 'aguardando_pagamento'
+     GROUP BY o.id
+     ORDER BY o.criado_em ASC LIMIT 10`
   );
   const { rows: relogiosEstoqueBaixo } = await run(
-    `SELECT id, name, stock FROM watches
-     WHERE stock <= 2 AND active = true ORDER BY stock ASC, name ASC LIMIT 10`
+    `SELECT w.id, w.name, w.stock,
+            COALESCE((SELECT wi.url FROM watch_images wi WHERE wi.watch_id = w.id ORDER BY wi.ordem LIMIT 1),
+                     NULLIF(trim(w.image_url), '')) AS "imageUrl"
+     FROM watches w
+     WHERE w.stock <= 2 AND w.active = true ORDER BY w.stock ASC, w.name ASC LIMIT 10`
   );
   return {
     cards: { ...c, estoqueBaixo: baixo.n },
-    precisaAcao: { pedidosAguardando, relogiosEstoqueBaixo }
+    precisaAcao: {
+      pedidosAguardando: pedidosAguardando.map(p => ({ ...p, images: uniq(p.images) })),
+      relogiosEstoqueBaixo
+    }
   };
 }
