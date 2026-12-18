@@ -175,7 +175,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
   };
 
   return (
-    <section className="min-h-screen bg-bg py-16 px-6">
+    <section className="min-h-screen bg-bg pt-6 pb-16 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb / Voltar */}
         <Link
@@ -359,14 +359,14 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             </ul>
 
             {/* Detalhes */}
-            <div className="border-t border-border pt-6 divide-y divide-border">
-              {watch.description?.trim() ? (
+            {watch.description?.trim() ? (
+              <div className="border-t border-border pt-6 divide-y divide-border">
                 <div className="py-4 first:pt-0 last:pb-0">
                   <p className="text-sm text-muted">Descrição</p>
                   <p className="mt-1 text-base leading-relaxed text-fg">{watch.description}</p>
                 </div>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
 
           </div>
         </div>
@@ -374,7 +374,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
 
       {/* Ficha Técnica — abaixo dos botões */}
       {effectiveSpecItems.length ? (
-        <section className="mt-16 px-6" aria-labelledby="ficha-tecnica-title">
+        <section className="mt-8 px-6" aria-labelledby="ficha-tecnica-title">
           <div className="max-w-7xl mx-auto">
             <h2 id="ficha-tecnica-title" className="text-2xl font-bold text-fg uppercase tracking-wider mb-8 text-center">
               Ficha Técnica
