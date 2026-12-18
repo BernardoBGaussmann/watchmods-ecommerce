@@ -1,22 +1,37 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const SETA_ESQ = 'M15 6l-6 6 6 6';
 const SETA_DIR = 'M9 6l6 6-6 6';
 
 /** Galeria do produto: foto grande, setas, contador, miniaturas, teclado e swipe. */
 export default function WatchGallery({ images, name, children }) {
-  const fotos = (images ?? []).filter(Boolean);
+  const fotos = useMemo(() => (images ?? []).filter(Boolean), [images]);
   const total = fotos.length;
-  const [indice, setIndice] = useState(0);
+  const [indice, setIndice] = useState(0);   // foto pedida (contador e miniaturas)
+  const [exibida, setExibida] = useState(0); // foto que está de fato na tela
   const [carregada, setCarregada] = useState(false);
   const [falhou, setFalhou] = useState(false);
+  const carregadas = useRef(new Set());
   const toqueX = useRef(null);
 
   const irPara = (i) => {
-    setIndice(((i % total) + total) % total);
-    setCarregada(false);
+    const alvo = ((i % total) + total) % total;
+    if (alvo === indice) return;
+    setIndice(alvo);
     setFalhou(false);
   };
+
+  // Pré-carrega só as vizinhas (uma de cada lado) para a troca ser imediata
+  useEffect(() => {
+    if (total <= 1 || typeof Image === 'undefined') return;
+    [(indice + 1) % total, (indice - 1 + total) % total].forEach((i) => {
+      const url = fotos[i];
+      if (!url || carregadas.current.has(url)) return;
+      const img = new Image();
+      img.onload = () => carregadas.current.add(url);
+      img.src = url;
+    });
+  }, [fotos, indice, total]);
 
   if (total === 0) {
     return (
@@ -26,7 +41,7 @@ export default function WatchGallery({ images, name, children }) {
     );
   }
 
-  const alt = `Foto ${indice + 1} de ${total}: ${name}`;
+  const alt = `Foto ${exibida + 1} de ${total}: ${name}`;
 
   return (
     <div>
@@ -56,15 +71,29 @@ export default function WatchGallery({ images, name, children }) {
             Foto indisponível
           </div>
         ) : (
-          <img
-            key={fotos[indice]}
-            src={fotos[indice]}
-            alt={alt}
-            draggable={false}
-            onLoad={() => setCarregada(true)}
-            onError={() => setFalhou(true)}
-            className={`h-full w-full object-cover ${carregada ? '' : 'opacity-0'}`}
-          />
+          <>
+            {/* Foto atual: só sai da tela quando a próxima já carregou */}
+            <img
+              src={fotos[exibida]}
+              alt={alt}
+              draggable={false}
+              onLoad={() => { carregadas.current.add(fotos[exibida]); setCarregada(true); }}
+              onError={() => setFalhou(true)}
+              className="h-full w-full object-cover"
+            />
+            {indice !== exibida && (
+              <img
+                key={fotos[indice]}
+                src={fotos[indice]}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                onLoad={() => { carregadas.current.add(fotos[indice]); setExibida(indice); }}
+                onError={() => { setExibida(indice); setFalhou(true); }}
+                className="absolute inset-0 h-full w-full object-cover opacity-0"
+              />
+            )}
+          </>
         )}
         {children}
         {total > 1 && (
@@ -92,7 +121,7 @@ export default function WatchGallery({ images, name, children }) {
         )}
       </div>
       {total > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-3 flex gap-2 overflow-x-auto p-1">
           {fotos.map((url, i) => (
             <button
               key={url + i}
