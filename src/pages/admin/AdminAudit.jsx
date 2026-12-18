@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { adminListAudit } from '../../api.js';
 import { BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
+import Thumb, { ThumbStack } from '../../components/admin/Thumb';
 
 const PAGE_SIZE = 20;
 
@@ -141,14 +142,34 @@ export default function AdminAudit() {
           <ul className="divide-y divide-border rounded-[var(--radius-2xl)] border border-border">
             {eventos.map((evento) => {
               const { principal, detalhe, numero } = descreverEvento(evento);
-              const idLabel = (evento.entityType === 'watch' || evento.action?.startsWith('relogio.')) ? 'Relógio' : 'Pedido';
+              const isWatch = evento.entityType === 'watch' || evento.action?.startsWith('relogio.');
+              const isOrder = evento.entityType === 'order' || evento.action?.startsWith('pedido.');
+              const idLabel = isWatch ? 'Relógio' : isOrder ? 'Pedido' : 'Entidade';
               return (
                 <li key={evento.id} className="p-4 text-sm">
-                  <div className="flex flex-col gap-1">
-                    <p className="font-medium text-fg">{principal}</p>
-                    <p className="text-muted text-xs">{detalhe}</p>
-                    <p className="text-muted text-xs font-mono">{numero ? `${idLabel}: ${numero}` : ''}</p>
-                    <time className="text-muted text-xs">{fmtDate(evento.criadoEm)}</time>
+                  <div className="flex items-start gap-3">
+                    {isWatch && (
+                      <Thumb
+                        src={evento.imageUrl}
+                        alt={`Foto do relógio ${evento.entityId}`}
+                        to={evento.entityId != null ? `/relogio/${evento.entityId}` : undefined}
+                        size="sm"
+                      />
+                    )}
+                    {isOrder && (
+                      <ThumbStack
+                        images={evento.images}
+                        alt={`Relógios do pedido ${evento.entityId}`}
+                        to={evento.entityId != null ? `/admin/pedidos?pedido=${encodeURIComponent(evento.entityId)}` : undefined}
+                        size="sm"
+                      />
+                    )}
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="font-medium text-fg">{principal}</p>
+                      <p className="text-muted text-xs">{detalhe}</p>
+                      <p className="text-muted text-xs font-mono">{numero ? `${idLabel}: ${numero}` : ''}</p>
+                      <time className="text-muted text-xs">{fmtDate(evento.criadoEm)}</time>
+                    </div>
                   </div>
                 </li>
               );
