@@ -83,11 +83,17 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
               >
                 {/* Imagem pequena */}
                 <div className="w-24 h-24 flex-shrink-0 bg-accent-sand rounded-[var(--radius-xl)] overflow-hidden">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="w-full h-full object-cover"
-                  />
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span role="img" aria-label={`${item.name}: foto indisponível`} className="flex h-full w-full items-center justify-center text-xs text-muted">
+                      Sem foto
+                    </span>
+                  )}
                 </div>
 
                 {/* Info do item */}
@@ -96,7 +102,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                     {item.name}
                   </h3>
                   <p className="text-sm text-muted mt-1">
-                    {item.caseSize}
+                    {item.caseSize || 'Tamanho não informado'}
                   </p>
                   <p className="text-lg font-bold text-fg mt-2">
                     {formatPrice(getItemPrice(item))}

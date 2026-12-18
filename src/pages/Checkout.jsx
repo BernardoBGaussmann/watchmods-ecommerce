@@ -409,7 +409,13 @@ function Checkout({ cart, onClearCart }) {
               <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
                 {cart.map(item => (
                   <div key={item.id} className="flex gap-3">
-                    <img src={item.imageUrl} alt={item.name} className="w-16 h-16 object-cover rounded-[var(--radius-lg)]" />
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.name} className="w-16 h-16 object-cover rounded-[var(--radius-lg)]" />
+                    ) : (
+                      <span role="img" aria-label={`${item.name}: foto indisponível`} className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-accent-sand text-xs text-muted">
+                        Sem foto
+                      </span>
+                    )}
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-fg truncate">{item.name}</p>
                       <p className="text-sm text-muted">
