@@ -7,6 +7,7 @@ import { SPEC_BLOCOS, criarSpecItemsBase, importarRelogioJson, montarPayloadRelo
 import BatchImportModal from '../../components/admin/BatchImportModal';
 import BrandCombobox from '../../components/admin/BrandCombobox';
 import Modal from '../../components/admin/Modal';
+import Thumb from '../../components/admin/Thumb';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
 
 const PAGE_SIZE = 20;
@@ -395,7 +396,17 @@ export default function AdminWatches() {
               <tbody className="divide-y divide-border">
                 {relogios.map((watch) => (
                   <tr key={watch.id} className="text-fg">
-                    <td className="px-4 py-3">{watch.name}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <Thumb
+                          src={watch.images?.[0] || watch.imageUrl || null}
+                          alt={`Foto de ${watch.name}`}
+                          onClick={() => setFormFor(watch)}
+                          size="sm"
+                        />
+                        <span>{watch.name}</span>
+                      </div>
+                    </td>
                     <td className="px-4 py-3">{formatPrice(Number(watch.priceCents ?? watch.price ?? 0))}</td>
                     <td className="px-4 py-3">{watch.stock}</td>
                     <td className="px-4 py-3">
