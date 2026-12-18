@@ -320,6 +320,10 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                   COMPRAR COM BERNARDO
                 </a>
               )}
+
+              {watch.stock > 0 && (
+                <p className="text-xs text-muted text-center">{watch.stock} em estoque</p>
+              )}
             </div>
 
             {whatsappUrl && (
@@ -362,49 +366,6 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                   <p className="mt-1 text-base leading-relaxed text-fg">{watch.description}</p>
                 </div>
               ) : null}
-
-              {/* Tamanho da caixa */}
-              <div className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
-                <div className="p-2 bg-accent-sand rounded-[var(--radius-lg)]">
-                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-sm text-muted">Tamanho da caixa</p>
-                  <p className="text-xl font-semibold text-fg">{watch.caseSize || 'Não informado'}</p>
-                </div>
-              </div>
-
-              {/* Movimento */}
-              {watch.movement ? (
-                <div className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
-                  <div className="p-2 bg-accent-sand rounded-[var(--radius-lg)]">
-                    <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted">Movimento</p>
-                    <p className="text-xl font-semibold text-fg">{watch.movement}</p>
-                  </div>
-                </div>
-              ) : null}
-
-              {/* Disponibilidade */}
-              <div className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
-                <div className="p-2 bg-accent-sand rounded-[var(--radius-lg)]">
-                  <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-sm text-muted">Disponibilidade</p>
-                  <p className="text-xl font-semibold text-fg">
-                    {watch.stock && watch.stock > 0 ? `Em estoque (${watch.stock} un.)` : 'Fora de estoque'}
-                  </p>
-                </div>
-              </div>
             </div>
 
           </div>
