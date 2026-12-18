@@ -21,6 +21,22 @@ export function criarSpecItemsBase() {
 }
 
 const texto = (valor) => (valor == null ? '' : String(valor).trim());
+/** Texto de exibição: trim e espaços internos colapsados ("38,5  mm" -> "38,5 mm"). */
+const textoEspacos = (valor) => texto(valor).replace(/\s+/g, ' ');
+
+/** Limites de texto do contrato da API, checados antes de enviar o lote. */
+export const LIMITES_TEXTO = {
+  model: 120,
+  description: 5000,
+  caseSize: 60,
+  size: 60,
+  movement: 60,
+  internalCode: 60,
+  reference: 60,
+  line: 60,
+  specLabel: 80,
+  specValue: 200,
+};
 
 /** "R$ 8.490", "R$ 8.490,50" ou número -> valor em reais (8490, 8490.5). */
 export function precoParaNumero(valor) {
@@ -78,7 +94,7 @@ export function importarRelogioJson(dados, brands, specItemsBase = criarSpecItem
     const k = Object.keys(esp).find((key) => key.trim().toLowerCase() === chave.toLowerCase());
     return k ? texto(esp[k]) : '';
   };
-  const tamanho = texto(item.tamanho);
+  const tamanho = textoEspacos(item.tamanho);
   const stock = Number(item.disponibilidade);
   const fotos = normalizarUrlsFotos(item.fotos);
 
@@ -113,6 +129,26 @@ export function montarPayloadRelogio(fields, { isCreate } = {}) {
   if (priceCents === null) return { erro: 'Informe um preço válido em reais (ex.: 7.000,00).' };
   if (isCreate && (!Number.isInteger(stock) || stock < 0)) return { erro: 'Estoque deve ser inteiro ≥ 0.' };
 
+  // Mesmos maxLength do schema da API: falha na prévia, não no meio do lote
+  const longos = [];
+  const checar = (rotulo, valor, max) => {
+    const v = texto(valor);
+    if (v.length > max) longos.push(`${rotulo} (${v.length}/${max})`);
+  };
+  checar('Modelo', fields.model, LIMITES_TEXTO.model);
+  checar('Descrição', fields.description, LIMITES_TEXTO.description);
+  checar('Caixa', fields.caseSize, LIMITES_TEXTO.caseSize);
+  checar('Tamanho', fields.size, LIMITES_TEXTO.size);
+  checar('Movimento', fields.movement, LIMITES_TEXTO.movement);
+  checar('Código interno', fields.internalCode, LIMITES_TEXTO.internalCode);
+  checar('Referência', fields.reference, LIMITES_TEXTO.reference);
+  checar('Linha', fields.line, LIMITES_TEXTO.line);
+  (fields.specItems ?? []).forEach((s, i) => {
+    checar(`Rótulo da ficha ${i + 1}`, s.label, LIMITES_TEXTO.specLabel);
+    checar(`Valor da ficha ${i + 1}`, s.value, LIMITES_TEXTO.specValue);
+  });
+  if (longos.length) return { erro: `Campo muito longo: ${longos.join(', ')}.` };
+
   const body = {
     brandId: fields.brandId,
     model: texto(fields.model),
@@ -137,14 +173,42 @@ export function montarPayloadRelogio(fields, { isCreate } = {}) {
   return { body };
 }
 
-/** JSON (lista ou objeto único) -> itens do lote com fields, payload, erro e aviso. */
-export function importarListaRelogiosJson(dados, brands) {
+const chaveComparacao = (valor) => String(valor ?? '').trim().toLowerCase();
+
+/**
+ * JSON (lista ou objeto único) -> itens do lote com fields, payload, erro, aviso e duplicata.
+ * `existentes` é a lista atual do admin: compara internalCode ou marca+modelo+referência.
+ */
+export function importarListaRelogiosJson(dados, brands, existentes = []) {
   const lista = Array.isArray(dados) ? dados : [dados];
+  const marcaNome = (brandId) => (Array.isArray(brands) ? brands : []).find((b) => String(b.id) === String(brandId))?.name ?? '';
+
+  const porCodigo = new Map();
+  const porMarcaModeloRef = new Map();
+  (Array.isArray(existentes) ? existentes : []).forEach((w) => {
+    if (w?.internalCode) porCodigo.set(chaveComparacao(w.internalCode), w);
+    const marca = w?.brand?.name ?? marcaNome(w?.brandId);
+    if (marca && w?.model) porMarcaModeloRef.set(`${chaveComparacao(marca)}|${chaveComparacao(w.model)}|${chaveComparacao(w.reference)}`, w);
+  });
+
+  const vistosNoArquivo = new Map();
   return lista.map((item, index) => {
     const { fields, aviso, erro } = importarRelogioJson(item, brands);
-    if (erro) return { index, fields: null, payload: null, erro, aviso: null };
+    if (erro) return { index, original: item, fields: null, payload: null, erro, aviso: null, duplicado: null };
     const campos = { featured: false, active: true, ...fields };
     const { body, erro: erroPayload } = montarPayloadRelogio(campos, { isCreate: true });
-    return { index, fields: campos, payload: erroPayload ? null : body, erro: erroPayload ?? null, aviso };
+
+    let duplicado = null;
+    if (campos.internalCode) {
+      const codigo = chaveComparacao(campos.internalCode);
+      if (vistosNoArquivo.has(codigo)) duplicado = `Código interno repetido no arquivo (igual ao item ${vistosNoArquivo.get(codigo) + 1}).`;
+      else vistosNoArquivo.set(codigo, index);
+      if (!duplicado && porCodigo.has(codigo)) duplicado = 'Já existe um relógio com este código interno no admin.';
+    } else if (campos.model) {
+      const chave = `${chaveComparacao(marcaNome(campos.brandId))}|${chaveComparacao(campos.model)}|${chaveComparacao(campos.reference)}`;
+      if (porMarcaModeloRef.has(chave)) duplicado = 'Já existe um relógio com esta marca, modelo e referência no admin.';
+    }
+
+    return { index, original: item, fields: campos, payload: erroPayload ? null : body, erro: erroPayload ?? null, aviso, duplicado };
   });
 }

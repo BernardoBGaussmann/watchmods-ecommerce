@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { criarSpecItemsBase, importarListaRelogiosJson, importarRelogioJson, montarPayloadRelogio, precoParaMascara, precoParaNumero } from './importarRelogioJson.js';
+import { LIMITES_TEXTO, criarSpecItemsBase, importarListaRelogiosJson, importarRelogioJson, montarPayloadRelogio, precoParaMascara, precoParaNumero } from './importarRelogioJson.js';
 
 const BRANDS = [{ id: 'b1', name: 'Mido' }, { id: 'b2', name: 'Seiko' }];
 
@@ -173,5 +173,51 @@ describe('importarListaRelogiosJson', () => {
     const [item] = importarListaRelogiosJson({ ...valido, marca: 'Oris' }, BRANDS);
     expect(item.payload).toBeNull();
     expect(item.aviso).toContain('Oris');
+  });
+
+  it('sinaliza código interno repetido dentro do próprio arquivo', () => {
+    const itens = importarListaRelogiosJson([{ ...valido, codigoInterno: 'MW-1' }, { ...valido, codigoInterno: 'MW-1' }], BRANDS);
+    expect(itens[0].duplicado).toBeNull();
+    expect(itens[1].duplicado).toContain('repetido no arquivo');
+    expect(itens[1].duplicado).toContain('item 1');
+  });
+
+  it('sinaliza código interno que já existe no admin', () => {
+    const existentes = [{ id: 'w1', internalCode: ' MW-9 ', model: 'Outro', reference: 'R9' }];
+    const [item] = importarListaRelogiosJson({ ...valido, codigoInterno: 'mw-9' }, BRANDS, existentes);
+    expect(item.duplicado).toContain('código interno');
+  });
+
+  it('sem código interno compara marca, modelo e referência com os existentes', () => {
+    const existentes = [{ id: 'w1', brandId: 'b1', model: ' X ', reference: 'R1' }];
+    const [item] = importarListaRelogiosJson({ ...valido, referencia: 'R1' }, BRANDS, existentes);
+    expect(item.duplicado).toContain('marca, modelo e referência');
+  });
+
+  it('não marca duplicado quando o código interno é diferente', () => {
+    const existentes = [{ id: 'w1', internalCode: 'MW-1' }];
+    const [item] = importarListaRelogiosJson({ ...valido, codigoInterno: 'MW-2' }, BRANDS, existentes);
+    expect(item.duplicado).toBeNull();
+  });
+});
+
+describe('limites e normalização do JSON', () => {
+  it('normaliza espaços internos do tamanho', () => {
+    const { fields } = importarRelogioJson({ modelo: 'X', tamanho: '  38,5   mm ' }, BRANDS);
+    expect(fields.size).toBe('38,5 mm');
+    expect(fields.caseSize).toBe('38,5 mm');
+  });
+
+  it('aceita textos no limite e rejeita acima do maxLength da API', () => {
+    expect(montarPayloadRelogio({ ...camposValidos, caseSize: 'x'.repeat(LIMITES_TEXTO.caseSize) }, { isCreate: true }).erro).toBeUndefined();
+    const { erro } = montarPayloadRelogio({ ...camposValidos, caseSize: 'x'.repeat(LIMITES_TEXTO.caseSize + 1) }, { isCreate: true });
+    expect(erro).toContain('Caixa');
+    expect(erro).toContain(`${LIMITES_TEXTO.caseSize + 1}/${LIMITES_TEXTO.caseSize}`);
+  });
+
+  it('valida também os valores da ficha técnica', () => {
+    const specItems = [{ block: 'GERAL', label: 'Estilo', value: 'v'.repeat(LIMITES_TEXTO.specValue + 1) }];
+    const { erro } = montarPayloadRelogio({ ...camposValidos, specItems }, { isCreate: true });
+    expect(erro).toContain('Valor da ficha 1');
   });
 });
