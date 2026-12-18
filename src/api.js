@@ -111,6 +111,9 @@ async function adminFetch(path, { method = 'GET', body, skipMfa = false } = {}) 
     if (res.status === 403 && data.error === 'MFA_REQUIRED') setMfaToken('');
     const error = new Error(data.error || data.errors?.join(', ') || 'Falha na operação administrativa');
     error.status = res.status;
+    if (data.requestId) error.requestId = data.requestId;
+    const retryAfter = Number(res.headers.get('Retry-After'));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfter = retryAfter;
     throw error;
   }
   return res.status === 204 ? null : res.json();
