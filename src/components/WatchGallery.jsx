@@ -121,7 +121,7 @@ export default function WatchGallery({ images, name, children }) {
         )}
       </div>
       {total > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-3 flex gap-2 overflow-x-auto p-1">
           {fotos.map((url, i) => (
             <button
               key={url + i}
@@ -129,7 +129,7 @@ export default function WatchGallery({ images, name, children }) {
               onClick={() => irPara(i)}
               aria-label={`Foto ${i + 1} de ${total}: ${name}`}
               aria-current={i === indice}
-              className={`h-14 w-14 shrink-0 overflow-hidden rounded-[var(--radius-lg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${i === indice ? 'ring-2 ring-primary ring-inset' : 'opacity-70 hover:opacity-100'}`}
+              className={`h-14 w-14 shrink-0 overflow-hidden rounded-[var(--radius-lg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${i === indice ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}
             >
               <img src={url} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
             </button>
