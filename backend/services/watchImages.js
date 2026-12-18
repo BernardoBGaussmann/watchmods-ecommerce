@@ -55,8 +55,12 @@ export async function substituirImages(exec, watchId, images) {
   return urls;
 }
 
-/** Lista do banco vence; sem ela, cai para a foto legada image_url. */
+/** Lista do banco vence; sem ela, cai para a foto legada image_url (vazia vira nada). */
 export function resolverImages(row, urlsDoBanco) {
-  if (Array.isArray(urlsDoBanco) && urlsDoBanco.length) return urlsDoBanco;
-  return row?.image_url ? [row.image_url] : [];
+  const lista = Array.isArray(urlsDoBanco)
+    ? urlsDoBanco.filter((url) => typeof url === 'string' && url.trim())
+    : [];
+  if (lista.length) return lista;
+  const legada = typeof row?.image_url === 'string' ? row.image_url.trim() : '';
+  return legada ? [legada] : [];
 }

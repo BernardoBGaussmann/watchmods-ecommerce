@@ -12,9 +12,9 @@ export const relogiosResponseSchema = {
         properties: {
           id: { type: 'string' },
           name: { type: 'string' },
-          caseSize: { type: 'string' },
+          caseSize: { type: ['string', 'null'] },
           price: { type: 'integer', minimum: 0 },
-          imageUrl: { type: 'string', format: 'uri' },
+          imageUrl: { type: ['string', 'null'] },
           images: { type: 'array', items: { type: 'string' } },
           stock: { type: 'integer', minimum: 0 },
           featured: { type: 'boolean' },
@@ -56,9 +56,9 @@ export const relogioResponseSchema = {
   properties: {
     id: { type: 'string' },
     name: { type: 'string' },
-    caseSize: { type: 'string' },
+    caseSize: { type: ['string', 'null'] },
     price: { type: 'integer', minimum: 0 },
-    imageUrl: { type: 'string', format: 'uri' },
+    imageUrl: { type: ['string', 'null'] },
     images: { type: 'array', items: { type: 'string' } },
     stock: { type: 'integer', minimum: 0 },
     featured: { type: 'boolean' },

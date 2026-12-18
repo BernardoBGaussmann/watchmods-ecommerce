@@ -85,9 +85,9 @@ export function mapWatch(row, images, specItems) {
   return {
     id: row.id,
     name: row.name,
-    caseSize: row.case_size,
+    caseSize: row.case_size ?? null,
     price: row.price_cents,
-    imageUrl: lista[0] ?? row.image_url,
+    imageUrl: lista[0] ?? null,
     images: lista,
     stock: row.stock,
     featured: row.featured,
