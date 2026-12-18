@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { adminGetOrder, adminListOrders } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import OrderActionModal from '../../components/admin/OrderActionModal';
 import OrderDetail from '../../components/admin/OrderDetail';
 import Modal from '../../components/admin/Modal';
 import StatusBadge from '../../components/admin/StatusBadge';
+import { ThumbStack } from '../../components/admin/Thumb';
 import { BTN_GHOST, BTN_PRIMARY, INPUT, fmtDate } from '../../components/admin/ui';
 
 const STATUSES = ['aguardando_pagamento', 'pago', 'confirmado', 'enviado', 'entregue', 'cancelado', 'devolvido'];
@@ -20,7 +22,9 @@ export default function AdminOrders() {
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
 
-  const [selectedId, setSelectedId] = useState(null);
+  // Permite abrir direto o detalhe vindo de um link (ex.: miniatura no dashboard/auditoria)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(() => searchParams.get('pedido'));
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState(null);
   const [action, setAction] = useState(null);
@@ -49,11 +53,19 @@ export default function AdminOrders() {
     setQ(busca.trim());
   };
 
+  const abrirPedido = (pedidoId) => {
+    setDetail(null);
+    setDetailError(null);
+    setSelectedId(pedidoId);
+    setSearchParams({ pedido: pedidoId }, { replace: true });
+  };
+
   const closeDetail = () => {
     if (action) return;
     setSelectedId(null);
     setDetail(null);
     setDetailError(null);
+    setSearchParams({}, { replace: true });
   };
 
   const afterAction = (result) => {
@@ -103,10 +115,18 @@ export default function AdminOrders() {
                 {pedidos.map((pedido) => (
                   <tr key={pedido.pedidoId} className="text-fg">
                     <td className="px-4 py-3">
-                      <button onClick={() => { setDetail(null); setDetailError(null); setSelectedId(pedido.pedidoId); }} className="text-left w-full hover:underline">
-                        <span className="font-medium text-primary block">{pedido.relogios ?? '—'}</span>
-                        <span className="text-xs text-muted">#{pedido.pedidoId}</span>
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <ThumbStack
+                          images={pedido.images}
+                          alt={`Relógios do pedido ${pedido.pedidoId}`}
+                          onClick={() => abrirPedido(pedido.pedidoId)}
+                          size="sm"
+                        />
+                        <button onClick={() => abrirPedido(pedido.pedidoId)} className="text-left hover:underline">
+                          <span className="font-medium text-primary block">{pedido.relogios ?? '—'}</span>
+                          <span className="text-xs text-muted">#{pedido.pedidoId}</span>
+                        </button>
+                      </div>
                     </td>
                     <td className="px-4 py-3">{pedido.clienteNome ?? pedido.cliente?.nome ?? '—'}</td>
                     <td className="px-4 py-3"><StatusBadge status={pedido.status} /></td>

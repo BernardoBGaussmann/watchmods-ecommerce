@@ -1,5 +1,6 @@
 import { formatPrice } from '../../data/watches';
 import StatusBadge from './StatusBadge';
+import Thumb from './Thumb';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, fmtDate } from './ui';
 
 /** Conteúdo do pedido: status, ações, cliente, endereço, itens e histórico. */
@@ -58,9 +59,17 @@ export default function OrderDetail({ order, error, onAction }) {
       <h3 className="mb-2 mt-6 font-semibold text-fg">Itens</h3>
       <ul className="space-y-1 text-sm text-fg">
         {(order.itens ?? []).map((item) => (
-          <li key={item.id} className="flex justify-between gap-4">
-            <span>{item.quantity}× {item.name}</span>
-            <span>{formatPrice(item.totalItem)}</span>
+          <li key={item.id} className="flex items-center justify-between gap-4">
+            <span className="flex min-w-0 items-center gap-2">
+              <Thumb
+                src={item.imageUrl}
+                alt={`Foto de ${item.name}`}
+                to={item.id != null ? `/relogio/${item.id}` : undefined}
+                size="sm"
+              />
+              <span className="truncate">{item.quantity}× {item.name}</span>
+            </span>
+            <span className="shrink-0">{formatPrice(item.totalItem)}</span>
           </li>
         ))}
       </ul>
