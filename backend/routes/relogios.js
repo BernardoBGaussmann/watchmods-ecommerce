@@ -1,10 +1,14 @@
 // routes/relogios.js
 // Rotas GET /relogios e GET /relogios/:id
 
-import { getAllWatches, getWatchById } from '../services/catalog.js';
+import { getAllWatches as listarPadrao, getWatchById as buscarPadrao } from '../services/catalog.js';
 import { relogiosResponseSchema, relogioResponseSchema } from '../schemas/relogios.js';
 
-export async function relogiosRoutes(fastify) {
+// deps injetáveis só para teste; em produção valem os services reais
+export async function relogiosRoutes(fastify, {
+  getAllWatches = listarPadrao,
+  getWatchById = buscarPadrao
+} = {}) {
   fastify.get('/relogios', {
     schema: {
       response: { 200: relogiosResponseSchema }

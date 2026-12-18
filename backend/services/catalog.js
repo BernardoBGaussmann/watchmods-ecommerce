@@ -8,20 +8,25 @@ import { listarSpecItems } from './specItems.js';
 const WATCH_SELECT = `SELECT w.*, br.id AS b_id, br.name AS b_name, br.slug AS b_slug, br.logo_url AS b_logo_url
   FROM watches w LEFT JOIN brands br ON br.id = w.brand_id`;
 
-/** Retorna todo o catálogo */
-export async function getAllWatches() {
-  const { rows } = await query(`${WATCH_SELECT} ORDER BY w.featured DESC, w.created_at`);
-  const imagens = await listarImages(query, rows.map((r) => r.id));
-  const specs = await listarSpecItems(query, rows.map((r) => r.id));
+// db injetado só em teste; em produção usa o pool
+const runDe = (db) => (db ? db.query.bind(db) : query);
+
+/** Retorna o catálogo visível na loja (inativos ficam de fora) */
+export async function getAllWatches({ db } = {}) {
+  const run = runDe(db);
+  const { rows } = await run(`${WATCH_SELECT} WHERE w.active = true ORDER BY w.featured DESC, w.created_at`);
+  const imagens = await listarImages(run, rows.map((r) => r.id));
+  const specs = await listarSpecItems(run, rows.map((r) => r.id));
   return rows.map((r) => mapWatch(r, imagens.get(r.id), specs.get(r.id)));
 }
 
-/** Busca relógio por ID */
-export async function getWatchById(id) {
-  const { rows } = await query(`${WATCH_SELECT} WHERE w.id = $1`, [id]);
+/** Busca relógio ativo por ID; inativo responde como inexistente na loja */
+export async function getWatchById(id, { db } = {}) {
+  const run = runDe(db);
+  const { rows } = await run(`${WATCH_SELECT} WHERE w.id = $1 AND w.active = true`, [id]);
   if (!rows[0]) return null;
-  const imagens = await listarImages(query, [rows[0].id]);
-  const specs = await listarSpecItems(query, [rows[0].id]);
+  const imagens = await listarImages(run, [rows[0].id]);
+  const specs = await listarSpecItems(run, [rows[0].id]);
   return mapWatch(rows[0], imagens.get(rows[0].id), specs.get(rows[0].id));
 }
 
@@ -30,12 +35,12 @@ export async function getWatchById(id) {
  * @param {Array} itens - [{ id, quantity }]
  * @returns {Object} { valid: boolean, errors: string[], watchesMap: Map }
  */
-export async function validateStock(itens) {
+export async function validateStock(itens, { db } = {}) {
   const errors = [];
   const watchesMap = new Map();
 
   for (const { id, quantity } of itens) {
-    const watch = await getWatchById(id);
+    const watch = await getWatchById(id, { db });
     if (!watch) {
       errors.push(`Relógio "${id}" não encontrado no catálogo`);
       continue;
@@ -63,12 +68,15 @@ export async function decrementStock(watchesMap, client = null) {
   try {
     if (ownsClient) await exec.query('BEGIN');
     for (const [id, { quantity }] of watchesMap) {
+      // active = true fecha a corrida com uma desativação entre a validação e a baixa
       const { rowCount } = await exec.query(
-        'UPDATE watches SET stock = stock - $2 WHERE id = $1 AND stock >= $2',
+        'UPDATE watches SET stock = stock - $2 WHERE id = $1 AND active = true AND stock >= $2',
         [id, quantity]
       );
       if (rowCount === 0) {
-        throw new Error(`Estoque insuficiente ou concorrência para id ${id}`);
+        const e = new Error(`Relógio indisponível ou estoque insuficiente para id ${id}`);
+        e.statusCode = 400;
+        throw e;
       }
     }
     if (ownsClient) await exec.query('COMMIT');
