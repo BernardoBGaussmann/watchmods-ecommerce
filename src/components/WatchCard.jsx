@@ -17,7 +17,11 @@ function WatchCard({ watch }) {
   // Verifica estoque: stock > 0 significa disponível
   const inStock = watch.stock && watch.stock > 0;
   const [fotoFalhou, setFotoFalhou] = useState(false);
+  const [segundaFalhou, setSegundaFalhou] = useState(false);
   const foto = watch.imageUrl ?? watch.images?.[0] ?? null;
+  // Segunda foto no hover: a primeira precisa sumir, senão imagens com fundo
+  // transparente deixam as duas visíveis ao mesmo tempo.
+  const temSegundaFoto = Boolean(watch.images?.[1]) && !segundaFalhou;
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block cursor-pointer">
@@ -29,7 +33,7 @@ function WatchCard({ watch }) {
             src={foto}
             alt={watch.name}
             onError={() => setFotoFalhou(true)}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${temSegundaFoto ? 'group-hover:opacity-0' : ''}`}
             loading="lazy"
           />
         ) : (
@@ -39,13 +43,14 @@ function WatchCard({ watch }) {
             </svg>
           </div>
         )}
-        {watch.images?.[1] && (
+        {temSegundaFoto && (
           <img
             src={watch.images[1]}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            className="absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             loading="lazy"
+            onError={() => setSegundaFalhou(true)}
           />
         )}
         {/* Badge fora de estoque */}
