@@ -529,6 +529,7 @@ export default function AdminWatches() {
       {batchOpen && (
         <BatchImportModal
           brands={marcas}
+          existentes={relogios}
           onClose={() => setBatchOpen(false)}
           onImported={(count) => {
             setBatchOpen(false);
