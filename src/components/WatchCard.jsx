@@ -79,16 +79,13 @@ function WatchCard({ watch }) {
         <h3 className="text-base font-semibold text-fg group-hover:text-primary transition-colors line-clamp-1">
           {watch.model || watch.name}
         </h3>
-        {/* Referência: linha reservada para não encurtar o card */}
-        <p className="min-h-4 text-xs font-mono text-muted truncate">{watch.reference ? `Ref. ${watch.reference}` : ''}</p>
-
-        {/* Tamanho da caixa */}
-        <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span className="truncate">{watch.caseSize || 'Tamanho não informado'}</span>
-        </div>
+        {/* Linha única de metadados: referência e tamanho. Sem referência, o
+            tamanho ocupa a linha inteira, sem espaço vazio nem duplicação. */}
+        <p className="min-h-4 truncate text-xs text-muted">
+          {watch.reference && <span className="font-mono">Ref. {watch.reference}</span>}
+          {watch.reference && watch.caseSize && <span className="mx-1.5" aria-hidden="true">·</span>}
+          {watch.caseSize && <span className="text-muted/70">{watch.caseSize}</span>}
+        </p>
 
         {/* Preço formatado BRL + botão Ver Detalhes, sempre no rodapé do card */}
         <div className="mt-auto pt-2 border-t border-border flex items-center justify-between">
