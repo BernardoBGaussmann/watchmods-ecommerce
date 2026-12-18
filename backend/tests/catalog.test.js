@@ -54,3 +54,31 @@ test('schemas aceitam description e movement string ou null', () => {
     assert.deepEqual([...s.properties.movement.type].sort(), ['null', 'string']);
   }
 });
+
+test('relógio sem foto, foto vazia e sem caseSize não quebra as rotas públicas', async () => {
+  for (const sem of [row({ image_url: null, case_size: null }), row({ image_url: '   ' })]) {
+    const app = buildApp([sem]);
+    for (const url of ['/relogios', '/relogios/w1']) {
+      const res = await app.inject({ method: 'GET', url });
+      assert.equal(res.statusCode, 200);
+      const w = url === '/relogios' ? res.json().relogios[0] : res.json();
+      assert.equal(w.imageUrl, null);
+      assert.deepEqual(w.images, []);
+      if (sem.case_size == null) assert.equal(w.caseSize, null);
+    }
+    await app.close();
+  }
+});
+
+test('mapWatch ignora urls vazias nas fotos do banco', () => {
+  const w = mapWatch(row({ image_url: null }), ['', '  ', 'https://example.com/1.png']);
+  assert.deepEqual(w.images, ['https://example.com/1.png']);
+  assert.equal(w.imageUrl, 'https://example.com/1.png');
+});
+
+test('schemas públicos aceitam imageUrl e caseSize nulos', () => {
+  for (const s of [relogioResponseSchema, relogiosResponseSchema.properties.relogios.items]) {
+    assert.deepEqual([...s.properties.imageUrl.type].sort(), ['null', 'string']);
+    assert.deepEqual([...s.properties.caseSize.type].sort(), ['null', 'string']);
+  }
+});
