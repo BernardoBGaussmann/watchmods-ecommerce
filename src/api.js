@@ -192,6 +192,11 @@ export function adminUpdateWatch(id, body) {
   return adminFetch(`/relogios/${encodeURIComponent(id)}`, { method: 'PATCH', body });
 }
 
+/** Exclusão definitiva; a API responde 409 quando ainda há pedidos ou movimentações. */
+export function adminDeleteWatch(id) {
+  return adminFetch(`/relogios/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 export function adminAdjustStock(id, { delta, motivo }) {
   return adminFetch(`/relogios/${encodeURIComponent(id)}/estoque`, {
     method: 'POST',
