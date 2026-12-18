@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { adminAdjustStock, adminCreateWatch, adminListWatches, adminUpdateWatch, listMarcas } from '../../api.js';
+import { adminAdjustStock, adminCreateWatch, adminDeleteWatch, adminListWatches, adminUpdateWatch, listMarcas } from '../../api.js';
 import { formatPrice } from '../../data/watches';
 import { aplicarMascaraPreco } from '../../utils/precoReais.js';
 import { urlFotoValida } from '../../utils/fotos.js';
+import { mensagemErroExclusao, mensagemExclusao, nomeConfirmaExclusao, podeExcluirRelogio } from '../../utils/exclusaoRelogio.js';
 import { SPEC_BLOCOS, criarSpecItemsBase, importarRelogioJson, montarPayloadRelogio } from '../../utils/importarRelogioJson.js';
 import BatchImportModal from '../../components/admin/BatchImportModal';
 import BrandCombobox from '../../components/admin/BrandCombobox';
@@ -316,7 +317,51 @@ function StockModal({ watch, onClose, onSaved }) {
   );
 }
 
-/** Relógios: listar, criar, editar, desativar e ajustar estoque. */
+/** Exclusão definitiva: exige digitar o nome do relógio antes de habilitar o botão final. */
+function DeleteWatchModal({ watch, onClose, onDeleted }) {
+  const [nome, setNome] = useState('');
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const confirmado = nomeConfirmaExclusao(nome, watch.name);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!confirmado) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const resultado = await adminDeleteWatch(watch.id);
+      onDeleted(watch.name, resultado);
+    } catch (err) {
+      // 404/409 chegam com a mensagem objetiva da API
+      setError(mensagemErroExclusao(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={`Excluir definitivamente — ${watch.name}`} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-3">
+        <p className="text-sm text-muted">
+          Esta ação é permanente: apaga o relógio, a ficha técnica e as fotos. Não pode ser desfeita.
+        </p>
+        <Field label={`Digite o nome do relógio (${watch.name}) para confirmar *`}>
+          <input value={nome} onChange={(event) => setNome(event.target.value)} className={INPUT} autoFocus />
+        </Field>
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className={BTN_GHOST}>Cancelar</button>
+          <button type="submit" disabled={!confirmado || saving} className={BTN_DANGER}>
+            {saving ? 'Excluindo...' : 'Excluir definitivamente'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Relógios: listar, criar, editar, desativar, ajustar estoque e excluir definitivamente. */
 export default function AdminWatches() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
@@ -324,8 +369,11 @@ export default function AdminWatches() {
   const [reload, setReload] = useState(0);
   const [formFor, setFormFor] = useState(null); // null = fechado; {} = novo; watch = edição
   const [stockFor, setStockFor] = useState(null);
+  const [deleteFor, setDeleteFor] = useState(null);
   const [batchOpen, setBatchOpen] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(null); // { texto, aviso }
+
+  const avisar = (texto, aviso = false) => setNotice({ texto, aviso });
   const [marcas, setMarcas] = useState([]);
   const [marcasError, setMarcasError] = useState(null);
 
@@ -349,14 +397,14 @@ export default function AdminWatches() {
   const saved = (message) => {
     setFormFor(null);
     setStockFor(null);
-    setNotice(message);
+    avisar(message);
     setReload((n) => n + 1);
   };
 
   const toggleActive = async (watch) => {
     try {
       await adminUpdateWatch(watch.id, { active: watch.active === false });
-      setNotice(`"${watch.name}" ${watch.active === false ? 'reativado' : 'desativado'}.`);
+      avisar(`"${watch.name}" ${watch.active === false ? 'reativado' : 'desativado'}.`);
       setReload((n) => n + 1);
     } catch (err) {
       setError(err.message);
@@ -376,7 +424,16 @@ export default function AdminWatches() {
         </div>
       </div>
 
-      {notice && <p role="status" className="mb-4 rounded-[var(--radius-lg)] bg-green-50 dark:bg-green-900/20 px-4 py-2 text-sm text-green-700 dark:text-green-300">{notice}</p>}
+      {notice && (
+        <p
+          role="status"
+          className={`mb-4 rounded-[var(--radius-lg)] px-4 py-2 text-sm ${notice.aviso
+            ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'
+            : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'}`}
+        >
+          {notice.texto}
+        </p>
+      )}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
       {marcasError && <p role="alert" className="mb-4 text-red-600 dark:text-red-400">Não foi possível carregar as marcas: {marcasError}</p>}
 
@@ -421,6 +478,16 @@ export default function AdminWatches() {
                         <button onClick={() => toggleActive(watch)} className={watch.active === false ? BTN_PRIMARY : BTN_DANGER}>
                           {watch.active === false ? 'Reativar' : 'Desativar'}
                         </button>
+                        <button
+                          onClick={() => setDeleteFor(watch)}
+                          disabled={!podeExcluirRelogio(watch)}
+                          title={podeExcluirRelogio(watch)
+                            ? 'Excluir definitivamente'
+                            : 'Só relógios inativos, sem pedidos nem movimentações de estoque, podem ser excluídos.'}
+                          className={BTN_DANGER}
+                        >
+                          Excluir
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -448,13 +515,24 @@ export default function AdminWatches() {
       {stockFor && (
         <StockModal watch={stockFor} onClose={() => setStockFor(null)} onSaved={() => saved('Estoque ajustado.')} />
       )}
+      {deleteFor && (
+        <DeleteWatchModal
+          watch={deleteFor}
+          onClose={() => setDeleteFor(null)}
+          onDeleted={(nome, resultado) => {
+            setDeleteFor(null);
+            avisar(mensagemExclusao(nome, resultado), Number(resultado?.imagensComFalha) > 0);
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
       {batchOpen && (
         <BatchImportModal
           brands={marcas}
           onClose={() => setBatchOpen(false)}
           onImported={(count) => {
             setBatchOpen(false);
-            setNotice(`${count} relógio(s) cadastrado(s) em lote.`);
+            avisar(`${count} relógio(s) cadastrado(s) em lote.`);
             setReload((n) => n + 1);
           }}
         />
