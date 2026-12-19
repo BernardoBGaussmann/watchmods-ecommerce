@@ -302,7 +302,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                 onClick={handleBuy}
                 className={`w-full py-4 px-6 text-lg font-semibold rounded-[var(--radius-xl)] transition-all ${
                   watch.stock && watch.stock > 0
-                    ? 'button-shine bg-primary text-primary-foreground hover:text-gold-bright dark:hover:text-gold-on-light focus:ring-4 focus:ring-gold/30'
+                    ? 'press-glow button-shine bg-primary text-primary-foreground hover:text-gold-bright dark:hover:text-gold-on-light focus:ring-4 focus:ring-gold/30'
                     : 'bg-accent-sand text-muted cursor-not-allowed'
                 }`}
                 disabled={!watch.stock || watch.stock <= 0}

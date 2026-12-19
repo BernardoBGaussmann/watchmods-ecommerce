@@ -210,7 +210,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                 </div>
               </div>
 
-              <Button size="lg" className="w-full mt-6" onClick={handleCheckout} disabled={cart.length === 0 || hasUnavailable}>Finalizar Pedido</Button>
+              <Button size="lg" className="press-glow w-full mt-6" onClick={handleCheckout} disabled={cart.length === 0 || hasUnavailable}>Finalizar Pedido</Button>
 
               {hasUnavailable && (
                 <p className="text-center text-xs text-destructive mt-4" role="alert">

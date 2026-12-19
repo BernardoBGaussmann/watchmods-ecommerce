@@ -399,7 +399,7 @@ function Checkout({ cart, onClearCart }) {
             </div>
             {errors.termsAccepted && <p className="mt-1 text-sm text-destructive" role="alert">{errors.termsAccepted}</p>}
 
-            <Button type="submit" size="lg" className="w-full mt-2" loading={isSubmitting} disabled={isSubmitting}>Finalizar Pedido</Button>
+            <Button type="submit" size="lg" className="press-glow w-full mt-2" loading={isSubmitting} disabled={isSubmitting}>Finalizar Pedido</Button>
           </form>
 
           {/* Resumo do Pedido */}
