@@ -7,7 +7,9 @@ import {
   PRICE_RANGES, SIZE_RANGES
 } from '../../shared/catalog.js';
 
-export const FILTER_GROUPS = ['brand', 'movement', 'size', 'price', 'style'];
+// "function" entra aqui para filtro, URL e contador funcionarem quando a flag abrir.
+// Enquanto FUNCTION_FILTER_PUBLIC for false, o estado nunca recebe função (parse descarta).
+export const FILTER_GROUPS = ['brand', 'movement', 'size', 'price', 'style', 'function'];
 
 // Grupo FUNÇÃO só vai ao público depois da revisão dos 373 (F2).
 export const FUNCTION_FILTER_PUBLIC = false;
@@ -37,7 +39,7 @@ const SEM_ACENTO = (value) => String(value ?? '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Estado completo a partir da URL; valores inválidos são descartados. */
-export function parseCatalogParams(params) {
+export function parseCatalogParams(params, { functionPublic = FUNCTION_FILTER_PUBLIC } = {}) {
   const sort = params.get('ordem');
   const validSort = SORT_OPTIONS.some((o) => o.id === sort) ? sort : 'destaque';
   const movementIds = new Set(MOVEMENT_FILTERS.map((o) => o.id));
@@ -53,7 +55,7 @@ export function parseCatalogParams(params) {
     size: splitValues(params.get(GROUP_PARAMS.size)).filter((v) => sizeIds.has(v)),
     price: splitValues(params.get(GROUP_PARAMS.price)).filter((v) => priceIds.has(v)),
     style: splitValues(params.get(GROUP_PARAMS.style)).filter((v) => styleIds.has(v)),
-    function: FUNCTION_FILTER_PUBLIC ? splitValues(params.get(GROUP_PARAMS.function)).filter((v) => functionIds.has(v)) : []
+    function: functionPublic ? splitValues(params.get(GROUP_PARAMS.function)).filter((v) => functionIds.has(v)) : []
   };
 }
 
@@ -70,7 +72,7 @@ export function canonicalValues(group, values, brandOrder = []) {
   return order.filter((id) => set.has(id));
 }
 
-/** URL canônica: q, ordem, marca, movimento, tamanho, preço. */
+/** URL canônica: q, ordem e os grupos de FILTER_GROUPS (marca, movimento, tamanho, preço, estilo, função). */
 export function serializeCatalogParams(state) {
   const params = new URLSearchParams();
   if (state.q?.trim()) params.set('q', state.q.trim());
@@ -195,6 +197,8 @@ export function optionLabel(group, id, brands = []) {
   if (group === 'brand') return brands.find((b) => b.id === id)?.label ?? id;
   if (group === 'movement') return MOVEMENT_FILTERS.find((o) => o.id === id)?.label ?? id;
   if (group === 'size') return SIZE_RANGES.find((o) => o.id === id)?.label ?? id;
+  if (group === 'style') return STYLE_OPTIONS.find((o) => o.id === id)?.label ?? id;
+  if (group === 'function') return FUNCTION_OPTIONS.find((o) => o.id === id)?.label ?? id;
   return PRICE_RANGES.find((o) => o.id === id)?.label ?? id;
 }
 

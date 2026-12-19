@@ -44,6 +44,13 @@ describe('URL', () => {
   it('omite valores padrão', () => {
     expect(serializeCatalogParams(empty).toString()).toBe('');
   });
+
+  it('inclui função na URL só quando o grupo está público', () => {
+    const params = new URLSearchParams('funcao=gmt,data,lixo');
+    expect(parseCatalogParams(params, { functionPublic: true }).function).toEqual(['gmt', 'data']);
+    expect(parseCatalogParams(params).function).toEqual([]);
+    expect(serializeCatalogParams({ ...empty, function: ['data', 'gmt'] }).toString()).toBe('funcao=gmt%2Cdata');
+  });
 });
 
 describe('filtragem', () => {
@@ -69,6 +76,18 @@ describe('filtragem', () => {
     expect(filterWatches(comEstilo, { ...empty, style: ['mergulho', 'campo'] }).map((w) => w.id)).toEqual(['a', 'c']);
     expect(optionMatches('style', comEstilo[0], 'esportivo')).toBe(true);
     expect(optionMatches('function', comEstilo[0], 'gmt')).toBe(false);
+  });
+
+  it('filtra função com OR dentro do grupo', () => {
+    const comFuncao = [
+      { ...catalog[0], functions: ['gmt', 'data'] },
+      { ...catalog[1], functions: ['data'] },
+      { ...catalog[2], functions: [] }
+    ];
+    expect(filterWatches(comFuncao, { ...empty, function: ['gmt'] }).map((w) => w.id)).toEqual(['a']);
+    expect(filterWatches(comFuncao, { ...empty, function: ['gmt', 'data'] }).map((w) => w.id)).toEqual(['a', 'b']);
+    expect(optionMatches('function', comFuncao[0], 'data')).toBe(true);
+    expect(optionMatches('function', comFuncao[2], 'data')).toBe(false);
   });
 
   it('busca por modelo, referência e nome sem acento e sem caixa', () => {
@@ -120,6 +139,7 @@ describe('auxiliares', () => {
   it('conta filtros ativos e se há algum', () => {
     expect(activeFilterCount(empty)).toBe(0);
     expect(activeFilterCount({ ...empty, brand: ['rolex'], size: ['40-42'] })).toBe(2);
+    expect(activeFilterCount({ ...empty, function: ['gmt', 'data'] })).toBe(2);
     expect(hasAnyFilter({ ...empty, q: 'gmt' })).toBe(true);
     expect(hasAnyFilter(empty)).toBe(false);
   });
