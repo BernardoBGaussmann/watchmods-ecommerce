@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice } from '../data/watches';
 import { Button } from '../components/ui';
+import { triggerPressGlow } from '../lib/pressGlow';
 
 /**
  * Cart - Página do carrinho de compras
@@ -210,7 +211,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                 </div>
               </div>
 
-              <Button size="lg" className="w-full mt-6" onClick={handleCheckout} disabled={cart.length === 0 || hasUnavailable}>Finalizar Pedido</Button>
+              <Button size="lg" className="w-full mt-6 hover:text-gold-bright dark:hover:text-gold-on-light" onClick={(event) => { triggerPressGlow(event.currentTarget); handleCheckout(); }} disabled={cart.length === 0 || hasUnavailable}>Finalizar Pedido</Button>
 
               {hasUnavailable && (
                 <p className="text-center text-xs text-destructive mt-4" role="alert">
