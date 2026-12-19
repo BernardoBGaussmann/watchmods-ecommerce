@@ -109,6 +109,8 @@ export function mapWatch(row, images, specItems) {
     reference: row.reference ?? null,
     size: row.size ?? null,
     line: row.line ?? null,
+    styles: row.styles ?? [],
+    functions: row.functions ?? [],
     brand: row.b_id ? { id: row.b_id, name: row.b_name, slug: row.b_slug, logoUrl: row.b_logo_url ?? null } : null,
     specItems: specItems ?? []
   };

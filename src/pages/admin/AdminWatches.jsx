@@ -10,6 +10,7 @@ import BrandCombobox from '../../components/admin/BrandCombobox';
 import Modal from '../../components/admin/Modal';
 import Thumb from '../../components/admin/Thumb';
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, INPUT } from '../../components/admin/ui';
+import { STYLE_OPTIONS, FUNCTION_OPTIONS } from '../../../shared/catalog.js';
 
 const PAGE_SIZE = 20;
 
@@ -44,6 +45,8 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
     featured: Boolean(watch.featured),
     active: watch.active !== false,
     movement: watch.movement ?? '',
+    styles: watch.styles ?? [],
+    functions: watch.functions ?? [],
     specItems: initialSpecItems,
   }));
   const [error, setError] = useState(null);
@@ -79,6 +82,10 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
   };
 
   const atualizarFoto = (i, v) => setForm((p) => ({ ...p, fotos: p.fotos.map((f, j) => (j === i ? v : f)) }));
+  const alternarClassificacao = (campo, id) => setForm((p) => ({
+    ...p,
+    [campo]: p[campo].includes(id) ? p[campo].filter((v) => v !== id) : [...p[campo], id]
+  }));
   const moverFoto = (i, dir) => setForm((p) => {
     const fotos = [...p.fotos]; const j = i + dir;
     [fotos[i], fotos[j]] = [fotos[j], fotos[i]];
@@ -259,6 +266,28 @@ function WatchFormModal({ watch, brands, onClose, onSaved }) {
             <option value="Meca-Quartz">Meca-Quartz</option>
           </select>
         </Field>
+        {[
+          ['styles', 'Estilo', STYLE_OPTIONS, null],
+          ['functions', 'Função', FUNCTION_OPTIONS, 'Sugestões vêm do texto da ficha técnica; confirme cada uma antes de salvar.']
+        ].map(([campo, titulo, opcoes, ajuda]) => (
+          <fieldset key={campo} className="border-0 p-0 m-0">
+            <legend className="mb-1 block text-sm font-medium text-fg">{titulo}</legend>
+            {ajuda && <p className="mb-2 text-xs text-muted">{ajuda}</p>}
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {opcoes.map((opcao) => (
+                <label key={opcao.id} className="flex items-center gap-2 text-sm text-fg cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form[campo].includes(opcao.id)}
+                    onChange={() => alternarClassificacao(campo, opcao.id)}
+                    className="h-4 w-4 accent-[var(--color-gold)] cursor-pointer"
+                  />
+                  {opcao.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
         <label className="flex items-center gap-2 text-sm text-fg">
           <input type="checkbox" name="featured" checked={form.featured} onChange={set} /> Destaque na vitrine
         </label>

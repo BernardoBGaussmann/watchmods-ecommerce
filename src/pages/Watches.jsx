@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getWatches } from '../data/watches';
 import WatchCard from '../components/WatchCard';
@@ -58,6 +58,7 @@ function Watches() {
     setSearchParams(serializeCatalogParams({ ...state, ...patch }), { replace });
   };
   const clear = () => setSearchParams(new URLSearchParams());
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   if (loading) {
     return (
@@ -83,12 +84,13 @@ function Watches() {
     );
   }
 
-  const filtros = (
+  const filtros = (instanceId) => (
     <CatalogFilters
+      instanceId={instanceId}
       watches={watches}
       state={state}
       counts={counts}
-      onChange={update}
+      onChange={(patch) => update(patch, { replace: true })}
       onClear={clear}
     />
   );
@@ -105,7 +107,7 @@ function Watches() {
 
         <div className="grid lg:grid-cols-[240px_1fr] gap-10">
           <aside className="hidden lg:block" aria-label="Filtros do catálogo">
-            <div className="sticky top-24">{filtros}</div>
+            <div className="sticky top-24">{filtros('lateral')}</div>
           </aside>
 
           <div>
@@ -183,11 +185,11 @@ function Watches() {
       <div id="filtros-gaveta">
         <FilterDrawer
           open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
+          onClose={closeDrawer}
           triggerRef={filterButtonRef}
           resultCount={results.length}
         >
-          {filtros}
+          {filtros('gaveta')}
         </FilterDrawer>
       </div>
     </section>

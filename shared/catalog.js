@@ -59,6 +59,37 @@ export function parseCaseSizeMmAll(value) {
   return [...new Set(medidas)].sort((a, b) => a - b);
 }
 
+/** Opções de estilo (F2): ids estáveis usados na URL e no banco. */
+export const STYLE_OPTIONS = [
+  { id: 'esportivo', label: 'Esportivo' },
+  { id: 'social', label: 'Social' },
+  { id: 'mergulho', label: 'Mergulho' },
+  { id: 'vintage', label: 'Vintage' },
+  { id: 'campo', label: 'Campo' },
+  { id: 'aviador', label: 'Aviador' },
+  { id: 'casual', label: 'Casual' },
+  { id: 'militar', label: 'Militar' },
+  { id: 'racing', label: 'Racing' }
+];
+
+/** Opções de função (F2), revisadas por uma pessoa antes de gravar. */
+export const FUNCTION_OPTIONS = [
+  { id: 'cronografo', label: 'Cronógrafo' },
+  { id: 'gmt', label: 'GMT' },
+  { id: 'data', label: 'Data' },
+  { id: 'dia-semana', label: 'Dia da semana' },
+  { id: 'ponteiro-24h', label: 'Ponteiro 24h' },
+  { id: 'reserva-marcha', label: 'Reserva de marcha' },
+  { id: 'taquimetro', label: 'Taquímetro' },
+  { id: 'fase-da-lua', label: 'Fase da lua' },
+  { id: 'alarme', label: 'Alarme' }
+];
+
+/** Rótulo de uma opção controlada pelo id. */
+export function optionLabel(options, id) {
+  return options.find((o) => o.id === id)?.label ?? id;
+}
+
 /** Faixas fixas de preço (centavos), inclusive nos extremos. */
 export const PRICE_RANGES = [
   { id: 'ate-5000', label: 'Até R$ 5.000', min: 0, max: 500000 },

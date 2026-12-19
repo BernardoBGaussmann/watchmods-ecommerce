@@ -27,7 +27,8 @@ describe('URL', () => {
     const state = parseCatalogParams(params);
     expect(state).toEqual({
       q: 'gmt', sort: 'preco-asc', brand: ['rolex', 'seiko'],
-      movement: ['automatico'], size: ['37-39'], price: ['ate-5000']
+      movement: ['automatico'], size: ['37-39'], price: ['ate-5000'],
+      style: [], function: []
     });
     expect(serializeCatalogParams(state).toString())
       .toBe('q=gmt&ordem=preco-asc&marca=rolex%2Cseiko&movimento=automatico&tamanho=37-39&preco=ate-5000');
@@ -57,6 +58,17 @@ describe('filtragem', () => {
     const state = { ...empty, size: ['40-42'] };
     expect(filterWatches(catalog, state).map((w) => w.id)).toEqual(['a', 'c']);
     expect(optionMatches('size', catalog[2], '37-39')).toBe(true);
+  });
+
+  it('filtra estilo com OR dentro do grupo', () => {
+    const comEstilo = [
+      { ...catalog[0], styles: ['mergulho', 'esportivo'] },
+      { ...catalog[1], styles: ['social'] },
+      { ...catalog[2], styles: ['campo'] }
+    ];
+    expect(filterWatches(comEstilo, { ...empty, style: ['mergulho', 'campo'] }).map((w) => w.id)).toEqual(['a', 'c']);
+    expect(optionMatches('style', comEstilo[0], 'esportivo')).toBe(true);
+    expect(optionMatches('function', comEstilo[0], 'gmt')).toBe(false);
   });
 
   it('busca por modelo, referência e nome sem acento e sem caixa', () => {

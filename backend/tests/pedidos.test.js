@@ -529,6 +529,8 @@ test('criar relógio persiste movement aparado e vazio vira null', async () => {
   assert.equal(vazio.movement, null);
 
   await rejeita(createWatch({ ...base, movement: 'x'.repeat(61) }, {}, { db: fakeDb() }), 400, /Movimento/);
+  await rejeita(createWatch({ ...base, styles: ['nao-existe'] }, {}, { db: fakeDb() }), 400, /Estilos/);
+  await rejeita(createWatch({ ...base, functions: ['nao-existe'] }, {}, { db: fakeDb() }), 400, /Funções/);
 });
 
 test('update de movement: define, limpa com null e vazia, sem movement preserva', async () => {

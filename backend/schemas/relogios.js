@@ -28,6 +28,8 @@ export const relogiosResponseSchema = {
           reference: { type: ['string', 'null'] },
           size: { type: ['string', 'null'] },
           line: { type: ['string', 'null'] },
+          styles: { type: 'array', items: { type: 'string' } },
+          functions: { type: 'array', items: { type: 'string' } },
           brand: {
             type: ['object', 'null'], additionalProperties: true,
             properties: {
@@ -75,6 +77,8 @@ export const relogioResponseSchema = {
     reference: { type: ['string', 'null'] },
     size: { type: ['string', 'null'] },
     line: { type: ['string', 'null'] },
+    styles: { type: 'array', items: { type: 'string' } },
+    functions: { type: 'array', items: { type: 'string' } },
     brand: {
       type: ['object', 'null'], additionalProperties: true,
       properties: {

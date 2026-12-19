@@ -67,10 +67,12 @@ Já existem no banco: Cronógrafo (43), GMT (29), Data grande (11), Reserva de m
 
 ## 4. O que falta classificar
 
-- Função: 288 relógios sem o rótulo (preencher a partir das Indicações, com revisão humana).
-- Estilo: 373 relógios têm texto livre; falta converter para as opções controladas.
-- Os 40 relógios com múltiplos tamanhos na caixa: decidir se entram em uma ou em todas as faixas.
-- Fase da lua e alarme: sem ocorrências no texto atual; validar manualmente.
+- Função: 0/373 revisados. O script `backend/scripts/suggest-classifications.js` sugere 258 relógios a partir das Indicações (Cronógrafo 43, GMT 39, Data 216, Dia da semana 16, Ponteiro 24h 24, Reserva de marcha 5, Taquímetro 6, Fase da lua 1, Alarme 0). A revisão humana no admin é obrigatória antes de gravar.
+- Estilo: 373 convertidos para os 6 slugs que já existiam (Esportivo 100, Social 81, Mergulho 79, Vintage 58, Campo 43, Aviador 12). Casual, Militar e Racing ainda não têm relógios.
+- Os 40 relógios com múltiplos tamanhos: resolvidos com `case_size_mm_all`; o filtro casa com qualquer tamanho, a exibição usa o primeiro.
+- Fase da lua e Alarme: só aparecem no catálogo quando tiverem resultado.
+
+Nota de contagem: como um relógio pode ter mais de um tamanho, a soma das contagens das faixas de tamanho pode passar do total de relógios filtrados. É esperado.
 
 ## 5. Decisões técnicas tomadas
 

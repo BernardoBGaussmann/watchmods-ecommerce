@@ -3,16 +3,22 @@
 
 import {
   MOVEMENT_FILTERS, MOVEMENT_OPTIONS,
+  STYLE_OPTIONS, FUNCTION_OPTIONS,
   PRICE_RANGES, SIZE_RANGES
 } from '../../shared/catalog.js';
 
-export const FILTER_GROUPS = ['brand', 'movement', 'size', 'price'];
+export const FILTER_GROUPS = ['brand', 'movement', 'size', 'price', 'style'];
+
+// Grupo FUNÇÃO só vai ao público depois da revisão dos 373 (F2).
+export const FUNCTION_FILTER_PUBLIC = false;
 
 export const GROUP_PARAMS = {
   brand: 'marca',
   movement: 'movimento',
   size: 'tamanho',
-  price: 'preco'
+  price: 'preco',
+  style: 'estilo',
+  function: 'funcao'
 };
 
 export const SORT_OPTIONS = [
@@ -23,7 +29,7 @@ export const SORT_OPTIONS = [
   { id: 'az', label: 'A-Z' }
 ];
 
-export const EMPTY_FILTERS = Object.freeze({ brand: [], movement: [], size: [], price: [] });
+export const EMPTY_FILTERS = Object.freeze({ brand: [], movement: [], size: [], price: [], style: [], function: [] });
 
 const splitValues = (raw) => (raw ? [...new Set(raw.split(',').map((v) => v.trim()).filter(Boolean))] : []);
 
@@ -37,13 +43,17 @@ export function parseCatalogParams(params) {
   const movementIds = new Set(MOVEMENT_FILTERS.map((o) => o.id));
   const sizeIds = new Set(SIZE_RANGES.map((o) => o.id));
   const priceIds = new Set(PRICE_RANGES.map((o) => o.id));
+  const styleIds = new Set(STYLE_OPTIONS.map((o) => o.id));
+  const functionIds = new Set(FUNCTION_OPTIONS.map((o) => o.id));
   return {
     q: (params.get('q') ?? '').trim(),
     sort: validSort,
     brand: splitValues(params.get(GROUP_PARAMS.brand)),
     movement: splitValues(params.get(GROUP_PARAMS.movement)).filter((v) => movementIds.has(v)),
     size: splitValues(params.get(GROUP_PARAMS.size)).filter((v) => sizeIds.has(v)),
-    price: splitValues(params.get(GROUP_PARAMS.price)).filter((v) => priceIds.has(v))
+    price: splitValues(params.get(GROUP_PARAMS.price)).filter((v) => priceIds.has(v)),
+    style: splitValues(params.get(GROUP_PARAMS.style)).filter((v) => styleIds.has(v)),
+    function: FUNCTION_FILTER_PUBLIC ? splitValues(params.get(GROUP_PARAMS.function)).filter((v) => functionIds.has(v)) : []
   };
 }
 
@@ -53,6 +63,8 @@ export function canonicalValues(group, values, brandOrder = []) {
     group === 'brand' ? (brandOrder.length ? brandOrder : [...values].sort()) :
     group === 'movement' ? MOVEMENT_FILTERS.map((o) => o.id) :
     group === 'size' ? SIZE_RANGES.map((o) => o.id) :
+    group === 'style' ? STYLE_OPTIONS.map((o) => o.id) :
+    group === 'function' ? FUNCTION_OPTIONS.map((o) => o.id) :
     PRICE_RANGES.map((o) => o.id);
   const set = new Set(values);
   return order.filter((id) => set.has(id));
@@ -110,6 +122,10 @@ export function optionMatches(group, watch, id) {
       const range = PRICE_RANGES.find((r) => r.id === id);
       return !!range && watch.price >= range.min && (range.max === null || watch.price <= range.max);
     }
+    case 'style':
+      return Array.isArray(watch.styles) && watch.styles.includes(id);
+    case 'function':
+      return Array.isArray(watch.functions) && watch.functions.includes(id);
     default:
       return false;
   }
@@ -143,7 +159,9 @@ export function countOptions(watches, state) {
     brand: countGroup('brand', brandOptions(watches).map((o) => o.id)),
     movement: countGroup('movement', MOVEMENT_FILTERS.map((o) => o.id)),
     size: countGroup('size', SIZE_RANGES.map((o) => o.id)),
-    price: countGroup('price', PRICE_RANGES.map((o) => o.id))
+    price: countGroup('price', PRICE_RANGES.map((o) => o.id)),
+    style: countGroup('style', STYLE_OPTIONS.map((o) => o.id)),
+    function: countGroup('function', FUNCTION_OPTIONS.map((o) => o.id))
   };
 }
 
@@ -180,4 +198,4 @@ export function optionLabel(group, id, brands = []) {
   return PRICE_RANGES.find((o) => o.id === id)?.label ?? id;
 }
 
-export { MOVEMENT_FILTERS, MOVEMENT_OPTIONS, PRICE_RANGES, SIZE_RANGES };
+export { MOVEMENT_FILTERS, MOVEMENT_OPTIONS, PRICE_RANGES, SIZE_RANGES, STYLE_OPTIONS, FUNCTION_OPTIONS };

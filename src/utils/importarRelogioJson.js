@@ -164,6 +164,8 @@ export function montarPayloadRelogio(fields, { isCreate } = {}) {
     imageUrl: images[0],
     featured: Boolean(fields.featured),
     movement: fields.movement || null,
+    styles: Array.isArray(fields.styles) ? fields.styles : undefined,
+    functions: Array.isArray(fields.functions) ? fields.functions : undefined,
     specItems: (fields.specItems ?? [])
       .filter((s) => texto(s.label) && texto(s.value))
       .map((s, idx) => ({ ...s, position: idx })),

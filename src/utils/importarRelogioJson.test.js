@@ -134,6 +134,12 @@ describe('montarPayloadRelogio', () => {
     expect(body).not.toHaveProperty('stock');
   });
 
+  it('envia estilos e funções controlados', () => {
+    const { body } = montarPayloadRelogio({ ...camposValidos, styles: ['mergulho'], functions: ['gmt', 'data'] }, { isCreate: true });
+    expect(body.styles).toEqual(['mergulho']);
+    expect(body.functions).toEqual(['gmt', 'data']);
+  });
+
   it.each([
     [{ brandId: '' }, 'marca'],
     [{ model: '  ' }, 'modelo'],

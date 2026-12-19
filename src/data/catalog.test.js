@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  MOVEMENT_OPTIONS, normalizeMovement, parseCaseSizeMm,
+  MOVEMENT_OPTIONS, normalizeMovement, parseCaseSizeMm, parseCaseSizeMmAll,
   PRICE_RANGES, SIZE_RANGES, rangeFor
 } from '../../shared/catalog.js';
 
@@ -41,6 +41,13 @@ describe('parseCaseSizeMm', () => {
     expect(parseCaseSizeMm('')).toBeNull();
     expect(parseCaseSizeMm(null)).toBeNull();
     expect(parseCaseSizeMm('médio')).toBeNull();
+  });
+
+  it('separa alternativas sem diferenciar caixa e ignora largura x altura', () => {
+    expect(parseCaseSizeMmAll('39 mm OU 42 mm')).toEqual([39, 42]);
+    expect(parseCaseSizeMmAll('37 mm ou 39,5 mm')).toEqual([37, 39.5]);
+    expect(parseCaseSizeMmAll('32 mm x 50 mm')).toEqual([32]);
+    expect(parseCaseSizeMmAll('40mm')).toEqual([40]);
   });
 });
 
