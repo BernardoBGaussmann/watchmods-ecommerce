@@ -4,6 +4,14 @@
 /** Movimentos aceitos pelo admin e pelo filtro (enum fixo). */
 export const MOVEMENT_OPTIONS = ['Automático', 'Quartzo', 'Corda Manual', 'Meca-Quartz'];
 
+/** Opções do filtro: id estável na URL + rótulo + valor gravado no banco. */
+export const MOVEMENT_FILTERS = [
+  { id: 'automatico', label: 'Automático', value: 'Automático' },
+  { id: 'quartzo', label: 'Quartzo', value: 'Quartzo' },
+  { id: 'corda-manual', label: 'Corda Manual', value: 'Corda Manual' },
+  { id: 'meca-quartz', label: 'Meca-Quartz', value: 'Meca-Quartz' }
+];
+
 /** Grafias legadas que ainda podem existir em importações antigas. */
 const MOVEMENT_ALIASES = {
   'automático': 'Automático',
@@ -32,11 +40,23 @@ export function normalizeMovement(value) {
  * Medidas com mais de um tamanho ("39 mm ou 42 mm") usam o primeiro valor.
  */
 export function parseCaseSizeMm(value) {
-  if (typeof value !== 'string') return null;
-  const match = value.match(/\d+(?:[.,]\d+)?/);
-  if (!match) return null;
-  const mm = Number(match[0].replace(',', '.'));
-  return Number.isFinite(mm) ? Math.round(mm * 10) / 10 : null;
+  return parseCaseSizeMmAll(value)[0] ?? null;
+}
+
+/**
+ * Todos os tamanhos alternativos em mm ("39 mm ou 42 mm" -> [39, 42]).
+ * Só separa por "ou": "32 mm x 50 mm" é largura x altura e usa só o primeiro.
+ */
+export function parseCaseSizeMmAll(value) {
+  if (typeof value !== 'string') return [];
+  const alternativas = value.split(/\s+ou\s+/i);
+  const medidas = alternativas.map((parte) => {
+    const match = parte.match(/\d+(?:[.,]\d+)?/);
+    if (!match) return null;
+    const mm = Number(match[0].replace(',', '.'));
+    return Number.isFinite(mm) ? Math.round(mm * 10) / 10 : null;
+  }).filter((mm) => mm !== null);
+  return [...new Set(medidas)].sort((a, b) => a - b);
 }
 
 /** Faixas fixas de preço (centavos), inclusive nos extremos. */

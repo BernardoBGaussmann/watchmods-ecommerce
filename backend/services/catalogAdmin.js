@@ -8,7 +8,7 @@ import { getBrandById } from './brands.js';
 import { normalizarImages, imagemValida, listarImages, substituirImages } from './watchImages.js';
 import { normalizarSpecItems, listarSpecItems, substituirSpecItems } from './specItems.js';
 import { removeStorageImages } from './imageStorage.js';
-import { MOVEMENT_OPTIONS, normalizeMovement, parseCaseSizeMm } from '../../shared/catalog.js';
+import { MOVEMENT_OPTIONS, normalizeMovement, parseCaseSizeMm, parseCaseSizeMmAll } from '../../shared/catalog.js';
 
 const CAMPOS = {
   name: 'name', description: 'description', priceCents: 'price_cents',
@@ -154,11 +154,11 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
     const marca = await getBrandById(dados.brandId, { db: exec });
     if (!marca) throw erro(400, 'Marca não encontrada.');
     const { rows: [relogio] } = await exec.query(
-      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, case_size_mm, stock, featured, movement, brand_id, model,
+      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, case_size_mm, case_size_mm_all, stock, featured, movement, brand_id, model,
          internal_code, reference, size, line)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
       [id, `${marca.name} ${model}`, dados.description ?? null, dados.priceCents,
-        fotos[0], normalizarMedida(dados.caseSize), parseCaseSizeMm(dados.caseSize), dados.stock, dados.featured,
+        fotos[0], normalizarMedida(dados.caseSize), parseCaseSizeMm(dados.caseSize), parseCaseSizeMmAll(dados.caseSize), dados.stock, dados.featured,
         normalizarMovement(dados.movement), dados.brandId, model,
         dados.internalCode?.trim() || null, dados.reference?.trim() || null,
         normalizarMedida(dados.size) || null, dados.line?.trim() || null]
@@ -216,6 +216,8 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
     if (campos.includes('caseSize')) {
       sets.push(`case_size_mm = $${valores.length + 2}`);
       valores.push(parseCaseSizeMm(dados.caseSize));
+      sets.push(`case_size_mm_all = $${valores.length + 2}`);
+      valores.push(parseCaseSizeMmAll(dados.caseSize));
     }
     if (comMarcaUpdate) {
       marcaFinal = await getBrandById(dados.brandId ?? antes.brand_id, { db: exec });

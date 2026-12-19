@@ -77,3 +77,11 @@ Já existem no banco: Cronógrafo (43), GMT (29), Data grande (11), Reserva de m
 - Fonte única de vocabulário/faixas: `shared/catalog.js` (front e back).
 - Migration idempotente: `backend/migrations/013_catalog_normalization.sql`.
 - `case_size_mm` é derivado de `case_size` no backend, nunca editado direto no admin.
+- Multi-tamanho: `case_size_mm_all` guarda todos os valores ("39 mm ou 42 mm"); o filtro usa qualquer um, a exibição/ordenação usa o primeiro.
+
+## 6. Base, backup e reaplicação
+
+- A migration 013 foi aplicada em **produção**, no projeto Supabase `spptqagiumbwchwvdquj` (o único banco configurado em `backend/.env`), em 2026-12-19.
+- Detalhe dos movimentos sobrescritos preservado: a ficha técnica (`spec_items`, rótulos Movimento/Calibre/Indicações) manteve o texto antigo nos **39** relógios afetados (27 Automático (GMT), 9 Quartzo (cronógrafo), 3 Solar (cronógrafo)). Nenhum ficou sem detalhe.
+- Backup: existe o workflow diário `.github/workflows/backup.yml`, que exporta as tabelas em JSON e envia por e-mail. Daqui não foi possível confirmar uma execução específica anterior à 013 (sem acesso autenticado ao GitHub Actions), então a existência de um backup pré-013 é **não verificada**.
+- **Importante:** restaurar um backup anterior à 013 reintroduz movimentos em texto livre e perde `case_size_mm`/`case_size_mm_all`. Depois de restaurar, reaplique as migrations 013 e 014 (`cd backend && node --env-file=.env scripts/migrate.js`).

@@ -95,6 +95,8 @@ export function mapWatch(row, images, specItems) {
     name: row.name,
     caseSize: row.case_size ?? null,
     caseSizeMm: row.case_size_mm === null || row.case_size_mm === undefined ? null : Number(row.case_size_mm),
+    caseSizeMmAll: Array.isArray(row.case_size_mm_all) ? row.case_size_mm_all.map(Number) : [],
+    createdAt: row.created_at ?? null,
     price: row.price_cents,
     imageUrl: lista[0] ?? null,
     images: lista,
