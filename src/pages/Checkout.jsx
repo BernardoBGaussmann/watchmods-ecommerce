@@ -400,7 +400,7 @@ function Checkout({ cart, onClearCart }) {
             </div>
             {errors.termsAccepted && <p className="mt-1 text-sm text-destructive" role="alert">{errors.termsAccepted}</p>}
 
-            <Button type="submit" size="lg" className="w-full mt-2" onClick={(event) => triggerPressGlow(event.currentTarget)} loading={isSubmitting} disabled={isSubmitting}>Finalizar Pedido</Button>
+            <Button type="submit" size="lg" className="w-full mt-2 hover:text-gold-bright dark:hover:text-gold-on-light" onClick={(event) => triggerPressGlow(event.currentTarget)} loading={isSubmitting} disabled={isSubmitting}>Finalizar Pedido</Button>
           </form>
 
           {/* Resumo do Pedido */}
