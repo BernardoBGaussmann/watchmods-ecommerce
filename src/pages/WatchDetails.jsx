@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { getWatchById, formatPrice, calculateInstallments } from '../data/watches';
 import BrandLogo from '../components/BrandLogo';
 import WatchGallery from '../components/WatchGallery';
+import { triggerPressGlow } from '../lib/pressGlow';
 
 // Mesmo número público usado em Contact.jsx; sem ele os canais de WhatsApp não aparecem
 const WHATSAPP = (import.meta.env.VITE_WHATSAPP || '').replace(/\D/g, '');
@@ -299,10 +300,13 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             {/* Ações */}
             <div className="space-y-3">
               <button
-                onClick={handleBuy}
+                onClick={(event) => {
+                  triggerPressGlow(event.currentTarget);
+                  handleBuy();
+                }}
                 className={`w-full py-4 px-6 text-lg font-semibold rounded-[var(--radius-xl)] transition-all ${
                   watch.stock && watch.stock > 0
-                    ? 'press-glow button-shine bg-primary text-primary-foreground hover:text-gold-bright dark:hover:text-gold-on-light focus:ring-4 focus:ring-gold/30'
+                    ? 'button-shine bg-primary text-primary-foreground hover:text-gold-bright dark:hover:text-gold-on-light hover:scale-[1.02] active:scale-[0.98] duration-[var(--transition-fast)] ease-[var(--easing-out)] focus:ring-4 focus:ring-gold/30'
                     : 'bg-accent-sand text-muted cursor-not-allowed'
                 }`}
                 disabled={!watch.stock || watch.stock <= 0}

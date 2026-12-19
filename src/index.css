@@ -332,13 +332,16 @@ a { color: inherit; text-decoration: none; }
 /* Button press */
 .press-scale:active { transform: scale(0.98); }
 
-/* Halo dourado ao pressionar os botões de compra.
-   Só box-shadow: não desloca layout nem briga com o scale do hover/active.
-   É um estado estático (sem animação), então permanece com reduced motion. */
-.press-glow:active {
+/* Halo dourado no clique dos botões de compra.
+   A classe é aplicada por JS (src/lib/pressGlow.js) por 300ms fixos.
+   Só box-shadow: não desloca layout nem briga com o scale do hover/active. */
+.press-glow {
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--color-gold) 60%, transparent),
     0 0 18px 4px color-mix(in srgb, var(--color-gold) 50%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-glow { box-shadow: none; }
 }
 
 /* Link underline animation */
