@@ -9,6 +9,7 @@ import { fingerprint, hashToken, newAccessToken, canAccess, mesmoPayload, getOrd
 import { transicao, transitionStatus, listAudit } from '../services/admin.js';
 import { createWatch, updateWatch, adjustStock } from '../services/catalogAdmin.js';
 import { relogioCreateSchema, relogioPatchSchema, relogioEnvelopeSchema } from '../schemas/admin.js';
+import { MOVEMENT_OPTIONS } from '../../shared/catalog.js';
 
 test('pix: total é o preço base, sem juros (lógica no service)', () => {
   // No service: metodo === 'pix' => total = subtotal (sem chamar calculateTotalWithInstallments)
@@ -235,9 +236,9 @@ function fakeDb({ status = 'aguardando_pagamento', itens = [], estoque = 5, hist
     if (s.startsWith('INSERT INTO watches')) {
       state.relogio = {
         id: params[0], name: params[1], description: params[2], price_cents: params[3],
-        image_url: params[4], case_size: params[5], stock: params[6],
-        featured: params[7], movement: params[8] ?? null, brand_id: params[9] ?? null,
-        model: params[10] ?? null, active: true, updated_at: 'agora'
+        image_url: params[4], case_size: params[5], case_size_mm: params[6], stock: params[7],
+        featured: params[8], movement: params[9] ?? null, brand_id: params[10] ?? null,
+        model: params[11] ?? null, active: true, updated_at: 'agora'
       };
       return { rows: [{ ...state.relogio }] };
     }
@@ -542,7 +543,7 @@ test('update de movement: define, limpa com null e vazia, sem movement preserva'
 });
 
 test('schemas admin aceitam movement opcional string|null nos create/patch/list', () => {
-  const movimento = { type: ['string', 'null'], maxLength: 60 };
+  const movimento = { type: ['string', 'null'], enum: [...MOVEMENT_OPTIONS, null] };
   assert.deepEqual(relogioCreateSchema.properties.movement, movimento);
   assert.deepEqual(relogioPatchSchema.properties.movement, movimento);
   assert.deepEqual(

@@ -8,6 +8,7 @@ import { getBrandById } from './brands.js';
 import { normalizarImages, imagemValida, listarImages, substituirImages } from './watchImages.js';
 import { normalizarSpecItems, listarSpecItems, substituirSpecItems } from './specItems.js';
 import { removeStorageImages } from './imageStorage.js';
+import { MOVEMENT_OPTIONS, normalizeMovement, parseCaseSizeMm } from '../../shared/catalog.js';
 
 const CAMPOS = {
   name: 'name', description: 'description', priceCents: 'price_cents',
@@ -41,8 +42,8 @@ const mapMovimento = (r) => ({
   adminUserId: r.admin_user_id, criadoEm: r.created_at
 });
 
-/** Movimento vazio/null vira null; senão o texto aparado. */
-const normalizarMovement = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+/** Movimento vazio/null vira null; senão normaliza para o enum fixo. */
+const normalizarMovement = (v) => (typeof v === 'string' && v.trim() ? normalizeMovement(v) : null);
 
 /** Medidas como "42 mm": apara e colapsa espaços internos. */
 const normalizarMedida = (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v);
@@ -85,8 +86,9 @@ export function validarRelogio(dados, parcial = false) {
     } catch { erros.push('imageUrl inválida'); }
   }
   if (dados.movement !== undefined && dados.movement !== null &&
-      (typeof dados.movement !== 'string' || dados.movement.trim().length > 60))
-    erros.push('Movimento inválido (máx. 60 caracteres)');
+      !(typeof dados.movement === 'string' && !dados.movement.trim()) &&
+      !normalizeMovement(dados.movement))
+    erros.push(`Movimento inválido (use ${MOVEMENT_OPTIONS.join(', ')})`);
   if ('brandId' in dados && (typeof dados.brandId !== 'string' || !dados.brandId.trim()))
     erros.push('Selecione a marca do relógio.');
   if ('model' in dados &&
@@ -152,11 +154,11 @@ export async function createWatch(dados, ctx = {}, { db } = {}) {
     const marca = await getBrandById(dados.brandId, { db: exec });
     if (!marca) throw erro(400, 'Marca não encontrada.');
     const { rows: [relogio] } = await exec.query(
-      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, stock, featured, movement, brand_id, model,
+      `INSERT INTO watches (id, name, description, price_cents, image_url, case_size, case_size_mm, stock, featured, movement, brand_id, model,
          internal_code, reference, size, line)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
       [id, `${marca.name} ${model}`, dados.description ?? null, dados.priceCents,
-        fotos[0], normalizarMedida(dados.caseSize), dados.stock, dados.featured,
+        fotos[0], normalizarMedida(dados.caseSize), parseCaseSizeMm(dados.caseSize), dados.stock, dados.featured,
         normalizarMovement(dados.movement), dados.brandId, model,
         dados.internalCode?.trim() || null, dados.reference?.trim() || null,
         normalizarMedida(dados.size) || null, dados.line?.trim() || null]
@@ -210,6 +212,11 @@ export async function updateWatch(id, dados, ctx = {}, { db } = {}) {
       // Blank optional fields become NULL (internal_code is UNIQUE: '' would collide).
       return ['internalCode', 'reference', 'size', 'line'].includes(k) ? (trimmed || null) : trimmed;
     });
+    // case_size_mm é derivado do texto da caixa, nunca editado direto.
+    if (campos.includes('caseSize')) {
+      sets.push(`case_size_mm = $${valores.length + 2}`);
+      valores.push(parseCaseSizeMm(dados.caseSize));
+    }
     if (comMarcaUpdate) {
       marcaFinal = await getBrandById(dados.brandId ?? antes.brand_id, { db: exec });
       if (!marcaFinal) throw erro(400, 'Selecione a marca do relógio.');

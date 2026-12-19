@@ -18,9 +18,9 @@ function fakeDb({ relogio = null } = {}) {
     if (s.startsWith('INSERT INTO watches')) {
       state.relogio = {
         id: params[0], name: params[1], description: params[2], price_cents: params[3],
-        image_url: params[4], case_size: params[5], stock: params[6],
-        featured: params[7], movement: params[8] ?? null, brand_id: params[9] ?? null,
-        model: params[10] ?? null, active: true, updated_at: 'agora'
+        image_url: params[4], case_size: params[5], case_size_mm: params[6], stock: params[7],
+        featured: params[8], movement: params[9] ?? null, brand_id: params[10] ?? null,
+        model: params[11] ?? null, active: true, updated_at: 'agora'
       };
       return { rows: [{ ...state.relogio }] };
     }

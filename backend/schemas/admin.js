@@ -1,6 +1,8 @@
 // schemas/admin.js
 // Contratos das rotas /api/admin/*
 
+import { MOVEMENT_OPTIONS } from '../../shared/catalog.js';
+
 const page = { type: 'integer', minimum: 1, default: 1 };
 const limit = { type: 'integer', minimum: 1, maximum: 100, default: 20 };
 const motivo = { type: 'string', minLength: 3, maxLength: 500 };
@@ -214,7 +216,7 @@ const relogioProps = {
   images: { type: 'array', items: { type: 'string', pattern: '^(https://|data:image/)', maxLength: 4096 } },
   stock: { type: 'integer', minimum: 0, maximum: 1000000 },
   featured: { type: 'boolean' },
-  movement: { type: ['string', 'null'], maxLength: 60 },
+  movement: { type: ['string', 'null'], enum: [...MOVEMENT_OPTIONS, null] },
   brandId: { type: 'string', minLength: 1, maxLength: 64 },
   model: { type: 'string', minLength: 1, maxLength: 120 },
   internalCode: { type: ['string', 'null'], maxLength: 60 },
