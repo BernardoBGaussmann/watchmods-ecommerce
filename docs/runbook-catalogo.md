@@ -10,6 +10,22 @@ Projeto Supabase `spptqagiumbwchwvdquj`, em 2026-12-19:
 
 Comando: `cd backend && node --env-file=.env scripts/migrate.js`
 
+## Fila de revisão de Estilo/Função (auditoria)
+
+A fila revisada em `/Users/bernardogaussmann/OpenBot/Shared/watchmods-revisao/fila-classificacao.json` é a auditoria do processo de revisão. Cada relógio revisado tem `reviewed: true` e `functionsAprovadas` (decisão final; `[]` = revisado **sem** função, não é "não revisado").
+
+- Não sobrescreva nem regenere a auditoria por cima. Para gerar uma fila nova, use outro caminho de saída.
+- O script `suggest-classifications.js --out` preserva por id `reviewed`, `reviewedAt`, `reviewedBy`, `functionsAprovadas` e `nota` do arquivo de destino. Ainda assim, uma fila não revisada não deve substituir a revisada.
+- A gravação no banco é feita por `backend/scripts/apply-classifications.js` (dry-run por padrão; `--apply` grava) e lê `functionsAprovadas`, nunca `functionsSugeridas`.
+- Preserve a fila revisada junto do backup. Depois de um restore, reaplique as migrations e restaure a fila.
+
+## Grupo FUNÇÃO público (rollback)
+
+O grupo FUNÇÃO está ligado por `FUNCTION_FILTER_PUBLIC = true` em `src/lib/catalogFilters.js`.
+
+- Rollback: voltar a flag para `false` e fazer o deploy do front. O grupo sai da barra lateral e da gaveta, e `funcao` deixa de ser lida da URL. O banco não muda.
+- O estado "revisado" (inclusive "revisado sem função") vive só no JSON de auditoria `fila-classificacao.json`, em `Shared/watchmods-revisao/`, não no banco. `watches.functions` guarda apenas a classificação final.
+
 ## Após qualquer restore de backup
 
 Um backup anterior a 19/12/2026 traz movimentos em texto livre e não tem as colunas novas. Depois de restaurar:
