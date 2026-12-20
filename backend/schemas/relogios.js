@@ -13,6 +13,9 @@ export const relogiosResponseSchema = {
           id: { type: 'string' },
           name: { type: 'string' },
           caseSize: { type: ['string', 'null'] },
+          caseSizeMm: { type: ['number', 'null'] },
+          caseSizeMmAll: { type: 'array', items: { type: 'number' } },
+          createdAt: { type: ['string', 'null'] },
           price: { type: 'integer', minimum: 0 },
           imageUrl: { type: ['string', 'null'] },
           images: { type: 'array', items: { type: 'string' } },
@@ -25,6 +28,8 @@ export const relogiosResponseSchema = {
           reference: { type: ['string', 'null'] },
           size: { type: ['string', 'null'] },
           line: { type: ['string', 'null'] },
+          styles: { type: 'array', items: { type: 'string' } },
+          functions: { type: 'array', items: { type: 'string' } },
           brand: {
             type: ['object', 'null'], additionalProperties: true,
             properties: {
@@ -57,6 +62,9 @@ export const relogioResponseSchema = {
     id: { type: 'string' },
     name: { type: 'string' },
     caseSize: { type: ['string', 'null'] },
+    caseSizeMm: { type: ['number', 'null'] },
+    caseSizeMmAll: { type: 'array', items: { type: 'number' } },
+    createdAt: { type: ['string', 'null'] },
     price: { type: 'integer', minimum: 0 },
     imageUrl: { type: ['string', 'null'] },
     images: { type: 'array', items: { type: 'string' } },
@@ -69,6 +77,8 @@ export const relogioResponseSchema = {
     reference: { type: ['string', 'null'] },
     size: { type: ['string', 'null'] },
     line: { type: ['string', 'null'] },
+    styles: { type: 'array', items: { type: 'string' } },
+    functions: { type: 'array', items: { type: 'string' } },
     brand: {
       type: ['object', 'null'], additionalProperties: true,
       properties: {

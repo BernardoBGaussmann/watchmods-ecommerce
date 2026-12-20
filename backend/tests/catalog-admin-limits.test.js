@@ -21,9 +21,9 @@ function fakeDb({ relogio = null, erroPg = null } = {}) {
     if (s.startsWith('INSERT INTO watches')) {
       state.relogio = {
         id: params[0], name: params[1], price_cents: params[3], image_url: params[4],
-        case_size: params[5], stock: params[6], featured: params[7], movement: params[8],
-        brand_id: params[9], model: params[10], internal_code: params[11],
-        reference: params[12], size: params[13], line: params[14], active: true, updated_at: 'agora'
+        case_size: params[5], case_size_mm: params[6], case_size_mm_all: params[7], stock: params[8], featured: params[9], movement: params[10],
+        brand_id: params[11], model: params[12], internal_code: params[13],
+        reference: params[14], size: params[15], line: params[16], active: true, updated_at: 'agora'
       };
       return { rows: [{ ...state.relogio }] };
     }
@@ -70,7 +70,7 @@ test('createWatch normaliza caseSize e size (trim + espaços colapsados)', async
   assert.equal(r.size, '21 mm');
   const insert = db.state.queries.find(q => q.sql.startsWith('INSERT INTO watches'));
   assert.equal(insert.params[5], '42 mm');
-  assert.equal(insert.params[13], '21 mm');
+  assert.equal(insert.params[15], '21 mm');
 });
 
 test('createWatch aceita caseSize de 60 caracteres', async () => {

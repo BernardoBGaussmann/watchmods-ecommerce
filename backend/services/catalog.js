@@ -94,6 +94,9 @@ export function mapWatch(row, images, specItems) {
     id: row.id,
     name: row.name,
     caseSize: row.case_size ?? null,
+    caseSizeMm: row.case_size_mm === null || row.case_size_mm === undefined ? null : Number(row.case_size_mm),
+    caseSizeMmAll: Array.isArray(row.case_size_mm_all) ? row.case_size_mm_all.map(Number) : [],
+    createdAt: row.created_at ?? null,
     price: row.price_cents,
     imageUrl: lista[0] ?? null,
     images: lista,
@@ -106,6 +109,8 @@ export function mapWatch(row, images, specItems) {
     reference: row.reference ?? null,
     size: row.size ?? null,
     line: row.line ?? null,
+    styles: row.styles ?? [],
+    functions: row.functions ?? [],
     brand: row.b_id ? { id: row.b_id, name: row.b_name, slug: row.b_slug, logoUrl: row.b_logo_url ?? null } : null,
     specItems: specItems ?? []
   };
