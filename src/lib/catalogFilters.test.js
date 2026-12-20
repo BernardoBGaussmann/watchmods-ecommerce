@@ -45,10 +45,10 @@ describe('URL', () => {
     expect(serializeCatalogParams(empty).toString()).toBe('');
   });
 
-  it('inclui função na URL só quando o grupo está público', () => {
+  it('inclui função na URL quando o grupo está público e descarta fora do gate', () => {
     const params = new URLSearchParams('funcao=gmt,data,lixo');
-    expect(parseCatalogParams(params, { functionPublic: true }).function).toEqual(['gmt', 'data']);
-    expect(parseCatalogParams(params).function).toEqual([]);
+    expect(parseCatalogParams(params).function).toEqual(['gmt', 'data']);
+    expect(parseCatalogParams(params, { functionPublic: false }).function).toEqual([]);
     expect(serializeCatalogParams({ ...empty, function: ['data', 'gmt'] }).toString()).toBe('funcao=gmt%2Cdata');
   });
 });
@@ -122,6 +122,22 @@ describe('contagens', () => {
     expect(counts.brand.rolex).toBe(1);
     expect(counts.brand.seiko).toBe(1);
     expect(counts.brand.orient).toBe(1);
+  });
+
+  it('conta função reagindo aos outros grupos e ignorando o próprio', () => {
+    const comFuncao = [
+      { ...catalog[0], functions: ['gmt', 'data'] },
+      { ...catalog[1], functions: ['data'] },
+      { ...catalog[2], functions: [] }
+    ];
+    const porMarca = countOptions(comFuncao, { ...empty, brand: ['seiko'] });
+    expect(porMarca.function.data).toBe(1);
+    expect(porMarca.function.gmt).toBe(0);
+
+    const porFuncao = countOptions(comFuncao, { ...empty, function: ['gmt'] });
+    expect(porFuncao.function.data).toBe(2);
+    expect(porFuncao.function.gmt).toBe(1);
+    expect(porFuncao.brand.seiko).toBe(0);
   });
 });
 

@@ -11,8 +11,8 @@ import {
 // Enquanto FUNCTION_FILTER_PUBLIC for false, o estado nunca recebe função (parse descarta).
 export const FILTER_GROUPS = ['brand', 'movement', 'size', 'price', 'style', 'function'];
 
-// Grupo FUNÇÃO só vai ao público depois da revisão dos 373 (F2).
-export const FUNCTION_FILTER_PUBLIC = false;
+// Grupo FUNÇÃO liberado pelo PO depois da revisão dos 373 (F2).
+export const FUNCTION_FILTER_PUBLIC = true;
 
 export const GROUP_PARAMS = {
   brand: 'marca',
