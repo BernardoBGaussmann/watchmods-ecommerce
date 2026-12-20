@@ -1,13 +1,26 @@
+import { useState } from 'react';
+import {
+  visibleFilterOptions, collapseButtonLabel,
+  COLLAPSE_MIN_OPTIONS
+} from '../../lib/catalogFilters';
+
 /**
  * FilterGroup - um grupo de filtro com legenda e contadores.
  * Usa fieldset/legend para leitores de tela e checkbox nativo para teclado.
+ * Grupos com mais de 5 opções começam recolhidos, com estado local por instância.
  */
 export default function FilterGroup({ legend, options, selected, counts, onToggle, idPrefix }) {
+  const [expanded, setExpanded] = useState(false);
+  const listId = `${idPrefix}-lista`;
+  const visible = visibleFilterOptions(options, { selected, counts, expanded });
+  const hidden = options.length - visible.length;
+  const collapsible = options.length >= COLLAPSE_MIN_OPTIONS;
+
   return (
     <fieldset className="border-0 p-0 m-0">
       <legend className="text-sm font-semibold text-fg mb-3">{legend}</legend>
-      <ul className="space-y-1.5">
-        {options.map((option) => {
+      <ul id={listId} className="space-y-1.5">
+        {visible.map((option) => {
           const checked = selected.includes(option.id);
           const count = counts[option.id] ?? 0;
           const disabled = count === 0 && !checked;
@@ -31,6 +44,22 @@ export default function FilterGroup({ legend, options, selected, counts, onToggl
           );
         })}
       </ul>
+      {collapsible && (expanded || hidden > 0) && (
+        <div className="relative mt-1">
+          {!expanded && hidden > 0 && (
+            <div aria-hidden="true" className="pointer-events-none absolute -top-7 left-0 right-0 h-6 bg-gradient-to-t from-bg to-transparent" />
+          )}
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            onClick={() => setExpanded((value) => !value)}
+            className="mt-1 text-sm font-medium text-gold-on-light dark:text-gold underline-offset-4 hover:underline cursor-pointer"
+          >
+            {collapseButtonLabel({ legend, hidden, expanded })}
+          </button>
+        </div>
+      )}
     </fieldset>
   );
 }

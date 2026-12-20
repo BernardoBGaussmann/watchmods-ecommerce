@@ -33,6 +33,27 @@ export const SORT_OPTIONS = [
 
 export const EMPTY_FILTERS = Object.freeze({ brand: [], movement: [], size: [], price: [], style: [], function: [] });
 
+// Grupos com mais de 5 opções colapsam: 4 visíveis no recolhido.
+export const COLLAPSE_MIN_OPTIONS = 6;
+export const COLLAPSED_OPTIONS = 4;
+
+/** Opções visíveis no recolhido: até 4 com resultado > 0 e nenhuma ativa escondida. */
+export function visibleFilterOptions(options, { selected = [], counts = {}, expanded = false } = {}) {
+  if (expanded || options.length < COLLAPSE_MIN_OPTIONS) return options;
+  const candidatas = options.filter((o) => (counts[o.id] ?? 0) > 0 || selected.includes(o.id));
+  const escolhidos = new Set([
+    ...candidatas.slice(0, COLLAPSED_OPTIONS),
+    ...candidatas.slice(COLLAPSED_OPTIONS).filter((o) => selected.includes(o.id))
+  ].map((o) => o.id));
+  return options.filter((o) => escolhidos.has(o.id));
+}
+
+/** Nome acessível do botão de colapso, com grupo e quantidade oculta. */
+export function collapseButtonLabel({ legend, hidden, expanded }) {
+  if (expanded) return `Ver menos, recolher ${legend}`;
+  return `Ver mais, ${hidden} ${hidden === 1 ? 'opção oculta' : 'opções ocultas'} em ${legend}`;
+}
+
 const splitValues = (raw) => (raw ? [...new Set(raw.split(',').map((v) => v.trim()).filter(Boolean))] : []);
 
 const SEM_ACENTO = (value) => String(value ?? '')
