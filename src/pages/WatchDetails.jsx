@@ -257,7 +257,7 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                   onClick={() => setParcelasAbertas((abertas) => !abertas)}
                   aria-expanded={parcelasAbertas}
                   aria-controls={parcelasAbertas ? 'installments-panel' : undefined}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-fg underline underline-offset-4 decoration-border hover:decoration-gold hover:text-gold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-fg underline underline-offset-4 decoration-border hover:decoration-gold hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer"
                 >
                   Ver todas as parcelas
                   <svg

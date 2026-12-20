@@ -14,7 +14,7 @@ export default function FilterGroup({ legend, options, selected, counts, onToggl
           return (
             <li key={option.id}>
               <label className={`flex items-center gap-2.5 text-sm cursor-pointer rounded-[var(--radius-sm)] px-1 py-1 transition-colors ${
-                disabled ? 'text-muted/50 cursor-not-allowed' : 'text-fg hover:text-gold'
+                disabled ? 'text-muted/50 cursor-not-allowed' : 'text-fg hover:text-gold-on-light dark:hover:text-gold'
               }`}>
                 <input
                   id={`${idPrefix}-${option.id}`}

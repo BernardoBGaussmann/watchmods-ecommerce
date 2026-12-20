@@ -25,7 +25,7 @@ export default function CatalogFilters({ instanceId = 'catalogo', watches, state
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-fg">Filtros</h2>
         {hasAnyFilter(state) && (
-          <button type="button" onClick={onClear} className="text-sm text-muted underline underline-offset-4 hover:text-gold transition-colors cursor-pointer">
+          <button type="button" onClick={onClear} className="text-sm text-muted underline underline-offset-4 hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer">
             Limpar
           </button>
         )}
