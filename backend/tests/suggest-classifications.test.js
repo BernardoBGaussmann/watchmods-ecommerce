@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   sugerir, trechoQueCasou, amostrar, montarItem, gerarRelatorio,
+  preservarRevisao, lerFila,
   AMOSTRA_PADRAO, AMOSTRA_POR_REGRA
 } from '../scripts/suggest-classifications.js';
 
@@ -72,5 +73,38 @@ describe('amostragem e relatório', () => {
   it('trechoQueCasou devolve a linha que disparou a regra', () => {
     assert.equal(trechoQueCasou('Modelo: X\nIndicações: Data\nCaixa: 40 mm', /\bdata\b/i), 'Indicações: Data');
     assert.equal(trechoQueCasou('nada aqui', /\bgmt\b/i), '');
+  });
+});
+
+describe('preservação da revisão', () => {
+  it('regerar a fila não perde reviewed:true nem a decisão humana', () => {
+    const anterior = {
+      itens: [
+        { id: 'w1', reviewed: true, reviewedAt: '2026-01-01', functionsAprovadas: ['gmt'] },
+        { id: 'w2', reviewed: true, reviewedAt: '2026-01-01', functionsAprovadas: [] },
+        { id: 'w3', reviewed: false, functionsAprovadas: ['data'] }
+      ]
+    };
+    const novos = [
+      { id: 'w1', name: 'A', reviewed: false, functionsSugeridas: ['gmt'] },
+      { id: 'w2', name: 'B', reviewed: false, functionsSugeridas: [] },
+      { id: 'w3', name: 'C', reviewed: false, functionsSugeridas: ['data'] },
+      { id: 'w4', name: 'D', reviewed: false, functionsSugeridas: ['alarme'] }
+    ];
+    const fila = preservarRevisao(novos, anterior);
+    assert.equal(fila[0].reviewed, true);
+    assert.deepEqual(fila[0].functionsAprovadas, ['gmt']);
+    assert.equal(fila[1].reviewed, true);
+    assert.deepEqual(fila[1].functionsAprovadas, []);
+    assert.equal(fila[2].reviewed, false);
+    assert.equal(fila[2].functionsAprovadas, undefined);
+    assert.equal(fila[3].reviewed, false);
+
+    // Rodar de novo sobre a própria saída é idempotente.
+    assert.deepEqual(preservarRevisao(fila, { itens: fila }), fila);
+  });
+
+  it('lerFila devolve null para arquivo ausente ou inválido', () => {
+    assert.equal(lerFila('/caminho/que/nao/existe.json'), null);
   });
 });

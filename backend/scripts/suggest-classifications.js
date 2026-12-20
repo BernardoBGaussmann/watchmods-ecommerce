@@ -3,8 +3,12 @@
 // a fila gerada é revisada por uma pessoa no admin antes de salvar.
 //
 // Uso: node --env-file=.env scripts/suggest-classifications.js [--out fila.json] [--report revisao.md]
+//
+// --out regera a fila, mas preserva por id o que já foi revisado no JSON anterior
+// (reviewed, reviewedAt, reviewedBy, functionsAprovadas, nota). A fila revisada é
+// a auditoria do processo: não a sobrescreva com uma versão não revisada.
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { query, close } from '../db/pool.js';
 import { FUNCTION_OPTIONS, STYLE_OPTIONS } from '../../shared/catalog.js';
@@ -39,6 +43,33 @@ export const AMOSTRA_PADRAO = 10;
 export const AMOSTRA_POR_REGRA = { data: 20 };
 
 const rotulo = (opcoes, id) => opcoes.find((o) => o.id === id)?.label ?? id;
+
+// Campos de decisão humana: ao regerar a fila, eles vêm do JSON anterior.
+// `reviewed: true` + `functionsAprovadas: []` significa "revisado, sem função".
+export const CAMPOS_REVISAO = ['reviewed', 'reviewedAt', 'reviewedBy', 'functionsAprovadas', 'nota'];
+
+/** Lê a fila anterior; arquivo ausente ou inválido vira null (primeira geração). */
+export function lerFila(caminho) {
+  try {
+    return JSON.parse(readFileSync(caminho, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/** Mescla a revisão já feita por id: regerar nunca desmarca um relógio revisado. */
+export function preservarRevisao(itens, anterior) {
+  const revisados = new Map(
+    (anterior?.itens ?? []).filter((i) => i?.id && i.reviewed === true).map((i) => [i.id, i])
+  );
+  return itens.map((item) => {
+    const revisado = revisados.get(item.id);
+    if (!revisado) return item;
+    const campos = {};
+    for (const campo of CAMPOS_REVISAO) if (campo in revisado) campos[campo] = revisado[campo];
+    return { ...item, ...campos, reviewed: true };
+  });
+}
 
 export function sugerir(texto) {
   const funcoes = REGRAS_FUNCAO.filter(([, re, negar]) => !!linhaQueCasou(texto, re, negar)).map(([id]) => id);
@@ -186,7 +217,7 @@ async function run() {
 
   console.log(`Relógios ativos: ${itens.length}`);
   console.log(`Com sugestão de função: ${comSugestaoFuncao}`);
-  console.log(`Já classificados em função (revisados): ${comAlgumaFuncao}/${itens.length} | pendentes: ${itens.length - comAlgumaFuncao}`);
+  console.log(`Com função já gravada no banco: ${comAlgumaFuncao}/${itens.length} | sem função no banco: ${itens.length - comAlgumaFuncao}`);
   console.log('Sugestões por função:', Object.fromEntries(Object.entries(resumoFuncao).map(([id, n]) => [rotulo(FUNCTION_OPTIONS, id), n])));
   console.log('Sugestões por estilo:', Object.fromEntries(Object.entries(resumoEstilo).map(([id, n]) => [rotulo(STYLE_OPTIONS, id), n])));
 
@@ -197,18 +228,23 @@ async function run() {
 
   const destino = arg('--out');
   if (destino) {
+    // Escolha mais simples: mescla por id no próprio arquivo. Regerar mantém
+    // reviewed:true e a decisão humana (functionsAprovadas) de cada relógio.
+    const anterior = lerFila(destino);
+    const fila = preservarRevisao(itens, anterior);
+    const preservados = fila.filter((i) => i.reviewed === true).length;
     writeFileSync(destino, JSON.stringify({
       geradoEm,
-      reviewed: false,
+      reviewed: fila.length > 0 && fila.every((i) => i.reviewed === true),
       regras: {
         funcao: REGRAS_FUNCAO.map(([id]) => id),
         estilo: REGRAS_ESTILO.map(([id]) => id)
       },
       resumoFuncao,
       resumoEstilo,
-      itens
+      itens: fila
     }, null, 2));
-    console.log(`Fila completa salva em ${destino}`);
+    console.log(`Fila completa salva em ${destino} (${preservados} revisões preservadas)`);
   }
 
   const relatorio = arg('--report');
