@@ -3,19 +3,29 @@
  * Cabeçalho horizontal: logo à esquerda, navegação e ações à direita
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import HeaderSearch from './HeaderSearch';
 
 /**
  * Header - Cabeçalho fixo horizontal com toggle de tema
  * @param {Object} props - Props do componente
  * @param {number} props.cartCount - Quantidade total de itens no carrinho
- * @returns {JSX.Element} Header com logo esquerda, nav centro, ações direita
+ * @returns {JSX.Element} Header com logo e links à esquerda, busca e ações à direita
  */
 function Header({ cartCount = 0 }) {
   const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const searchButtonRef = useRef(null);
+  const wasSearchOpen = useRef(false);
+
+  // Ao fechar a busca expandida, o foco volta para a lupa.
+  useEffect(() => {
+    if (wasSearchOpen.current && !isMobileSearchOpen) searchButtonRef.current?.focus();
+    wasSearchOpen.current = isMobileSearchOpen;
+  }, [isMobileSearchOpen]);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
     return savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -42,31 +52,60 @@ function Header({ cartCount = 0 }) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-bg/95 backdrop-blur-sm border-b border-border">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Navegação principal">
-        {/* Container horizontal: logo esquerda, nav centro, ações direita */}
-        <div className="flex items-center justify-between h-16 w-full">
-          
-          {/* Logo - Esquerda */}
-          <Link 
-            to="/" 
-            className="text-2xl font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0"
-            aria-label="WatchModsBR - Página inicial"
-          >
-            WATCHMODSBR
-          </Link>
+        {/* Container horizontal: logo e links à esquerda, ações à direita */}
+        <div className="flex items-center justify-between h-16 w-full gap-4">
 
-          {/* Navegação - Centro (Desktop) */}
-          <div className="hidden md:flex md:items-center md:gap-6 flex-1 justify-center">
-            <Link to="/" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
-            <Link to="/relogios" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
-            <Link to="/contato" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Contato</Link>
+          {/* Grupo esquerdo: logo seguido dos links, sem espaço flexível */}
+          <div className={`min-w-0 items-center gap-6 md:gap-8 ${isMobileSearchOpen ? 'hidden lg:flex' : 'flex'}`}>
+            <Link
+              to="/"
+              className="text-2xl font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0"
+              aria-label="WatchModsBR - Página inicial"
+            >
+              WATCHMODSBR
+            </Link>
+
+            {/* Navegação (Desktop) */}
+            <div className="hidden md:flex md:items-center md:gap-6">
+              <Link to="/" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
+              <Link to="/relogios" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
+              <Link to="/contato" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Contato</Link>
+            </div>
           </div>
 
-          {/* Ações - Direita (Desktop) */}
-          <div className="hidden md:flex md:items-center md:gap-4 shrink-0">
+          {/* Busca expandida (abaixo de lg) */}
+          {isMobileSearchOpen && (
+            <div id="busca-mobile" className="flex lg:hidden flex-1 min-w-0 items-center gap-2">
+              <HeaderSearch variant="mobile" onClose={() => setIsMobileSearchOpen(false)} />
+            </div>
+          )}
+
+          {/* Ações - Direita */}
+          <div className="flex items-center gap-1 md:gap-3 lg:gap-4 shrink-0">
+            {/* Lupa: abre a busca expandida abaixo de lg */}
+            <button
+              ref={searchButtonRef}
+              type="button"
+              onClick={() => { setIsMobileSearchOpen((open) => !open); closeMobileMenu(); }}
+              className={`lg:hidden ${isMobileSearchOpen ? 'hidden' : 'inline-flex'} p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]`}
+              aria-label="Abrir busca"
+              aria-expanded={isMobileSearchOpen}
+              aria-controls="busca-mobile"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+            </button>
+
+            {/* Busca compacta (desktop, lg+) */}
+            <div className="hidden lg:block">
+              <HeaderSearch />
+            </div>
+
             {/* Toggle Tema - Sol/Lua */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand transition-colors cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
+              className="hidden md:inline-flex p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand transition-colors cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
               aria-label={isDarkMode ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
               title={isDarkMode ? 'Modo claro' : 'Modo escuro'}
             >
@@ -85,16 +124,16 @@ function Header({ cartCount = 0 }) {
             
             {/* Conta: visitante entra, cliente vê nome e sai */}
             {user ? (
-              <>
-                <Link to="/minha-conta" className="max-w-32 truncate text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" title="Minha conta">{nome}</Link>
+              <div className="hidden md:flex items-center gap-3">
+                <Link to="/minha-conta" className="max-w-20 lg:max-w-32 truncate text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" title="Minha conta">{nome}</Link>
                 <button onClick={() => signOut()} className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Sair</button>
-              </>
+              </div>
             ) : (
-              <Link to="/entrar" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors">Entrar</Link>
+              <Link to="/entrar" className="hidden md:inline text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors">Entrar</Link>
             )}
-            
+
             {/* Carrinho - SVG com tamanho fixo */}
-            <Link to="/carrinho" className="relative text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors p-2 rounded-[var(--radius-lg)] hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
+            <Link to="/carrinho" className="hidden md:flex relative text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors p-2 rounded-[var(--radius-lg)] hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
               <svg className="w-6 h-6 shrink-0" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H5a2 2 0 00-2 2v7a2 2 0 002 2h2m4 0h10a2 2 0 002-2v-7a2 2 0 00-2-2H9a2 2 0 00-2 2v7a2 2 0 002 2h2m7-7a2 2 0 114 0 2 2 0 01-4 0z" />
               </svg>
@@ -104,12 +143,12 @@ function Header({ cartCount = 0 }) {
                 </span>
               )}
             </Link>
-          </div>
 
-          {/* Mobile Hamburger */}
-          <button className="md:hidden p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]" onClick={toggleMobileMenu} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}>
-            {isMobileMenuOpen ? <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg> : <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>}
-          </button>
+            {/* Hamburger (mobile) */}
+            <button className={`md:hidden ${isMobileSearchOpen ? 'hidden' : ''} p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]`} onClick={toggleMobileMenu} aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}>
+              {isMobileMenuOpen ? <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg> : <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Menu */}

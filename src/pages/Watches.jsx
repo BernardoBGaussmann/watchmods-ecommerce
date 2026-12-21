@@ -113,46 +113,33 @@ function Watches() {
           </aside>
 
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-              <div className="flex-1">
-                <label htmlFor="busca-catalogo" className="sr-only">Buscar modelo ou referência</label>
-                <input
-                  id="busca-catalogo"
-                  type="search"
-                  value={state.q}
-                  onChange={(event) => update({ q: event.target.value }, { replace: true })}
-                  placeholder="Buscar modelo ou referência"
-                  className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg placeholder:text-muted focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
-                />
-              </div>
-              <div className="flex items-center gap-3">
-                <label htmlFor="ordem-catalogo" className="sr-only">Ordenar por</label>
-                <select
-                  id="ordem-catalogo"
-                  value={state.sort}
-                  onChange={(event) => update({ sort: event.target.value })}
-                  className="px-3 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg cursor-pointer focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
-                >
-                  {SORT_OPTIONS.map((option) => (
-                    <option key={option.id} value={option.id}>{option.label}</option>
-                  ))}
-                </select>
-                <button
-                  ref={filterButtonRef}
-                  type="button"
-                  onClick={() => setDrawerOpen(true)}
-                  aria-expanded={drawerOpen}
-                  aria-controls="filtros-gaveta"
-                  className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg font-medium hover:border-gold transition-colors cursor-pointer"
-                >
-                  Filtros
-                  {activeCount > 0 && (
-                    <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold text-[var(--color-gold-foreground)] text-xs font-semibold inline-flex items-center justify-center">
-                      {activeCount}
-                    </span>
-                  )}
-                </button>
-              </div>
+            <div className="flex items-center gap-3 mb-6 justify-end">
+              <label htmlFor="ordem-catalogo" className="sr-only">Ordenar por</label>
+              <select
+                id="ordem-catalogo"
+                value={state.sort}
+                onChange={(event) => update({ sort: event.target.value })}
+                className="px-3 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg cursor-pointer focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+              <button
+                ref={filterButtonRef}
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-expanded={drawerOpen}
+                aria-controls="filtros-gaveta"
+                className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg font-medium hover:border-gold transition-colors cursor-pointer"
+              >
+                Filtros
+                {activeCount > 0 && (
+                  <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold text-[var(--color-gold-foreground)] text-xs font-semibold inline-flex items-center justify-center">
+                    {activeCount}
+                  </span>
+                )}
+              </button>
             </div>
 
             <p aria-live="polite" className="text-sm text-muted mb-5">
