@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   parseCatalogParams, serializeCatalogParams, canonicalValues,
   filterWatches, countOptions, sortWatches, optionMatches,
-  activeFilterCount, hasAnyFilter, matchesSearch, brandOptions
+  activeFilterCount, hasAnyFilter, matchesSearch, brandOptions,
+  visibleFilterOptions, collapseButtonLabel
 } from './catalogFilters';
 
 const watch = (over = {}) => ({
@@ -148,6 +149,52 @@ describe('ordenação', () => {
     expect(sortWatches(catalog, 'novidades').map((w) => w.id)).toEqual(['a', 'c', 'b']);
     expect(sortWatches(catalog, 'az').map((w) => w.id)).toEqual(['c', 'a', 'b']);
     expect(sortWatches(catalog, 'destaque').map((w) => w.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('colapso dos grupos', () => {
+  const opcoes = (ids) => ids.map((id) => ({ id, label: id.toUpperCase() }));
+  const ids = (list) => list.map((o) => o.id);
+
+  it('não colapsa grupos com 5 ou menos opções', () => {
+    const lista = opcoes(['a', 'b', 'c', 'd', 'e']);
+    expect(visibleFilterOptions(lista, { counts: { a: 1 } })).toEqual(lista);
+  });
+
+  it('recolhido mostra até 4 opções com resultado, na ordem canônica', () => {
+    const lista = opcoes(['a', 'b', 'c', 'd', 'e', 'f']);
+    const counts = { a: 0, b: 2, c: 0, d: 1, e: 3, f: 1 };
+    expect(ids(visibleFilterOptions(lista, { counts }))).toEqual(['b', 'd', 'e', 'f']);
+  });
+
+  it('opção ativa fora das 4 continua visível (pode dar 5 itens)', () => {
+    const lista = opcoes(['a', 'b', 'c', 'd', 'e', 'f']);
+    const counts = { a: 1, b: 1, c: 1, d: 1, e: 0, f: 0 };
+    expect(ids(visibleFilterOptions(lista, { counts, selected: ['f'] }))).toEqual(['a', 'b', 'c', 'd', 'f']);
+  });
+
+  it('opção ativa dentro das 4 não duplica nem estoura o limite', () => {
+    const lista = opcoes(['a', 'b', 'c', 'd', 'e', 'f']);
+    const counts = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 };
+    expect(ids(visibleFilterOptions(lista, { counts, selected: ['b'] }))).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('não preenche posição com opção de 0 resultado', () => {
+    const lista = opcoes(['a', 'b', 'c', 'd', 'e', 'f']);
+    const counts = { a: 1, b: 0, c: 0, d: 0, e: 0, f: 0 };
+    expect(ids(visibleFilterOptions(lista, { counts }))).toEqual(['a']);
+  });
+
+  it('expandido mostra todas, inclusive as de 0 resultado', () => {
+    const lista = opcoes(['a', 'b', 'c', 'd', 'e', 'f']);
+    const counts = { a: 1, b: 0, c: 0, d: 0, e: 0, f: 0 };
+    expect(visibleFilterOptions(lista, { counts, expanded: true })).toEqual(lista);
+  });
+
+  it('nome acessível do botão informa grupo e quantidade', () => {
+    expect(collapseButtonLabel({ legend: 'Marca', hidden: 10, expanded: false })).toBe('Ver mais, 10 opções ocultas em Marca');
+    expect(collapseButtonLabel({ legend: 'Marca', hidden: 1, expanded: false })).toBe('Ver mais, 1 opção oculta em Marca');
+    expect(collapseButtonLabel({ legend: 'Marca', hidden: 0, expanded: true })).toBe('Ver menos, recolher Marca');
   });
 });
 

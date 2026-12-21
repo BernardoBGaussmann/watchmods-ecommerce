@@ -107,7 +107,9 @@ function Watches() {
 
         <div className="grid lg:grid-cols-[240px_1fr] gap-10">
           <aside className="hidden lg:block" aria-label="Filtros do catálogo">
-            <div className="sticky top-24">{filtros('lateral')}</div>
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overflow-x-hidden pr-2">
+              {filtros('lateral')}
+            </div>
           </aside>
 
           <div>
