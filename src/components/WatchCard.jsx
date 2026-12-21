@@ -88,7 +88,7 @@ function WatchCard({ watch }) {
         </p>
 
         {/* Preço formatado BRL + botão Ver Detalhes, sempre no rodapé do card */}
-        <div className="mt-auto pt-2 border-t border-border flex items-center justify-between">
+        <div className="mt-auto pt-2 border-t border-border flex flex-col items-start gap-0.5 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
           <span className="text-base xl:text-lg lg:whitespace-nowrap font-bold text-fg">
             {formatPrice(watch.price)}
           </span>
