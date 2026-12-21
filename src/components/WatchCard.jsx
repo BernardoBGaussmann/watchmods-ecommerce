@@ -72,7 +72,7 @@ function WatchCard({ watch }) {
       </div>
 
       {/* Informações do relógio */}
-      <div className="flex flex-1 flex-col p-4 space-y-2">
+      <div className="flex flex-1 flex-col p-4 lg:p-3 xl:p-4 space-y-2">
         {/* Marca: linha reservada mesmo quando vazia para manter a altura do card */}
         <p className="min-h-4 truncate text-xs font-bold uppercase tracking-wider text-muted">{watch.brand?.name ?? ''}</p>
         {/* Nome */}
@@ -89,10 +89,10 @@ function WatchCard({ watch }) {
 
         {/* Preço formatado BRL + botão Ver Detalhes, sempre no rodapé do card */}
         <div className="mt-auto pt-2 border-t border-border flex items-center justify-between">
-          <span className="text-lg font-bold text-fg">
+          <span className="text-base xl:text-lg font-bold text-fg">
             {formatPrice(watch.price)}
           </span>
-          <span className="px-3 py-1.5 text-sm font-medium text-primary hover:text-primary transition-colors">
+          <span className="px-2 py-1.5 text-sm font-medium text-primary hover:text-primary transition-colors">
             Ver Detalhes
           </span>
         </div>
