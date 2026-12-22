@@ -48,19 +48,27 @@ export function visibleFilterOptions(options, { selected = [], counts = {}, expa
   return options.filter((o) => escolhidos.has(o.id));
 }
 
-// Nome curto do grupo no botão de colapso (plural natural, exceto Estilo).
+// Nome do grupo no plural para o botão de colapso.
 const COLLAPSE_GROUP_NAMES = {
   Marca: 'marcas',
   Movimento: 'movimentos',
   'Tamanho da caixa': 'tamanhos',
   'Preço': 'preços',
-  Estilo: 'estilo',
+  Estilo: 'estilos',
   'Função': 'funções'
+};
+
+// Plural aproximado para grupos fora do mapa (todos os atuais estão mapeados).
+const pluralize = (nome) => {
+  if (nome.endsWith('s')) return nome;
+  if (/[rz]$/.test(nome)) return `${nome}es`;
+  if (nome.endsWith('m')) return `${nome.slice(0, -1)}ns`;
+  return `${nome}s`;
 };
 
 /** Nome acessível do botão de colapso: "Ver mais marcas" / "Ver menos marcas". */
 export function collapseButtonLabel({ legend, expanded }) {
-  const grupo = COLLAPSE_GROUP_NAMES[legend] ?? legend.toLowerCase();
+  const grupo = COLLAPSE_GROUP_NAMES[legend] ?? pluralize(legend.toLowerCase());
   return expanded ? `Ver menos ${grupo}` : `Ver mais ${grupo}`;
 }
 

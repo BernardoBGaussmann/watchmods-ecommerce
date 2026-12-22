@@ -55,9 +55,19 @@ export default function FilterGroup({ legend, options, selected, counts, onToggl
             aria-expanded={expanded}
             aria-controls={listId}
             onClick={() => setExpanded((value) => !value)}
-            className="mt-1 text-sm font-medium text-gold-on-light dark:text-gold underline-offset-4 hover:underline cursor-pointer"
+            className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-gold-on-light dark:text-gold underline-offset-4 hover:underline cursor-pointer"
           >
             {collapseButtonLabel({ legend, hidden, expanded })}
+            <svg
+              className={`h-3.5 w-3.5 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
           </button>
         </div>
       )}

@@ -22,6 +22,7 @@ describe('FilterGroup', () => {
     expect(html).toContain('aria-controls="lateral-marca-lista"');
     expect(html).toContain('id="lateral-marca-lista"');
     expect(html).toContain('Ver mais marcas');
+    expect(html).toContain('d="m6 9 6 6 6-6"');
     expect((html.match(/type="checkbox"/g) ?? []).length).toBe(4);
   });
 
