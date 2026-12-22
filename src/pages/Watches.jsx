@@ -84,7 +84,7 @@ function Watches() {
     );
   }
 
-  const filtros = (instanceId) => (
+  const filtros = (instanceId, inDrawer = false) => (
     <CatalogFilters
       instanceId={instanceId}
       watches={watches}
@@ -92,13 +92,18 @@ function Watches() {
       counts={counts}
       onChange={(patch) => update(patch, { replace: true })}
       onClear={clear}
+      inDrawer={inDrawer}
     />
   );
+
+  const resultsLabel = `${results.length} ${results.length === 1 ? 'relógio' : 'relógios'}${
+    activeCount > 0 ? ` · ${activeCount} ${activeCount === 1 ? 'filtro ativo' : 'filtros ativos'}` : ''
+  }`;
 
   return (
     <section className="py-16 px-6 bg-bg min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-10">
+        <header className="mb-6">
           <h1 className="text-4xl font-bold text-center text-fg mb-4">Todos os Relógios</h1>
           <p className="text-center text-muted max-w-2xl mx-auto">
             Explore nossa coleção completa de relógios mecânicos customizados sob medida.
@@ -112,26 +117,20 @@ function Watches() {
             </div>
           </aside>
 
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-              <div className="flex-1">
-                <label htmlFor="busca-catalogo" className="sr-only">Buscar modelo ou referência</label>
-                <input
-                  id="busca-catalogo"
-                  type="search"
-                  value={state.q}
-                  onChange={(event) => update({ q: event.target.value }, { replace: true })}
-                  placeholder="Buscar modelo ou referência"
-                  className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg placeholder:text-muted focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
-                />
-              </div>
-              <div className="flex items-center gap-3">
+          <div className="min-w-0">
+            <div className="mb-5 flex items-center justify-between gap-2 sm:gap-3">
+              {/* Trunca só quando o sufixo de filtros ativos não cabe; o selo do botão Filtros mostra o total. */}
+              <p aria-live="polite" title={resultsLabel} className="mb-0 min-w-0 truncate text-sm text-muted">
+                {resultsLabel}
+              </p>
+
+              <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                 <label htmlFor="ordem-catalogo" className="sr-only">Ordenar por</label>
                 <select
                   id="ordem-catalogo"
                   value={state.sort}
                   onChange={(event) => update({ sort: event.target.value })}
-                  className="px-3 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg cursor-pointer focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
+                  className="rounded-[var(--radius-md)] border border-border bg-card px-2 py-2 text-sm text-fg transition-colors cursor-pointer focus:border-transparent focus:ring-2 focus:ring-gold sm:px-3 sm:py-2.5 sm:text-base"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.id} value={option.id}>{option.label}</option>
@@ -143,7 +142,7 @@ function Watches() {
                   onClick={() => setDrawerOpen(true)}
                   aria-expanded={drawerOpen}
                   aria-controls="filtros-gaveta"
-                  className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg font-medium hover:border-gold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2 text-sm font-medium text-fg transition-colors cursor-pointer hover:border-gold lg:hidden sm:px-4 sm:py-2.5 sm:text-base"
                 >
                   Filtros
                   {activeCount > 0 && (
@@ -154,11 +153,6 @@ function Watches() {
                 </button>
               </div>
             </div>
-
-            <p aria-live="polite" className="text-sm text-muted mb-5">
-              {results.length} {results.length === 1 ? 'relógio' : 'relógios'}
-              {activeCount > 0 && ` · ${activeCount} ${activeCount === 1 ? 'filtro ativo' : 'filtros ativos'}`}
-            </p>
 
             {results.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-6">
@@ -191,7 +185,7 @@ function Watches() {
           triggerRef={filterButtonRef}
           resultCount={results.length}
         >
-          {filtros('gaveta')}
+          {filtros('gaveta', true)}
         </FilterDrawer>
       </div>
     </section>

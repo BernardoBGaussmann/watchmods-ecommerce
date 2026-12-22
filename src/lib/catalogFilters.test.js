@@ -191,10 +191,16 @@ describe('colapso dos grupos', () => {
     expect(visibleFilterOptions(lista, { counts, expanded: true })).toEqual(lista);
   });
 
-  it('nome acessível do botão informa grupo e quantidade', () => {
-    expect(collapseButtonLabel({ legend: 'Marca', hidden: 10, expanded: false })).toBe('Ver mais, 10 opções ocultas em Marca');
-    expect(collapseButtonLabel({ legend: 'Marca', hidden: 1, expanded: false })).toBe('Ver mais, 1 opção oculta em Marca');
-    expect(collapseButtonLabel({ legend: 'Marca', hidden: 0, expanded: true })).toBe('Ver menos, recolher Marca');
+  it('nome acessível do botão usa o nome curto do grupo', () => {
+    expect(collapseButtonLabel({ legend: 'Marca', hidden: 10, expanded: false })).toBe('Ver mais marcas');
+    expect(collapseButtonLabel({ legend: 'Marca', hidden: 1, expanded: false })).toBe('Ver mais marcas');
+    expect(collapseButtonLabel({ legend: 'Marca', hidden: 0, expanded: true })).toBe('Ver menos marcas');
+    expect(collapseButtonLabel({ legend: 'Estilo', expanded: false })).toBe('Ver mais estilos');
+    expect(collapseButtonLabel({ legend: 'Estilo', expanded: true })).toBe('Ver menos estilos');
+    expect(collapseButtonLabel({ legend: 'Função', expanded: false })).toBe('Ver mais funções');
+    expect(collapseButtonLabel({ legend: 'Movimento', expanded: false })).toBe('Ver mais movimentos');
+    expect(collapseButtonLabel({ legend: 'Preço', expanded: false })).toBe('Ver mais preços');
+    expect(collapseButtonLabel({ legend: 'Tamanho da caixa', expanded: false })).toBe('Ver mais tamanhos');
   });
 });
 

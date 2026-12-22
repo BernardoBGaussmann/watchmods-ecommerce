@@ -21,7 +21,8 @@ describe('FilterGroup', () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('aria-controls="lateral-marca-lista"');
     expect(html).toContain('id="lateral-marca-lista"');
-    expect(html).toContain('Ver mais, 2 opções ocultas em Marca');
+    expect(html).toContain('Ver mais marcas');
+    expect(html).toContain('d="m6 9 6 6 6-6"');
     expect((html.match(/type="checkbox"/g) ?? []).length).toBe(4);
   });
 
@@ -30,7 +31,7 @@ describe('FilterGroup', () => {
     expect((html.match(/type="checkbox"/g) ?? []).length).toBe(5);
     expect(html).toContain('id="lateral-marca-f"');
     expect(html).not.toContain('id="lateral-marca-c"');
-    expect(html).toContain('Ver mais, 1 opção oculta em Marca');
+    expect(html).toContain('Ver mais marcas');
   });
 
   it('só mostra o gradiente decorativo quando há opções ocultas', () => {
