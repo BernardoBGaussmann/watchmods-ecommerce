@@ -96,10 +96,14 @@ function Watches() {
     />
   );
 
+  const resultsLabel = `${results.length} ${results.length === 1 ? 'relógio' : 'relógios'}${
+    activeCount > 0 ? ` · ${activeCount} ${activeCount === 1 ? 'filtro ativo' : 'filtros ativos'}` : ''
+  }`;
+
   return (
     <section className="py-16 px-6 bg-bg min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-10">
+        <header className="mb-6">
           <h1 className="text-4xl font-bold text-center text-fg mb-4">Todos os Relógios</h1>
           <p className="text-center text-muted max-w-2xl mx-auto">
             Explore nossa coleção completa de relógios mecânicos customizados sob medida.
@@ -113,40 +117,42 @@ function Watches() {
             </div>
           </aside>
 
-          <div>
-            <div className="flex items-center gap-3 mb-6 justify-end">
-              <label htmlFor="ordem-catalogo" className="sr-only">Ordenar por</label>
-              <select
-                id="ordem-catalogo"
-                value={state.sort}
-                onChange={(event) => update({ sort: event.target.value })}
-                className="px-3 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg cursor-pointer focus:ring-2 focus:ring-gold focus:border-transparent transition-colors"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.id} value={option.id}>{option.label}</option>
-                ))}
-              </select>
-              <button
-                ref={filterButtonRef}
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-expanded={drawerOpen}
-                aria-controls="filtros-gaveta"
-                className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] border border-border bg-card text-fg font-medium hover:border-gold transition-colors cursor-pointer"
-              >
-                Filtros
-                {activeCount > 0 && (
-                  <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold text-[var(--color-gold-foreground)] text-xs font-semibold inline-flex items-center justify-center">
-                    {activeCount}
-                  </span>
-                )}
-              </button>
-            </div>
+          <div className="min-w-0">
+            <div className="mb-5 flex items-center justify-between gap-2 sm:gap-3">
+              {/* Trunca só quando o sufixo de filtros ativos não cabe; o selo do botão Filtros mostra o total. */}
+              <p aria-live="polite" title={resultsLabel} className="mb-0 min-w-0 truncate text-sm text-muted">
+                {resultsLabel}
+              </p>
 
-            <p aria-live="polite" className="text-sm text-muted mb-5">
-              {results.length} {results.length === 1 ? 'relógio' : 'relógios'}
-              {activeCount > 0 && ` · ${activeCount} ${activeCount === 1 ? 'filtro ativo' : 'filtros ativos'}`}
-            </p>
+              <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                <label htmlFor="ordem-catalogo" className="sr-only">Ordenar por</label>
+                <select
+                  id="ordem-catalogo"
+                  value={state.sort}
+                  onChange={(event) => update({ sort: event.target.value })}
+                  className="rounded-[var(--radius-md)] border border-border bg-card px-2 py-2 text-sm text-fg transition-colors cursor-pointer focus:border-transparent focus:ring-2 focus:ring-gold sm:px-3 sm:py-2.5 sm:text-base"
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.id} value={option.id}>{option.label}</option>
+                  ))}
+                </select>
+                <button
+                  ref={filterButtonRef}
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-expanded={drawerOpen}
+                  aria-controls="filtros-gaveta"
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2 text-sm font-medium text-fg transition-colors cursor-pointer hover:border-gold lg:hidden sm:px-4 sm:py-2.5 sm:text-base"
+                >
+                  Filtros
+                  {activeCount > 0 && (
+                    <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold text-[var(--color-gold-foreground)] text-xs font-semibold inline-flex items-center justify-center">
+                      {activeCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
 
             {results.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-6">
