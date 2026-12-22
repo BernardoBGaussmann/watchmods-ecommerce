@@ -84,7 +84,7 @@ function Watches() {
     );
   }
 
-  const filtros = (instanceId) => (
+  const filtros = (instanceId, inDrawer = false) => (
     <CatalogFilters
       instanceId={instanceId}
       watches={watches}
@@ -92,6 +92,7 @@ function Watches() {
       counts={counts}
       onChange={(patch) => update(patch, { replace: true })}
       onClear={clear}
+      inDrawer={inDrawer}
     />
   );
 
@@ -178,7 +179,7 @@ function Watches() {
           triggerRef={filterButtonRef}
           resultCount={results.length}
         >
-          {filtros('gaveta')}
+          {filtros('gaveta', true)}
         </FilterDrawer>
       </div>
     </section>
