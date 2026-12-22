@@ -19,7 +19,7 @@ export default function FilterGroup({ legend, options, selected, counts, onToggl
   // mx-0 (em vez de m-0) mantém as margens de bloco livres para o space-y do container.
   return (
     <fieldset className="border-0 p-0 mx-0">
-      <legend className="mt-3 text-[15px] font-semibold text-fg mb-3">{legend}</legend>
+      <legend className="text-[15px] font-semibold text-fg mb-3">{legend}</legend>
       <ul id={listId} className="space-y-1.5">
         {visible.map((option) => {
           const checked = selected.includes(option.id);

@@ -37,7 +37,7 @@ export default function CatalogFilters({ instanceId = 'catalogo', watches, state
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {!inDrawer && (
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-fg">Filtros</h2>
