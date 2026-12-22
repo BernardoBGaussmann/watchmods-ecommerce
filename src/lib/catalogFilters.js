@@ -48,10 +48,20 @@ export function visibleFilterOptions(options, { selected = [], counts = {}, expa
   return options.filter((o) => escolhidos.has(o.id));
 }
 
-/** Nome acessível do botão de colapso, com grupo e quantidade oculta. */
-export function collapseButtonLabel({ legend, hidden, expanded }) {
-  if (expanded) return `Ver menos, recolher ${legend}`;
-  return `Ver mais, ${hidden} ${hidden === 1 ? 'opção oculta' : 'opções ocultas'} em ${legend}`;
+// Nome curto do grupo no botão de colapso (plural natural, exceto Estilo).
+const COLLAPSE_GROUP_NAMES = {
+  Marca: 'marcas',
+  Movimento: 'movimentos',
+  'Tamanho da caixa': 'tamanhos',
+  'Preço': 'preços',
+  Estilo: 'estilo',
+  'Função': 'funções'
+};
+
+/** Nome acessível do botão de colapso: "Ver mais marcas" / "Ver menos marcas". */
+export function collapseButtonLabel({ legend, expanded }) {
+  const grupo = COLLAPSE_GROUP_NAMES[legend] ?? legend.toLowerCase();
+  return expanded ? `Ver menos ${grupo}` : `Ver mais ${grupo}`;
 }
 
 const splitValues = (raw) => (raw ? [...new Set(raw.split(',').map((v) => v.trim()).filter(Boolean))] : []);
