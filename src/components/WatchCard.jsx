@@ -18,11 +18,12 @@ function WatchCard({ watch }) {
   const inStock = watch.stock && watch.stock > 0;
   const [fotoFalhou, setFotoFalhou] = useState(false);
   const [segundaFalhou, setSegundaFalhou] = useState(false);
+  const [segundaCarregou, setSegundaCarregou] = useState(false);
   const foto = watch.imageUrl ?? watch.images?.[0] ?? null;
-  // Segunda foto no hover: a primeira precisa sumir, senão imagens com fundo
-  // transparente deixam as duas visíveis ao mesmo tempo.
+  // Segunda foto no hover: só troca quando a segunda URL é válida e já carregou.
   const segundaFoto = typeof watch.images?.[1] === 'string' ? watch.images[1].trim() : '';
-  const temSegundaFoto = segundaFoto.length > 0 && !segundaFalhou;
+  const segundaValida = /^https?:\/\//i.test(segundaFoto);
+  const temSegundaFoto = segundaValida && !segundaFalhou && segundaCarregou;
   const grayscale = inStock ? '' : ' grayscale';
 
   return (
@@ -45,13 +46,13 @@ function WatchCard({ watch }) {
             </svg>
           </div>
         )}
-        {temSegundaFoto && (
+        {segundaValida && !segundaFalhou && (
           <img
             src={segundaFoto}
             alt=""
             aria-hidden="true"
-            className={`absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 group-hover:opacity-100${grayscale}`}
-            loading="lazy"
+            className={`absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 ${temSegundaFoto ? 'group-hover:opacity-100' : ''}${grayscale}`}
+            onLoad={() => setSegundaCarregou(true)}
             onError={() => setSegundaFalhou(true)}
           />
         )}
