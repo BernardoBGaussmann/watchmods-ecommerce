@@ -56,26 +56,28 @@ function Header({ cartCount = 0 }) {
         <div className="flex items-center justify-between h-16 w-full gap-4">
 
           {/* Grupo esquerdo: logo seguido dos links, sem espaço flexível */}
-          <div className={`min-w-0 items-center gap-6 md:gap-8 ${isMobileSearchOpen ? 'hidden lg:flex' : 'flex'}`}>
+          <div className="flex min-w-0 items-center gap-6 md:gap-8">
             <Link
               to="/"
-              className="text-2xl font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0"
+              className={`${isMobileSearchOpen ? 'text-lg sm:text-2xl' : 'text-2xl'} font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0`}
               aria-label="WatchModsBR - Página inicial"
             >
               WATCHMODSBR
             </Link>
 
             {/* Navegação (Desktop) */}
-            <div className="hidden md:flex md:items-center md:gap-6">
+            <div className={`hidden md:items-center md:gap-6 ${isMobileSearchOpen ? 'lg:flex' : 'md:flex'}`}>
               <Link to="/" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
               <Link to="/relogios" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
+              <Link to="/marcas" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Marcas</Link>
+              <Link to="/sobre" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Sobre</Link>
               <Link to="/contato" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Contato</Link>
             </div>
           </div>
 
           {/* Busca expandida (abaixo de lg) */}
           {isMobileSearchOpen && (
-            <div id="busca-mobile" className="flex lg:hidden flex-1 min-w-0 items-center gap-2">
+            <div id="busca-mobile" className="flex lg:hidden min-w-0 items-center justify-end gap-2">
               <HeaderSearch variant="mobile" onClose={() => setIsMobileSearchOpen(false)} />
             </div>
           )}
@@ -152,16 +154,16 @@ function Header({ cartCount = 0 }) {
         </div>
 
         {/* Mobile Menu */}
-        <div id="mobile-menu" className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`} role="navigation">
+        <div id="mobile-menu" className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-[85vh] opacity-100' : 'max-h-0 opacity-0'}`} role="navigation">
           <div className="py-4 space-y-2 border-t border-border">
             <Link to="/" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Início</Link>
             <Link to="/relogios" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Relógios</Link>
+            <Link to="/marcas" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Marcas</Link>
+            <Link to="/sobre" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Sobre</Link>
+            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>Contato</Link>
             <hr className="my-3 border-border" />
             <Link to="/carrinho" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] flex items-center justify-between" onClick={closeMobileMenu}>
               Carrinho {cartCount > 0 && <span className="bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-[var(--radius-full)] flex items-center justify-center">{cartCount > 9 ? '9+' : cartCount}</span>}
-            </Link>
-            <Link to="/contato" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
-              Contato
             </Link>
             {user ? (
               <>

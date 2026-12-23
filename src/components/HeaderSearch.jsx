@@ -57,8 +57,8 @@ export default function HeaderSearch({ variant = 'desktop', onClose = null }) {
   };
 
   return (
-    <form onSubmit={submit} role="search" className={mobile ? 'flex-1 min-w-0' : ''}>
-      <label htmlFor={inputId} className="sr-only">Buscar modelo ou referência</label>
+    <form onSubmit={submit} role="search" className={mobile ? 'w-full max-w-[9rem] sm:max-w-[14rem] min-w-0' : ''}>
+      <label htmlFor={inputId} className="sr-only">Buscar modelo</label>
       <div className="relative">
         <svg
           className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -73,8 +73,8 @@ export default function HeaderSearch({ variant = 'desktop', onClose = null }) {
           value={term}
           onChange={(event) => setTerm(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Buscar modelo ou referência"
-          className={`${mobile ? 'w-full' : 'w-40 lg:w-52'} rounded-full border border-border bg-card py-1.5 pl-8 pr-7 text-sm text-fg placeholder:text-muted transition-colors focus:border-transparent focus:ring-2 focus:ring-gold [&::-webkit-search-cancel-button]:hidden`}
+          placeholder="Buscar modelo"
+          className={`${mobile ? 'w-full' : 'w-40 lg:w-52'} rounded-full! border border-border bg-card py-2 pl-8 pr-7 text-sm text-fg placeholder:text-muted transition-colors focus:outline-none focus:border-transparent focus:ring-2 focus:ring-gold [&::-webkit-search-cancel-button]:hidden`}
         />
         {(term || mobile) && (
           <button

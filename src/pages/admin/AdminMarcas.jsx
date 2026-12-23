@@ -18,6 +18,7 @@ function Field({ label, children }) {
 /** Formulário de criação/edição de marca, com logo SVG opcional. */
 function BrandFormModal({ brand, onClose, onSaved }) {
   const [nome, setNome] = useState(brand.name ?? '');
+  const [descricao, setDescricao] = useState(brand.description ?? '');
   const [logoSvg, setLogoSvg] = useState(undefined); // undefined = manter; null = remover
   const [preview, setPreview] = useState(brand.logoUrl ?? null);
   const [error, setError] = useState(null);
@@ -49,8 +50,9 @@ function BrandFormModal({ brand, onClose, onSaved }) {
     setSaving(true);
     setError(null);
     try {
-      if (create) await createMarca({ name: nome.trim(), ...(logoSvg ? { logoSvg } : {}) });
-      else await updateMarca(brand.id, { name: nome.trim(), ...(logoSvg !== undefined ? { logoSvg } : {}) });
+      const description = descricao.trim();
+      if (create) await createMarca({ name: nome.trim(), description, ...(logoSvg ? { logoSvg } : {}) });
+      else await updateMarca(brand.id, { name: nome.trim(), description, ...(logoSvg !== undefined ? { logoSvg } : {}) });
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -63,6 +65,16 @@ function BrandFormModal({ brand, onClose, onSaved }) {
     <Modal title={create ? 'Nova marca' : 'Editar marca'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Nome *"><input value={nome} onChange={(e) => setNome(e.target.value)} className={INPUT} required /></Field>
+        <Field label="Texto da marca (aparece em /marcas e na página da marca)">
+          <textarea
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            className={`${INPUT} min-h-32 resize-y`}
+            maxLength={5000}
+            placeholder="Conte a história da marca em um ou mais parágrafos. Separe parágrafos com uma linha em branco."
+          />
+          <span className="mt-1 block text-right text-xs text-muted">{descricao.length}/5000</span>
+        </Field>
         <Field label="Logo (SVG, até 512KB)">
           <input type="file" accept=".svg" onChange={aoEscolherLogo} className={INPUT} />
         </Field>

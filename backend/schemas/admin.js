@@ -446,19 +446,20 @@ export const auditListaSchema = {
 
 const marcaNome = { type: 'string', minLength: 2, maxLength: 80 };
 const logoSvg = { type: ['string', 'null'], maxLength: 700000 };
+const marcaDescricao = { type: 'string', maxLength: 5000 };
 
 export const marcaCreateSchema = {
   type: 'object',
   required: ['name'],
   additionalProperties: false,
-  properties: { name: marcaNome, logoSvg }
+  properties: { name: marcaNome, logoSvg, description: marcaDescricao }
 };
 
 export const marcaUpdateSchema = {
   type: 'object',
   minProperties: 1,
   additionalProperties: false,
-  properties: { name: marcaNome, logoSvg }
+  properties: { name: marcaNome, logoSvg, description: { ...marcaDescricao, type: ['string', 'null'] } }
 };
 
 export const marcaParamsSchema = {
@@ -476,6 +477,7 @@ const marcaSchema = {
     name: { type: 'string' },
     slug: { type: 'string' },
     logoUrl: { type: ['string', 'null'] },
+    description: { type: ['string', 'null'] },
     watchCount: { type: 'integer' }
   }
 };

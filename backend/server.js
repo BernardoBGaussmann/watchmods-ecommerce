@@ -8,6 +8,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { env } from './config/env.js';
 import { relogiosRoutes } from './routes/relogios.js';
+import { marcasRoutes } from './routes/marcas.js';
 import { pedidosRoutes } from './routes/pedidos.js';
 import { adminRoutes } from './routes/admin.js';
 
@@ -73,6 +74,7 @@ export function buildApp(opts = {}) {
 
   // Prefixo /api em tudo: evita colisão com as rotas da SPA (/relogios, /pedido/:id...)
   app.register(relogiosRoutes, { prefix: '/api' });
+  app.register(marcasRoutes, { prefix: '/api' });
   app.register(pedidosRoutes, { prefix: '/api' });
   app.register(adminRoutes, { prefix: '/api' });
 
