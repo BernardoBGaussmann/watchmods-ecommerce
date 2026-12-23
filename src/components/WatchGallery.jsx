@@ -4,7 +4,8 @@ const SETA_ESQ = 'M15 6l-6 6 6 6';
 const SETA_DIR = 'M9 6l6 6-6 6';
 
 /** Galeria do produto: foto grande, setas, contador, miniaturas, teclado e swipe. */
-export default function WatchGallery({ images, name, children }) {
+export default function WatchGallery({ images, name, children, outOfStock = false }) {
+  const grayscale = outOfStock ? ' grayscale' : '';
   const fotos = useMemo(() => (images ?? []).filter(Boolean), [images]);
   const total = fotos.length;
   const [indice, setIndice] = useState(0);   // foto pedida (contador e miniaturas)
@@ -79,7 +80,7 @@ export default function WatchGallery({ images, name, children }) {
               draggable={false}
               onLoad={() => { carregadas.current.add(fotos[exibida]); setCarregada(true); }}
               onError={() => setFalhou(true)}
-              className="h-full w-full object-cover"
+              className={`h-full w-full object-cover${grayscale}`}
             />
             {indice !== exibida && (
               <img
@@ -90,7 +91,7 @@ export default function WatchGallery({ images, name, children }) {
                 draggable={false}
                 onLoad={() => { carregadas.current.add(fotos[indice]); setExibida(indice); }}
                 onError={() => { setExibida(indice); setFalhou(true); }}
-                className="absolute inset-0 h-full w-full object-cover opacity-0"
+                className={`absolute inset-0 h-full w-full object-cover opacity-0${grayscale}`}
               />
             )}
           </>
@@ -131,7 +132,7 @@ export default function WatchGallery({ images, name, children }) {
               aria-current={i === indice}
               className={`h-14 w-14 shrink-0 overflow-hidden rounded-[var(--radius-lg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${i === indice ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}
             >
-              <img src={url} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
+              <img src={url} alt="" loading="lazy" draggable={false} className={`h-full w-full object-cover${grayscale}`} />
             </button>
           ))}
         </div>

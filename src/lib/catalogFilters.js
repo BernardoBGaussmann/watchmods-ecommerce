@@ -210,17 +210,26 @@ export function sortWatches(watches, sort) {
   const list = [...watches];
   switch (sort) {
     case 'preco-asc':
-      return list.sort((a, b) => a.price - b.price);
+      list.sort((a, b) => a.price - b.price);
+      break;
     case 'preco-desc':
-      return list.sort((a, b) => b.price - a.price);
+      list.sort((a, b) => b.price - a.price);
+      break;
     case 'novidades':
-      return list.sort((a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0));
+      list.sort((a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0));
+      break;
     case 'az':
-      return list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      break;
     default:
       // Destaque: mantém a ordem da API (já ordenada) com featured na frente.
-      return list.sort((a, b) => Number(b.featured) - Number(a.featured));
+      list.sort((a, b) => Number(b.featured) - Number(a.featured));
   }
+  // Indisponíveis sempre no fim, preservando a ordem dentro de cada grupo.
+  return [
+    ...list.filter((w) => w.stock > 0),
+    ...list.filter((w) => !(w.stock > 0))
+  ];
 }
 
 export function activeFilterCount(state) {

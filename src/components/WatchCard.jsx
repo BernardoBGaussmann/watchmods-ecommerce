@@ -22,6 +22,7 @@ function WatchCard({ watch }) {
   // Segunda foto no hover: a primeira precisa sumir, senão imagens com fundo
   // transparente deixam as duas visíveis ao mesmo tempo.
   const temSegundaFoto = Boolean(watch.images?.[1]) && !segundaFalhou;
+  const grayscale = inStock ? '' : ' grayscale';
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block h-full cursor-pointer">
@@ -33,7 +34,7 @@ function WatchCard({ watch }) {
             src={foto}
             alt={watch.name}
             onError={() => setFotoFalhou(true)}
-            className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${temSegundaFoto ? 'group-hover:opacity-0' : ''}`}
+            className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105${grayscale} ${temSegundaFoto ? 'group-hover:opacity-0' : ''}`}
             loading="lazy"
           />
         ) : (
@@ -48,15 +49,15 @@ function WatchCard({ watch }) {
             src={watch.images[1]}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            className={`absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 group-hover:opacity-100${grayscale}`}
             loading="lazy"
             onError={() => setSegundaFalhou(true)}
           />
         )}
         {/* Badge fora de estoque */}
         {!inStock && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="px-3 py-1 bg-destructive text-destructive-foreground text-sm font-semibold rounded-[var(--radius-lg)]">
+          <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+            <span className="px-3 py-1 bg-card text-muted text-sm font-semibold rounded-[var(--radius-lg)]">
               Fora de estoque
             </span>
           </div>

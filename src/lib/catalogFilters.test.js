@@ -9,7 +9,7 @@ import {
 const watch = (over = {}) => ({
   id: over.id ?? 'w1', name: over.name ?? 'Rolex Submariner', price: 500000,
   movement: 'Automático', caseSizeMm: 40, caseSizeMmAll: [40],
-  featured: false, createdAt: '2026-01-01T00:00:00Z',
+  featured: false, stock: 1, createdAt: '2026-01-01T00:00:00Z',
   brand: { slug: 'rolex', name: 'Rolex' }, model: 'Submariner', reference: '126610',
   ...over
 });
@@ -149,6 +149,19 @@ describe('ordenação', () => {
     expect(sortWatches(catalog, 'novidades').map((w) => w.id)).toEqual(['a', 'c', 'b']);
     expect(sortWatches(catalog, 'az').map((w) => w.id)).toEqual(['c', 'a', 'b']);
     expect(sortWatches(catalog, 'destaque').map((w) => w.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('coloca fora de estoque no fim em qualquer ordenação, preservando a ordem interna', () => {
+    const misturado = [
+      watch({ id: 'a', price: 100, stock: 0 }),
+      watch({ id: 'b', price: 300, stock: 2 }),
+      watch({ id: 'c', price: 200, stock: 0 }),
+      watch({ id: 'd', price: 50, stock: 1 })
+    ];
+    // preco-asc: d(50), a(100), c(200), b(300) → disponíveis d,b; indisponíveis a,c
+    expect(sortWatches(misturado, 'preco-asc').map((w) => w.id)).toEqual(['d', 'b', 'a', 'c']);
+    // destaque: ordem da API a,b,c,d → disponíveis b,d; indisponíveis a,c
+    expect(sortWatches(misturado, 'destaque').map((w) => w.id)).toEqual(['b', 'd', 'a', 'c']);
   });
 });
 
