@@ -18,7 +18,11 @@ function Header({ cartCount = 0 }) {
   const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isMobileAccountOpen, setIsMobileAccountOpen] = useState(false);
   const searchButtonRef = useRef(null);
+  const accountButtonRef = useRef(null);
+  const skipFocusOpen = useRef(false);
   const wasSearchOpen = useRef(false);
 
   // Ao fechar a busca expandida, o foco volta para a lupa.
@@ -44,7 +48,16 @@ function Header({ cartCount = 0 }) {
   };
 
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
-  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+    setIsMobileAccountOpen(false);
+  };
+  // Fecha o menu da conta e devolve o foco ao nome (tecla Escape).
+  const closeAccountMenu = () => {
+    setIsAccountMenuOpen(false);
+    skipFocusOpen.current = true;
+    accountButtonRef.current?.focus();
+  };
 
   // Primeiro nome para o header; usuário do Google pode não ter nome salvo
   const nome = user?.user_metadata?.nome?.split(' ')[0] || user?.email?.split('@')[0];
@@ -124,11 +137,63 @@ function Header({ cartCount = 0 }) {
               )}
             </button>
             
-            {/* Conta: visitante entra, cliente vê nome e sai */}
+            {/* Conta: visitante entra; cliente vê o nome com menu (Minha conta / Sair) */}
             {user ? (
-              <div className="hidden md:flex items-center gap-3">
-                <Link to="/minha-conta" className="max-w-20 lg:max-w-32 truncate text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" title="Minha conta">{nome}</Link>
-                <button onClick={() => signOut()} className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">Sair</button>
+              <div
+                className="hidden md:block relative"
+                onMouseEnter={() => setIsAccountMenuOpen(true)}
+                onMouseLeave={() => setIsAccountMenuOpen(false)}
+                onFocus={() => {
+                  if (skipFocusOpen.current) {
+                    skipFocusOpen.current = false;
+                    return;
+                  }
+                  setIsAccountMenuOpen(true);
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setIsAccountMenuOpen(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') closeAccountMenu();
+                }}
+              >
+                <button
+                  ref={accountButtonRef}
+                  type="button"
+                  className="max-w-20 lg:max-w-32 truncate text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer rounded-[var(--radius-lg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  title="Minha conta"
+                  aria-haspopup="menu"
+                  aria-expanded={isAccountMenuOpen}
+                  aria-controls="account-menu"
+                  onClick={() => setIsAccountMenuOpen((open) => !open)}
+                >
+                  {nome}
+                </button>
+                <div
+                  id="account-menu"
+                  role="menu"
+                  aria-label="Conta"
+                  className={`absolute right-0 top-full pt-2 transition-opacity duration-150 ${isAccountMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}
+                >
+                  <div className="min-w-44 rounded-[var(--radius-xl)] border border-border bg-card py-1 shadow-[var(--shadow-card-hover)]">
+                    <Link
+                      to="/minha-conta"
+                      role="menuitem"
+                      className="block px-3 py-2 text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-accent-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                    >
+                      Minha conta
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { setIsAccountMenuOpen(false); signOut(); }}
+                      className="block w-full text-left px-3 py-2 text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-accent-sand cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      Sair
+                    </button>
+                  </div>
+                </div>
               </div>
             ) : (
               <Link to="/entrar" className="hidden md:inline text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors">Entrar</Link>
@@ -167,12 +232,26 @@ function Header({ cartCount = 0 }) {
             </Link>
             {user ? (
               <>
-                <Link to="/minha-conta" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
-                  Minha conta ({nome})
-                </Link>
-                <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] cursor-pointer hover:scale-[1.02] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">
-                  Sair
+                <button
+                  type="button"
+                  onClick={() => setIsMobileAccountOpen((open) => !open)}
+                  aria-expanded={isMobileAccountOpen}
+                  aria-controls="mobile-account-menu"
+                  className="w-full flex items-center justify-between px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <span className="truncate">{nome}</span>
+                  <svg className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isMobileAccountOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </button>
+                <div id="mobile-account-menu" className={`overflow-hidden transition-all duration-200 ${isMobileAccountOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
+                  <Link to="/minha-conta" className="block pl-6 pr-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
+                    Minha conta
+                  </Link>
+                  <button onClick={() => { closeMobileMenu(); signOut(); }} className="w-full text-left pl-6 pr-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)] cursor-pointer">
+                    Sair
+                  </button>
+                </div>
               </>
             ) : (
               <Link to="/entrar" className="block px-2 py-2 text-base font-medium text-fg hover:text-gold-on-light dark:hover:text-gold hover:bg-bg rounded-[var(--radius-lg)]" onClick={closeMobileMenu}>
