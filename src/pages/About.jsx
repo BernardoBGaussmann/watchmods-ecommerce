@@ -59,13 +59,13 @@ export default function About() {
             ))}
 
             <figure className="mt-14 rounded-[var(--radius-2xl)] bg-accent-sand/70 px-7 py-8 dark:bg-dark-card sm:px-10 sm:py-10">
-              <span className="font-display text-5xl leading-none text-gold/60 dark:text-gold/50" aria-hidden="true">“</span>
-              <blockquote className="mt-2">
+              <span className="block font-display text-5xl leading-none text-gold/60 dark:text-gold/50" aria-hidden="true">“</span>
+              <blockquote className="mt-3">
                 <p className="font-display text-2xl leading-snug text-fg sm:text-3xl">
                   {SOBRE.citacao}
-                  <span className="ml-1 text-gold/60 dark:text-gold/50" aria-hidden="true">”</span>
                 </p>
               </blockquote>
+              <span className="mt-3 block font-display text-5xl leading-none text-gold/60 dark:text-gold/50" aria-hidden="true">”</span>
             </figure>
           </article>
         </div>
