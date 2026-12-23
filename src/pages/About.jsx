@@ -65,7 +65,7 @@ export default function About() {
                   {SOBRE.citacao}
                 </p>
               </blockquote>
-              <span className="mt-3 block font-display text-5xl leading-none text-gold/60 dark:text-gold/50" aria-hidden="true">”</span>
+              <span className="mt-3 block text-right font-display text-5xl leading-none text-gold/60 dark:text-gold/50" aria-hidden="true">”</span>
             </figure>
           </article>
         </div>
