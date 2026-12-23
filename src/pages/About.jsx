@@ -29,7 +29,7 @@ export default function About() {
       <section className="px-6 py-16 sm:py-24">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:gap-20">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="font-display text-2xl leading-snug text-fg sm:text-3xl">
+            <p className="font-display text-xl leading-snug text-fg sm:text-2xl">
               {SOBRE.aside}
             </p>
             <p className="mt-6 text-sm leading-relaxed text-muted">
