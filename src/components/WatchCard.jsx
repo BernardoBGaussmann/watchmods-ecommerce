@@ -26,7 +26,7 @@ function WatchCard({ watch }) {
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block h-full cursor-pointer">
-      <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-2xl)] bg-accent-sand/60 transition-all duration-200 hover:-translate-y-1 hover:bg-accent-sand hover:shadow-[var(--shadow-card-hover)] dark:bg-dark-card dark:hover:bg-[#252523]">
+      <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-2xl)] bg-accent-sand/30 transition-all duration-200 hover:-translate-y-1 hover:bg-accent-sand/60 hover:shadow-[var(--shadow-card-hover)] dark:bg-dark-card dark:hover:bg-[#252523]">
       {/* Imagem do relógio - aspect-square object-cover */}
       <div className="aspect-square relative bg-bg overflow-hidden">
         {foto && !fotoFalhou ? (
