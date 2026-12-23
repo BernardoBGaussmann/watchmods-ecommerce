@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { query } from '../db/pool.js';
 
 export const MAX_SVG_BYTES = 512 * 1024;
+export const MAX_DESCRICAO = 5000;
 
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 
@@ -34,10 +35,22 @@ export function svgToLogoUrl(svg) {
 }
 
 export function mapBrand(row) {
-  const brand = { id: row.id, name: row.name, slug: row.slug, logoUrl: row.logo_url ?? null };
+  const brand = {
+    id: row.id, name: row.name, slug: row.slug,
+    logoUrl: row.logo_url ?? null, description: row.description ?? null
+  };
   if (row.watch_count !== undefined) brand.watchCount = Number(row.watch_count);
   return brand;
 }
+
+// Texto da marca: '' ou null limpa; undefined mantém (update)
+const normalizarDescricao = (description) => {
+  if (description === undefined || description === null) return null;
+  if (typeof description !== 'string') throw erro(400, 'Descrição da marca inválida.');
+  const texto = description.trim();
+  if (texto.length > MAX_DESCRICAO) throw erro(400, `Descrição da marca muito longa (máx. ${MAX_DESCRICAO} caracteres).`);
+  return texto || null;
+};
 
 const nomeValido = (name) =>
   typeof name === 'string' && name.trim().length >= 2;
@@ -54,13 +67,14 @@ export async function getBrandById(id, { db } = {}) {
   return rows[0] ? mapBrand(rows[0]) : null;
 }
 
-export async function createBrand({ name, logoSvg } = {}, { db } = {}) {
+export async function createBrand({ name, logoSvg, description } = {}, { db } = {}) {
   if (!nomeValido(name)) throw erro(400, 'Nome da marca inválido (mín. 2 caracteres).');
   const nome = name.trim();
+  const descricao = normalizarDescricao(description);
   try {
     const { rows } = await run({ db })(
-      'INSERT INTO brands (id, name, slug, logo_url) VALUES ($1, $2, $3, $4) RETURNING *',
-      [randomUUID(), nome, slugify(nome), logoSvg ? svgToLogoUrl(logoSvg) : null]
+      'INSERT INTO brands (id, name, slug, logo_url, description) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [randomUUID(), nome, slugify(nome), logoSvg ? svgToLogoUrl(logoSvg) : null, descricao]
     );
     return mapBrand(rows[0]);
   } catch (e) {
@@ -69,7 +83,7 @@ export async function createBrand({ name, logoSvg } = {}, { db } = {}) {
   }
 }
 
-export async function updateBrand(id, { name, logoSvg } = {}, { db } = {}) {
+export async function updateBrand(id, { name, logoSvg, description } = {}, { db } = {}) {
   if (!(await getBrandById(id, { db }))) throw erro(404, 'Marca não encontrada.');
 
   const sets = [], valores = [];
@@ -82,6 +96,10 @@ export async function updateBrand(id, { name, logoSvg } = {}, { db } = {}) {
     sets.push(`logo_url = $${valores.length + 2}`);
     valores.push(logoSvg === null || (typeof logoSvg === 'string' && !logoSvg.trim())
       ? null : svgToLogoUrl(logoSvg));
+  }
+  if (description !== undefined) {
+    sets.push(`description = $${valores.length + 2}`);
+    valores.push(normalizarDescricao(description));
   }
   if (!sets.length) throw erro(400, 'Nenhum campo para atualizar.');
 
