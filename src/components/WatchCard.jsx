@@ -21,7 +21,8 @@ function WatchCard({ watch }) {
   const foto = watch.imageUrl ?? watch.images?.[0] ?? null;
   // Segunda foto no hover: a primeira precisa sumir, senão imagens com fundo
   // transparente deixam as duas visíveis ao mesmo tempo.
-  const temSegundaFoto = Boolean(watch.images?.[1]) && !segundaFalhou;
+  const segundaFoto = typeof watch.images?.[1] === 'string' ? watch.images[1].trim() : '';
+  const temSegundaFoto = segundaFoto.length > 0 && !segundaFalhou;
   const grayscale = inStock ? '' : ' grayscale';
 
   return (
@@ -46,7 +47,7 @@ function WatchCard({ watch }) {
         )}
         {temSegundaFoto && (
           <img
-            src={watch.images[1]}
+            src={segundaFoto}
             alt=""
             aria-hidden="true"
             className={`absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 group-hover:opacity-100${grayscale}`}
