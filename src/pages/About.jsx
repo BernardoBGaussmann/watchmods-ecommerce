@@ -13,23 +13,23 @@ export default function About() {
           className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl dark:bg-gold/15"
           aria-hidden="true"
         />
-        <div className="relative mx-auto max-w-5xl">
+        <div className="relative mx-auto max-w-6xl">
           <p className="mb-8 text-xs font-semibold uppercase tracking-[0.24em] text-gold-on-light dark:text-gold">
             {SOBRE.eyebrow}
           </p>
-          <h1 className="max-w-4xl font-display text-5xl leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="max-w-none font-display text-4xl leading-[1] tracking-tight sm:text-5xl lg:text-6xl">
             {SOBRE.titulo}
           </h1>
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
+          <p className="mt-8 max-w-4xl text-lg leading-relaxed text-muted sm:text-xl">
             {SOBRE.lead}
           </p>
         </div>
       </section>
 
       <section className="px-6 py-16 sm:py-24">
-        <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-20">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:gap-20">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="font-display text-3xl leading-snug text-fg sm:text-4xl">
+            <p className="font-display text-2xl leading-snug text-fg sm:text-3xl">
               {SOBRE.aside}
             </p>
             <p className="mt-6 text-sm leading-relaxed text-muted">
@@ -61,8 +61,9 @@ export default function About() {
             <figure className="mt-14 rounded-[var(--radius-2xl)] bg-accent-sand/70 px-7 py-8 dark:bg-dark-card sm:px-10 sm:py-10">
               <span className="font-display text-5xl leading-none text-gold/60 dark:text-gold/50" aria-hidden="true">“</span>
               <blockquote className="mt-2">
-                <p className="max-w-[24ch] font-display text-2xl leading-snug text-fg sm:text-3xl">
+                <p className="font-display text-2xl leading-snug text-fg sm:text-3xl">
                   {SOBRE.citacao}
+                  <span className="ml-1 text-gold/60 dark:text-gold/50" aria-hidden="true">”</span>
                 </p>
               </blockquote>
             </figure>
