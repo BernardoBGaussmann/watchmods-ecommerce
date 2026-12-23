@@ -1,47 +1,44 @@
 /**
  * Conteúdo da página /sobre.
- *
- * PROPOSTA: este é um rascunho de posicionamento para o usuário revisar.
- * Não há números, prêmios, endereços nem datas aqui de propósito: complete
- * só o que for verdade e puder ser confirmado.
+ * Texto aprovado pelo usuário.
  */
 export const SOBRE = {
   eyebrow: 'Sobre a WatchModsBR',
-  titulo: 'O tempo, feito à mão',
+  titulo: 'Da bancada para o código',
   lead:
-    'A WatchModsBR monta relógios mecânicos customizados: peças escolhidas uma a uma, com acabamento artesanal e o seu gosto no centro da escolha.',
-  aside: 'Feito para durar mais que a moda.',
+    'A WatchModsBR foi um projeto real de relógios mecânicos modificados à mão, criado por mim. Hoje ela deu lugar à programação: não atuo mais com relógios, nem tenho uma loja em paralelo. Este site é o meu portfólio, onde reuni o catálogo e tudo o que aprendi em um projeto de desenvolvimento completo.',
+  aside: 'Watch Mods vem de modificação: modificar ou melhorar um relógio, alterando uma característica original da peça.',
   citacao:
-    'Um relógio não mede só as horas. Ele guarda o momento em que você decidiu fazer algo do seu jeito.',
+    'Um relógio não mede só as horas. Guarda o caminho que a gente percorreu até aprender a olhar para ele.',
   secoes: [
     {
       id: 'historia',
-      titulo: 'Nossa história',
+      titulo: 'De onde viemos',
       paragrafos: [
-        'A WatchModsBR nasceu do gosto por relógios mecânicos e da vontade de montar peças que não existem prontas nas vitrines. Em vez de vender um modelo fechado, escolhemos cada componente e montamos o conjunto.',
-        'O resultado é um relógio com a sua cara: caixa, mostrador, ponteiros e pulseira combinados para o seu pulso, e não para um catálogo genérico.'
+        'A WatchMods não nasceu como um projeto de estudo. Foi uma marca real, feita para criar relógios únicos e exclusivos: cada peça surgia de escolhas de caixa, mostrador, ponteiros e pulseira, com modificação e montagem feitas à mão.',
+        'Era relojoaria de verdade, com a assinatura de quem escolhia cada detalhe e não se contentava com o que vinha pronto na vitrine.'
       ]
     },
     {
       id: 'proposta',
-      titulo: 'O que fazemos',
+      titulo: 'O que mudou',
       paragrafos: [
-        'Trabalhamos com movimentos mecânicos, aquele tipo de relógio que se dá corda ou se move com o seu braço, sem pilha. Cada peça passa por montagem, ajuste e conferência antes de chegar até você.',
-        'Também recebemos um relógio que você já tem para dar outro acabamento: trocar a pulseira, o mostrador ou detalhes que mudam a personalidade da peça.'
+        'Hoje a WatchMods não modifica mais relógios nem produz peças sob encomenda. O catálogo reúne relógios prontos, de marcas estabelecidas, sem alterações.',
+        'A bancada deu lugar ao desenvolvimento. O que você vê aqui, do catálogo e dos filtros ao painel administrativo, é um projeto de software feito para mostrar o que sei construir, com o mesmo cuidado que eu tinha ao escolher cada peça.'
       ]
     },
     {
       id: 'valores',
-      titulo: 'No que acreditamos',
+      titulo: 'O que ficou',
       paragrafos: [
-        'Acreditamos em explicar o que é feito, sem prometer o que não dá para entregar. Preferimos conversar sobre o seu relógio antes de fechar qualquer pedido.',
-        'E acreditamos que um relógio bom é aquele que você usa todos os dias e ainda para para olhar de vez em quando.'
+        'O que permanece é a curiosidade que deu origem à marca. Um relógio bom continua sendo aquele que você olha duas vezes, e agora há ainda mais motivos para aprender sobre ele antes de escolher.',
+        'Sem mods, sem promessa de exclusividade: só informação clara para você encontrar a peça certa, do seu jeito.'
       ]
     }
   ],
   chamada: {
-    titulo: 'Pronto para encontrar o seu?',
-    texto: 'Veja a coleção disponível ou comece escolhendo uma marca.',
+    titulo: 'Quer explorar?',
+    texto: 'Veja o catálogo de relógios prontos ou conheça as marcas por trás de cada peça.',
     acoes: [
       { label: 'Ver relógios', to: '/relogios' },
       { label: 'Explorar marcas', to: '/marcas' }
