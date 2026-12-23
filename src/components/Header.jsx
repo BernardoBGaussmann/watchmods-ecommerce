@@ -56,17 +56,17 @@ function Header({ cartCount = 0 }) {
         <div className="flex items-center justify-between h-16 w-full gap-4">
 
           {/* Grupo esquerdo: logo seguido dos links, sem espaço flexível */}
-          <div className={`min-w-0 items-center gap-6 md:gap-8 ${isMobileSearchOpen ? 'hidden lg:flex' : 'flex'}`}>
+          <div className="flex min-w-0 items-center gap-6 md:gap-8">
             <Link
               to="/"
-              className="text-2xl font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0"
+              className={`${isMobileSearchOpen ? 'text-lg sm:text-2xl' : 'text-2xl'} font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0`}
               aria-label="WatchModsBR - Página inicial"
             >
               WATCHMODSBR
             </Link>
 
             {/* Navegação (Desktop) */}
-            <div className="hidden md:flex md:items-center md:gap-6">
+            <div className={`hidden md:items-center md:gap-6 ${isMobileSearchOpen ? 'lg:flex' : 'md:flex'}`}>
               <Link to="/" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
               <Link to="/relogios" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
               <Link to="/marcas" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Marcas</Link>
@@ -77,7 +77,7 @@ function Header({ cartCount = 0 }) {
 
           {/* Busca expandida (abaixo de lg) */}
           {isMobileSearchOpen && (
-            <div id="busca-mobile" className="flex lg:hidden flex-1 min-w-0 items-center gap-2">
+            <div id="busca-mobile" className="flex lg:hidden min-w-0 items-center justify-end gap-2">
               <HeaderSearch variant="mobile" onClose={() => setIsMobileSearchOpen(false)} />
             </div>
           )}

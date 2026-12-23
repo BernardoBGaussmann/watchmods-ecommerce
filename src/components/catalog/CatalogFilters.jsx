@@ -51,10 +51,10 @@ export default function CatalogFilters({ instanceId = 'catalogo', watches, state
 
       {/* Busca dentro dos filtros: mesmo termo do topo, fonte da verdade é a URL */}
       <div className={inDrawer ? '-mt-2 mb-4' : ''}>
-        <label htmlFor={`${instanceId}-busca`} className="sr-only">Buscar modelo ou referência</label>
+        <label htmlFor={`${instanceId}-busca`} className="sr-only">Buscar modelo</label>
         <div className="flex items-center gap-3">
           <div className="relative flex-1 min-w-0">
-            <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
             </svg>
             <input
@@ -62,8 +62,8 @@ export default function CatalogFilters({ instanceId = 'catalogo', watches, state
               type="search"
               value={search}
               onChange={(event) => changeSearch(event.target.value)}
-              placeholder="Buscar modelo ou referência"
-              className="w-full rounded-[var(--radius-md)] border border-border bg-card py-2.5 pl-9 pr-9 text-fg placeholder:text-muted transition-colors focus:border-transparent focus:ring-2 focus:ring-gold [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Buscar modelo"
+              className="w-full rounded-full! border border-border bg-card py-2 pl-8 pr-9 text-sm text-fg placeholder:text-muted transition-colors focus:outline-none focus:border-transparent focus:ring-2 focus:ring-gold [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
