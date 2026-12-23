@@ -32,6 +32,17 @@ export async function fetchWatches() {
 }
 
 /**
+ * Busca as marcas do catálogo (público), com descrição e contagem de relógios.
+ * @returns {Promise<Array>} Lista de marcas
+ */
+export async function fetchMarcas() {
+  const res = await fetch(`${API_BASE}/api/marcas`);
+  if (!res.ok) throw new Error('Falha ao buscar marcas');
+  const data = await res.json();
+  return data.marcas;
+}
+
+/**
  * Busca um pedido pelo id, com token de acesso ou JWT da sessão.
  * @param {string} pedidoId
  * @param {{ token?: string }} [options]
@@ -216,14 +227,18 @@ export function listMarcas() {
   return adminFetch('/marcas');
 }
 
-export function createMarca({ name, logoSvg }) {
-  return adminFetch('/marcas', { method: 'POST', body: logoSvg ? { name, logoSvg } : { name } });
+export function createMarca({ name, logoSvg, description }) {
+  const body = { name };
+  if (logoSvg) body.logoSvg = logoSvg;
+  if (description) body.description = description;
+  return adminFetch('/marcas', { method: 'POST', body });
 }
 
-export function updateMarca(id, { name, logoSvg } = {}) {
+export function updateMarca(id, { name, logoSvg, description } = {}) {
   const body = {};
   if (name !== undefined) body.name = name;
   if (logoSvg !== undefined) body.logoSvg = logoSvg; // null remove a logo
+  if (description !== undefined) body.description = description; // '' limpa o texto
   return adminFetch(`/marcas/${encodeURIComponent(id)}`, { method: 'PUT', body });
 }
 

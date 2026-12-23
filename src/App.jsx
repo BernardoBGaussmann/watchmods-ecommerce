@@ -17,6 +17,9 @@ import OrderConfirmation from './pages/OrderConfirmation';
 import { Login, Register, ForgotPassword, ResetPassword, AuthCallback } from './pages/Auth';
 import Account from './pages/Account';
 import Contact from './pages/Contact';
+import About from './pages/About';
+import Marcas from './pages/Marcas';
+import MarcaDetalhe from './pages/MarcaDetalhe';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -179,6 +182,9 @@ function App() {
             <Route path="/minha-conta" element={<ProtectedRoute><Account /></ProtectedRoute>} />
             {/* Institucional */}
             <Route path="/contato" element={<Contact />} />
+            <Route path="/sobre" element={<About />} />
+            <Route path="/marcas" element={<Marcas />} />
+            <Route path="/marca/:slug" element={<MarcaDetalhe />} />
             <Route path="/termos" element={<Legal page="termos" />} />
             <Route path="/privacidade" element={<Legal page="privacidade" />} />
             <Route path="/trocas" element={<Legal page="trocas" />} />
