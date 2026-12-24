@@ -1,126 +1,209 @@
 /**
  * Hero Component - WatchModsBR
- * Seção principal (hero) com grid: conteúdo à esquerda, placeholder do relógio à direita
+ * Grid 2 colunas: conteúdo à esquerda, vitrine de relógio à direita.
+ * A vitrine sobrepõe duas imagens do mesmo relógio (mesmo ângulo/escala):
+ * mostrador claro para o Light Mode e escuro para o Dark Mode.
+ * A troca é só CSS (classe .dark) — sem recarregar e sem layout shift:
+ * o container tem aspect-ratio fixo e as imagens ficam absolutas sobrepostas.
+ * Imagens: WebP com alpha, 960x1280 (~100 KB cada), recorte transparente.
  */
+
+import { Link } from 'react-router-dom';
+
+// Caminhos das imagens — troque aqui se os arquivos mudarem de lugar.
+// Devem ter exatamente as mesmas dimensões para sobrepor perfeitamente.
+const WATCH_IMAGE_LIGHT = '/images/hero-watch-light.webp';
+const WATCH_IMAGE_DARK = '/images/hero-watch-dark.webp';
+
+/**
+ * WatchShowcase - Vitrine do relógio com alternância por tema (CSS only)
+ * Container relative com aspect-ratio fixo (3:4): garante o mesmo espaço para
+ * as duas imagens (zero layout shift). As <img> ficam absolutas, em inset-0.
+ * Acessibilidade: as duas imagens são decorativas (alt vazio + aria-hidden) e
+ * a descrição fica uma única vez no container (role="img" + aria-label),
+ * independentemente do tema ativo.
+ */
+function WatchShowcase() {
+  return (
+    <div className="relative flex justify-center lg:justify-end">
+      {/* Profundidade: brilho dourado suave atrás do relógio (adapta-se ao tema via tokens) */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34rem] h-[34rem] max-w-none pointer-events-none"
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(circle at center, color-mix(in srgb, var(--color-gold) 10%, transparent) 0%, transparent 65%)',
+        }}
+      />
+      {/* Profundidade: disco desfocado (blur) atrás do relógio — accent-sand tem valor por tema */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 sm:w-80 sm:h-80 bg-accent-sand/40 blur-3xl rounded-[var(--radius-full)] pointer-events-none"
+        aria-hidden="true"
+      />
+      {/* Sombra no "chão" para ancorar o relógio */}
+      <div
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 w-2/3 h-6 bg-fg/10 blur-2xl rounded-[var(--radius-full)] pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {/* Container com proporção fixa 3:4 (igual às imagens): as duas ocupam exatamente o mesmo lugar */}
+      <div
+        role="img"
+        aria-label="Relógio Tissot PRX em aço com pulseira metálica, fotografado em perspectiva inclinada"
+        className="relative aspect-[3/4] w-full max-w-sm lg:max-w-md"
+      >
+        {/* Mostrador CLARO — visível no light mode, some no dark mode */}
+        <img
+          src={WATCH_IMAGE_LIGHT}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none opacity-100 dark:opacity-0 transition-opacity duration-500 ease-in-out animate-fade-in"
+        />
+        {/* Mostrador ESCURO — oculto no light mode, visível no dark mode */}
+        <img
+          src={WATCH_IMAGE_DARK}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-500 ease-in-out"
+        />
+      </div>
+    </div>
+  );
+}
 
 function Hero() {
   return (
-    <section className="relative py-20 sm:py-28 lg:py-32" aria-labelledby="hero-title">
+    <section
+      className="relative overflow-hidden pt-16 pb-16 sm:pt-20 sm:pb-20 lg:pt-28 lg:pb-24"
+      aria-labelledby="hero-title"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Grid 2 colunas: texto esquerda, relógio direita */}
+        {/* Grid 2 colunas: texto esquerda, relógio direita (1 coluna no mobile) */}
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          
+
           {/* Coluna 1: Conteúdo textual */}
           <div className="text-center lg:text-left">
-            <span className="inline-block px-3 py-1 text-xs font-semibold text-primary bg-primary/10 rounded-[var(--radius-full)] mb-4">
-              Nova Coleção 2024
-            </span>
-            <h1 id="hero-title" className="text-4xl sm:text-5xl lg:text-6xl font-bold text-fg leading-tight mb-6">
-              Relógios Mecânicos<br />
-              <span className="text-gold">Customizados Sob Medida</span>
+            {/* Headline: serifa display, com destaque em itálico dourado */}
+            <h1
+              id="hero-title"
+              className="text-display-lg font-bold text-fg leading-tight mb-6 animate-slide-up"
+            >
+              Relógios mecânicos{' '}
+              <em className="font-display italic font-medium text-gold">
+                customizados sob medida
+              </em>
             </h1>
-            <p className="text-lg sm:text-xl text-muted mb-8 max-w-xl mx-auto lg:mx-0">
-              Cada peça é única. Movimentos suíços, acabamento artesanal e design exclusivo para quem valoriza o tempo.
+
+            {/* Subhead refinada */}
+            <p
+              className="text-lg sm:text-xl text-muted max-w-xl mx-auto lg:mx-0 mb-8 animate-slide-up"
+              style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
+            >
+              Cada peça é única. Movimentos suíços, acabamento artesanal e design
+              exclusivo para quem valoriza o tempo.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <a 
-                href="#relogios" 
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover transition-colors focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-bg cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]"
+
+            {/* CTAs: primário (coleção) + secundário (marcas) */}
+            <div
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start mb-12 animate-slide-up"
+              style={{ animationDelay: '160ms', animationFillMode: 'backwards' }}
+            >
+              {/* CTA primário: âncora para a vitrine de relógios da home */}
+              <a
+                href="#relogios"
+                className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-8 py-3 bg-primary text-primary-foreground font-medium text-lg rounded-[var(--radius-md)] hover:bg-primary-hover active:scale-[0.98] hover:shadow-md cursor-pointer transition-[background-color,box-shadow,transform] duration-[var(--transition-fast)] ease-[var(--easing-out)]"
               >
                 Ver Coleção
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 8l4 4m0 0l-4 4m4-4H3"
+                  />
                 </svg>
               </a>
+              {/* CTA secundário: estilo outline, navegação interna (SPA, sem reload) */}
+              <Link
+                to="/marcas"
+                className="inline-flex items-center justify-center min-h-[48px] px-8 py-3 border border-primary text-primary font-medium text-lg rounded-[var(--radius-md)] hover:bg-primary hover:text-primary-foreground active:scale-[0.98] cursor-pointer transition-[background-color,color,transform] duration-[var(--transition-fast)] ease-[var(--easing-out)]"
+              >
+                Conheça as Marcas
+              </Link>
             </div>
-            
-            {/* Indicadores de confiança */}
-            <div className="mt-12 flex flex-wrap items-center justify-center lg:justify-start gap-8 text-sm text-muted">
-              <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+            {/* Tags/badges discretos: indicadores de confiança com hairlines */}
+            <div
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-sm text-muted animate-fade-in"
+              style={{ animationDelay: '240ms', animationFillMode: 'backwards' }}
+            >
+              <span className="inline-flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-gold shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
-                <span>Entrega Segurada</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                Entrega Segurada
+              </span>
+              <span className="hidden sm:block w-px h-4 bg-border" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-gold shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
-                <span>Garantia 1 Ano</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                Garantia 1 Ano
+              </span>
+              <span className="hidden sm:block w-px h-4 bg-border" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-gold shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
-                <span>Devolução Grátis</span>
-              </div>
+                Devolução Grátis
+              </span>
             </div>
           </div>
 
-          {/* Coluna 2: Placeholder do Relógio */}
-          <div className="relative">
-            {/* Container do relógio - aspecto quadrado */}
-            <div className="aspect-square max-w-md mx-auto">
-              <div className="w-full h-full bg-gradient-to-br from-card via-border to-accent-sand rounded-[var(--radius-2xl)] border border-border flex items-center justify-center relative overflow-hidden">
-                {/* Padrão sutil de fundo */}
-                <div className="absolute inset-0 opacity-10" aria-hidden="true">
-                  <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <defs>
-                      <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" strokeWidth="0.5"/>
-                      </pattern>
-                    </defs>
-                    <rect width="100" height="100" fill="url(#grid)"/>
-                  </svg>
-                </div>
-                
-                {/* Silhueta/Placeholder do relógio */}
-                <div className="relative z-10 flex flex-col items-center gap-4 text-muted">
-                  {/* Caixa do relógio */}
-                  <div className="relative">
-                    <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-[var(--radius-full)] border-4 border-border bg-bg flex items-center justify-center relative">
-                      {/* Mostrador */}
-                      <div className="w-3/4 h-3/4 rounded-[var(--radius-full)] bg-accent-sand border border-border flex items-center justify-center relative">
-                        {/* Ponteiros */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-0.5 h-1/3 bg-muted rounded-[var(--radius-full)] transform origin-bottom" style={{ transform: 'rotate(30deg)' }} />
-                          <div className="w-0.5 h-1/2 bg-muted rounded-[var(--radius-full)] transform origin-bottom" style={{ transform: 'rotate(150deg)' }} />
-                          <div className="w-2 h-2 bg-muted rounded-[var(--radius-full)]" />
-                        </div>
-                        {/* Marcadores das horas */}
-                        {[...Array(12)].map((_, i) => (
-                          <div
-                            key={i}
-                            className="absolute top-2 w-0.5 h-2 bg-muted transform origin-center"
-                            style={{ 
-                              transform: `rotate(${i * 30}deg) translateY(-50%)`,
-                              transformOrigin: 'center bottom'
-                            }}
-                          />
-                        ))}
-                      </div>
-                      {/* Coroa */}
-                      <div className="absolute right-[-8px] top-1/2 -translate-y-1/2 w-4 h-4 bg-muted rounded-[var(--radius-full)] border border-border" />
-                    </div>
-                  </div>
-                  
-                  {/* Pulseira indicativa */}
-                  <div className="w-32 h-6 bg-accent-sand rounded-[var(--radius-lg)] border border-border flex items-center justify-center">
-                    <span className="text-xs text-muted">Pulseira</span>
-                  </div>
-                </div>
-                
-                {/* Badge "Placeholder" */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 bg-fg/70 text-bg text-xs font-medium rounded-[var(--radius-full)] backdrop-blur-sm">
-                  Placeholder do Relógio
-                </div>
-              </div>
-            </div>
-            
-            {/* Elementos decorativos flutuantes */}
-            <div className="absolute -top-4 -right-4 w-24 h-24 bg-primary/10 rounded-[var(--radius-full)] blur-3xl" aria-hidden="true" />
-            <div className="absolute bottom-4 -left-4 w-32 h-32 bg-primary/10 rounded-[var(--radius-full)] blur-3xl" aria-hidden="true" />
-          </div>
+          {/* Coluna 2: vitrine com sobreposição claro/escuro */}
+          <WatchShowcase />
         </div>
       </div>
     </section>
