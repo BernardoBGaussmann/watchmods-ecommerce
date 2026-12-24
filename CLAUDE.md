@@ -7,12 +7,20 @@
 - When requirements are ambiguous or have multiple visual/architectural choices, **STOP and ask** before writing code.
 
 ## 2. Tech Stack & Architecture
-- **Stack:** React + Vite + JavaScript (`.js` / `.jsx` only — no TypeScript) + TailwindCSS.
-- **Scope V1:** Minimalist front-end SPA. No database, no external APIs, and no complex authentication unless explicitly requested in the current turn.
+- **Stack:** React 19 + React Router 7 + Vite 8 + JavaScript (`.js` / `.jsx` only — no TypeScript) + Tailwind CSS 4.
+- **Backend:** Fastify 4 (ES Modules, Node 22) adaptado para Vercel Serverless Functions (`api/[...path].js`), com prefixo `/api/*`.
+- **Banco e Auth:** PostgreSQL no Supabase via `pg` (Session pooler, porta 5432) + Supabase Auth (clientes opcionais; admin com tabela `admin_users` + MFA TOTP em `backend/lib/mfa.js`).
+- **Serviços externos:** ViaCEP (busca de CEP), Resend (e-mails transacionais), Supabase Storage (limpeza best-effort ao excluir relógio).
 - **Directory Structure:**
-  - `src/components/` — Reusable UI components (e.g., `Header.jsx`).
-  - `src/pages/` — Route-level page views (only created when explicitly requested).
-  - `src/data/` — Static data modules (only created when explicitly requested).
+  - `api/[...path].js` — Handler serverless da Vercel que expõe o app Fastify.
+  - `shared/` — Regras e vocabulários compartilhados entre front e back (`catalog.js`, `installments.js`).
+  - `backend/` — Rotas (`routes/`), schemas AJV (`schemas/`), serviços (`services/`), libs de auth/MFA (`lib/`), migrations SQL idempotentes `001`–`016` (`migrations/`), scripts (`scripts/`) e testes (`tests/`).
+  - `src/components/` — Componentes reutilizáveis (incluindo `admin/`, `catalog/` e `ui/`).
+  - `src/pages/` — Páginas de rota (incluindo `admin/`).
+  - `src/data/` — Camada de dados e helpers de catálogo/carrinho.
+  - `src/lib/` — Cliente Supabase, contexto de auth, endereços e filtros de catálogo.
+  - `src/utils/` — Utilitários de preço, fotos, importação JSON/lote, exclusão e estimativa de frete.
+- **Obs.:** Não adicionar novos bancos, serviços externos ou pacotes sem solicitação explícita no turno atual.
 
 ## 3. Language Conventions
 - **Code & Filenames:** Always in English (`Header.jsx`, `watchList`, `handleAddToCart`).

@@ -12,37 +12,41 @@ Projeto educacional de e-commerce (catálogo → carrinho → checkout) com fron
 |--------|------------|
 | Frontend | React 19 + React Router 7 + Vite 8 |
 | Estilização | Tailwind CSS 4 (dark mode via classe) |
-| Backend | Fastify 4 (@fastify/cors), ES Modules, Node 22 |
+| Backend | Fastify 4 (`@fastify/cors`, `@fastify/helmet`, `@fastify/rate-limit`), ES Modules, Node 22 |
 | Banco | PostgreSQL no Supabase (driver `pg`) — **Session pooler (porta 5432)** |
-| Estado | localStorage (carrinho e último endereço) + Postgres (catálogo e pedidos) |
-| Autenticação | Supabase Auth (opcional; visitante continua comprando) |
-| API externa | ViaCEP (busca de endereço por CEP), Resend (e-mails transacionais) |
+| Estado | localStorage (carrinho, último endereço e token MFA) + Postgres (catálogo, marcas, fichas técnicas e pedidos) |
+| Autenticação | Supabase Auth (opcional; visitante continua comprando) + MFA TOTP para admin |
+| API externa | ViaCEP (busca de endereço por CEP), Resend (e-mails transacionais), Supabase Storage (limpeza best-effort de fotos) |
 
 ## Estrutura
 
 ```
 watchmods-ecommerce/
 ├── api/[...path].js      # Vercel Serverless Function handler (Fastify)
+├── shared/               # Fonte única front/back (catalog.js, installments.js)
 ├── src/                  # Frontend
-│   ├── components/       # Header, Footer, Hero, WatchCard, WatchGrid, ProtectedRoute
-│   ├── pages/            # Watches, WatchDetails, Cart, Checkout, Auth, Account, Admin
+│   ├── components/       # Header, Footer, Hero, WatchCard, WatchGrid, ProtectedRoute, admin/, catalog/, ui/
+│   ├── pages/            # Watches, WatchDetails, Cart, Checkout, OrderConfirmation, Auth, Account, About, Marcas, MarcaDetalhe, Contact, Legal, admin/
 │   ├── context/          # AuthProvider (sessão do Supabase)
-│   ├── lib/              # cliente Supabase e contexto de auth
-│   ├── data/watches.js   # formatPrice, calculateInstallments
-│   ├── api.js            # fetchWatches, createOrder, fetchOrder, fetchMyOrders, adminFetch
+│   ├── lib/              # supabase.js, auth.js, addresses.js, catalogFilters.js, pressGlow.js
+│   ├── data/             # watches.js, brands.js
+│   ├── utils/            # preço, fotos, exclusão, importação JSON/lote, shippingEstimate.js
+│   ├── api.js            # Cliente HTTP para /api/* e /api/admin/*
 │   ├── App.jsx           # rotas e estado do carrinho
 │   └── index.css
 ├── backend/              # Código do Fastify (importado pelo handler serverless)
 │   ├── server.js         # exporta buildApp() — prefixo /api/*
-│   ├── config/env.js     # PORT, CORS_ORIGIN, SUPABASE_*, RESEND_*, etc.
+│   ├── config/env.js     # PORT, CORS_ORIGIN, SUPABASE_*, ORDER_TOKEN_SECRET (fallback)
 │   ├── lib/auth.js       # verificação do JWT do Supabase (+ JWKS cache)
 │   ├── lib/adminAuth.js  # role admin + MFA TOTP
+│   ├── lib/mfa.js        # TOTP (RFC 6238), recovery codes e token HMAC
 │   ├── db/pool.js        # pool PostgreSQL (pg) — max: 2, globalThis reuse
-│   ├── migrations/       # schema SQL + seed + runner (001–008)
-│   ├── routes/           # relogios.js, pedidos.js, admin.js
+│   ├── migrations/       # schema SQL idempotente + runner (001–016)
+│   ├── routes/           # relogios.js, marcas.js, pedidos.js, admin.js
 │   ├── schemas/          # validação JSON Schema
-│   ├── services/         # catalog.js, orders.js, admin.js, catalogAdmin.js, email.js, backup.js, tx.js
+│   ├── services/         # catalog, catalogAdmin, orders, admin, adminMfa, brands, watchImages, specItems, imageStorage, email, backup, tx
 │   └── utils/installments.js
+├── docs/                 # admin-mvp.md, filtros-catalogo-f0.md, runbook-catalogo.md
 ├── .env.example          # variáveis do front (VITE_*)
 ├── vercel.json           # rewrites /api/* → function, CSP, região iad1
 └── package.json          # engines.node: 22.x, script vercel-build
@@ -66,7 +70,7 @@ watchmods-ecommerce/
 | `VITE_WHATSAPP` | Config | WhatsApp com DDI/DDD |
 | `VITE_CONTACT_EMAIL` | Config | E-mail de contato do site |
 
-> **Não crie** `VITE_API_URL` nem `ORDER_TOKEN_SECRET`.
+> **Não crie** `VITE_API_URL` em produção (o front usa a mesma origem na Vercel). Em `backend/config/env.js`, `ORDER_TOKEN_SECRET` é opcional — se ausente, há fallback para `SUPABASE_JWT_SECRET` e depois `SUPABASE_DB_URL` (por isso não altere essas variáveis em produção, sob risco de invalidar tokens de pedidos).
 
 ## Scripts
 
@@ -76,13 +80,14 @@ npm run dev          # Vite dev server (proxy /api → localhost:3333)
 npm run build        # build de produção (vite build)
 npm run preview      # serve o build
 npm run lint         # oxlint
-npm run vercel-build # build + install backend deps (usado pela Vercel)
+npm run test         # vitest run src
+npm run vercel-build # alias para npm run build (usado pela Vercel)
 
 # Backend (local dev)
-cd backend && npm run dev     # node --watch server.js
-cd backend && npm start       # node server.js (porta 3333)
-cd backend && npm run migrate # cria tabelas + seed no Supabase
-cd backend && npm test        # roda testes (node --test)
+cd backend && npm run dev          # node --watch server.js
+cd backend && npm start            # node server.js (porta 3333)
+cd backend && npm run migrate      # aplica migrations SQL no Supabase
+node --test backend/tests/*.test.js # roda testes do backend usando deps da raiz (mesmo comando do CI)
 ```
 
 ## Endpoints (todos sob `/api/*`)
@@ -90,12 +95,13 @@ cd backend && npm test        # roda testes (node --test)
 | Método | Rota | Descrição |
 |--------|------|-----------|
 | GET | `/api/health` | Status da API |
-| GET | `/api/relogios` | Catálogo (`{ relogios: [...] }`) |
-| GET | `/api/relogios/:id` | Detalhe de um relógio |
+| GET | `/api/relogios` | Catálogo ativo (`{ relogios: [...] }`) |
+| GET | `/api/relogios/:id` | Detalhe de um relógio ativo |
+| GET | `/api/marcas` | Marcas públicas com descrição e contagem de relógios |
 | POST | `/api/pedidos` | Cria pedido idempotente; aceita `Authorization` opcional; retorna `pedidoId`, `total`, `parcelamento` |
 | GET | `/api/pedidos/:id` | Consulta do pedido: dono logado via Bearer ou `X-Order-Access-Token` |
 | GET | `/api/me/pedidos` | Histórico do cliente logado via Bearer |
-| POST/GET/PATCH | `/api/admin/*` | Dashboard, pedidos, relógios, auditoria, MFA, backup (admin + MFA) |
+| GET/POST/PATCH/PUT/DELETE | `/api/admin/*` | Dashboard, pedidos, relógios, marcas, auditoria, MFA e backup (admin + MFA) |
 
 O total é sempre recalculado no backend a partir de `itens[].id` + `quantity` e do parcelamento escolhido; o front envia só ids, dados do cliente, endereço e pagamento.
 
