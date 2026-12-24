@@ -54,7 +54,8 @@ export function buildApp(opts = {}) {
   const app = Fastify({ logger: loggerOptions, bodyLimit: 32768, ajv: { customOptions: { removeAdditional: false } }, ...opts });
 
   app.register(cors, {
-    origin: env.corsOrigins, methods: ['GET', 'POST', 'PATCH'],
+    // Inclui PUT e DELETE usados nas rotas admin de marcas e exclusão de relógios
+    origin: env.corsOrigins, methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
     allowedHeaders: CORS_ALLOWED_HEADERS,
     // O front lê o Retry-After do 429 para saber quanto esperar antes do retry
     exposedHeaders: ['Retry-After']

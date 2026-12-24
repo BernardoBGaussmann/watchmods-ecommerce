@@ -198,6 +198,25 @@ test('preflight CORS libera os headers usados pelo front (inclui X-Admin-MFA)', 
   await app.close();
 });
 
+test('preflight CORS do buildApp libera métodos PUT e DELETE usados no admin', async () => {
+  const app = buildApp({ logger: false });
+  for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE']) {
+    const res = await app.inject({
+      method: 'OPTIONS',
+      url: '/api/admin/marcas/123',
+      headers: {
+        origin: 'http://localhost:5173',
+        'access-control-request-method': method,
+        'access-control-request-headers': 'authorization,content-type,x-admin-mfa'
+      }
+    });
+    assert.equal(res.statusCode, 204, `preflight falhou para ${method}`);
+    const metodos = String(res.headers['access-control-allow-methods']).toUpperCase();
+    assert.ok(metodos.includes(method), `método ${method} deveria estar liberado no CORS`);
+  }
+  await app.close();
+});
+
 test('rate limit excedido responde 429 (nunca 500) com mensagem em pt-BR e Retry-After', async () => {
   const app = buildApp({ logger: false });
   let res;
