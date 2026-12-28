@@ -28,9 +28,13 @@ function WatchCard({ watch }) {
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block h-full cursor-pointer">
-      <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-2xl)] bg-accent-sand/30 transition-all duration-200 hover:-translate-y-1 hover:bg-accent-sand/60 hover:shadow-[var(--shadow-card-hover)] dark:bg-dark-card dark:hover:bg-[#252523]">
+      {/* Silhueta light: borda quente + sombra espresso + hover sutil.
+          Overrides dark: neutralizam borda/sombra e restauram translate/duração atuais,
+          mantendo o modo escuro 100% idêntico ao anterior. */}
+      <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-2xl)] border border-[#161311]/10 bg-accent-sand/30 shadow-[0_4px_18px_rgba(22,19,17,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8C6D46]/35 hover:bg-accent-sand/60 hover:shadow-[0_12px_28px_rgba(22,19,17,0.11)] dark:border-transparent dark:bg-dark-card dark:shadow-none dark:duration-200 dark:hover:-translate-y-1 dark:hover:border-transparent dark:hover:bg-[#252523] dark:hover:shadow-[var(--shadow-card-hover)]">
       {/* Imagem do relógio - aspect-square object-cover */}
-      <div className="aspect-square relative bg-bg overflow-hidden">
+      {/* Foto em fundo branco no light (dark:bg-bg = valor já renderizado hoje no dark) */}
+      <div className="aspect-square relative bg-white dark:bg-bg overflow-hidden">
         {foto && !fotoFalhou ? (
           <img
             src={foto}
@@ -74,20 +78,22 @@ function WatchCard({ watch }) {
         )}
       </div>
 
-      {/* Informações do relógio */}
-      <div className="flex flex-1 flex-col p-4 lg:p-2 xl:p-4 space-y-2">
-        {/* Marca: linha reservada mesmo quando vazia para manter a altura do card */}
-        <p className="min-h-4 truncate text-xs font-bold uppercase tracking-wider text-muted">{watch.brand?.name ?? ''}</p>
+      {/* Informações do relógio — light: divisória sutil + fundo areia para separar da página.
+          dark: divisória removida e fundo transparente (herda dark-card do article, como hoje). */}
+      <div className="flex flex-1 flex-col border-t border-[#161311]/8 bg-[#F2ECE1] p-4 lg:p-2 xl:p-4 space-y-2 dark:border-t-0 dark:bg-transparent">
+        {/* Marca: linha reservada mesmo quando vazia para manter a altura do card.
+            Light: contraste melhorado (60% espresso); dark: text-muted original. */}
+        <p className="min-h-4 truncate text-xs font-bold uppercase tracking-wider text-[#161311]/60 dark:text-muted">{watch.brand?.name ?? ''}</p>
         {/* Nome */}
         <h3 className="text-base font-semibold text-fg transition-colors group-hover:text-gold-on-light dark:group-hover:text-gold line-clamp-1">
           {watch.model || watch.name}
         </h3>
         {/* Linha única de metadados: referência e tamanho. Sem referência, o
             tamanho ocupa a linha inteira, sem espaço vazio nem duplicação. */}
-        <p className="min-h-4 truncate text-xs text-muted">
+        <p className="min-h-4 truncate text-xs text-[#161311]/60 dark:text-muted">
           {watch.reference && <span className="font-mono">Ref. {watch.reference}</span>}
           {watch.reference && watch.caseSize && <span className="mx-1.5" aria-hidden="true">·</span>}
-          {watch.caseSize && <span className="text-muted/70">{watch.caseSize}</span>}
+          {watch.caseSize && <span className="text-[#161311]/45 dark:text-muted/70">{watch.caseSize}</span>}
         </p>
 
         {/* Preço formatado BRL + botão Ver Detalhes, sempre no rodapé do card */}
@@ -95,7 +101,8 @@ function WatchCard({ watch }) {
           <span className="text-base font-bold text-fg lg:whitespace-nowrap xl:text-lg">
             {formatPrice(watch.price)}
           </span>
-          <span className="px-2 py-1.5 text-sm font-medium text-primary transition-colors hover:text-primary lg:whitespace-nowrap lg:px-0">
+          {/* Ver Detalhes: hover ganha toque bronze no light; dark mantém text-primary */}
+          <span className="px-2 py-1.5 text-sm font-medium text-primary transition-colors hover:text-[#8C6D46] dark:hover:text-primary lg:whitespace-nowrap lg:px-0">
             Ver Detalhes
           </span>
         </div>
