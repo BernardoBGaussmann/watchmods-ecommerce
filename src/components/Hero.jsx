@@ -91,10 +91,14 @@ function Hero() {
               id="hero-title"
               className="text-display-lg font-bold text-fg leading-tight mb-6 animate-slide-up"
             >
-              Relógios mecânicos{' '}
-              <em className="font-display italic font-medium text-gold">
-                customizados sob medida
-              </em>
+              {/* Título em duas linhas fixas: cada <span className="block"> força uma quebra própria,
+                  independente da largura disponível (sem depender do wrap natural do texto). */}
+              <span className="block">Relógios mecânicos</span>
+              <span className="block">
+                <em className="font-display italic font-medium text-gold">
+                  customizados sob medida
+                </em>
+              </span>
             </h1>
 
             {/* Subhead refinada */}
