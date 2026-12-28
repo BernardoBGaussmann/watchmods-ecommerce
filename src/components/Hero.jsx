@@ -1,71 +1,103 @@
 /**
  * Hero Component - WatchModsBR
- * Hero full-bleed: imagem de fundo (Seiko 62MAS) com texto sobreposto.
- * Uma única imagem por breakpoint via <picture>:
- *   - Desktop (≥1024px): hero-desktop.jpeg (cena ampla horizontal)
- *   - Mobile (<1024px):  hero-mobile-macro.jpeg (macro vertical no mostrador)
- * Overlay em degradê garante contraste dos textos claros em AMBOS os temas
- * (a Hero fica travada em tema escuro; as demais seções continuam alternando).
- * Container com altura fixa por breakpoint (svh/clamp) — zero layout shift.
+ * Hero full-bleed com imagem de fundo (Seiko 62MAS) e texto sobreposto.
+ * Uma imagem por breakpoint E por tema (4 variações, via <picture> + camadas .dark):
+ *   - Light mode: cena clara (couro claro/ardósia clara) com overlay claro e texto escuro.
+ *   - Dark mode:  cena escura com overlay escuro e texto claro.
+ * Cada breakpoint carrega só a sua imagem: desktop (≥1024px) usa a cena ampla;
+ * mobile (<1024px) usa o macro vertical do mostrador. A camada inativa é ocultada
+ * por display:none (dark:hidden / hidden dark:block) — zero flicker na troca de tema.
+ * Container com altura fixa por breakpoint — zero layout shift.
  */
 
 import { Link } from 'react-router-dom';
 
 // Caminhos das imagens — troque aqui se os arquivos mudarem de lugar.
-const HERO_IMAGE_DESKTOP = '/hero-desktop.jpeg';
-const HERO_IMAGE_MOBILE = '/hero-mobile-macro.jpeg';
+const HERO_IMAGE_LIGHT_DESKTOP = '/hero-desktop-light.jpeg';
+const HERO_IMAGE_LIGHT_MOBILE = '/hero-mobile-macro-light.jpeg';
+const HERO_IMAGE_DARK_DESKTOP = '/hero-desktop-dark.jpeg';
+const HERO_IMAGE_DARK_MOBILE = '/hero-mobile-macro-dark.jpeg';
 
 function Hero() {
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#161311] min-h-[560px] h-[78svh] max-h-[700px] lg:h-[580px] lg:min-h-[520px] xl:h-[620px]"
+      className="relative w-full overflow-hidden bg-[#FAF7F2] dark:bg-[#161311] min-h-[560px] h-[78svh] max-h-[700px] lg:h-[580px] lg:min-h-[520px] xl:h-[620px]"
       aria-labelledby="hero-title"
     >
-      {/* Imagem de fundo: absoluta e preenchendo o container fixo (object-cover, sem layout shift).
-          <source> desktop por media query; <img> base serve o macro mobile por padrão. */}
-      <picture className="absolute inset-0">
-        <source media="(min-width: 1024px)" srcSet={HERO_IMAGE_DESKTOP} />
-        <img
-          src={HERO_IMAGE_MOBILE}
-          alt="Relógio mecânico Seiko 62MAS em destaque"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="w-full h-full object-cover object-center"
+      {/* ===== Camada LIGHT MODE: cena clara + overlay claro + (texto escuro abaixo) ===== */}
+      <div className="absolute inset-0 dark:hidden">
+        {/* Imagem de fundo clara: absoluta, preenche o container fixo (sem layout shift). */}
+        <picture className="absolute inset-0">
+          <source media="(min-width: 1024px)" srcSet={HERO_IMAGE_LIGHT_DESKTOP} />
+          <img
+            src={HERO_IMAGE_LIGHT_MOBILE}
+            alt="Relógio mecânico Seiko 62MAS em destaque"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center"
+          />
+        </picture>
+        {/* Overlay claro p/ contraste — Mobile: degradê vertical sobre o macro */}
+        <div
+          className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#FAF7F2]/95 via-[#FAF7F2]/65 to-[#FAF7F2]/10 lg:hidden"
+          aria-hidden="true"
         />
-      </picture>
+        {/* Overlay claro p/ contraste — Desktop: degradê horizontal (claro à esquerda sob o texto) */}
+        <div
+          className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-[#FAF7F2]/85 lg:via-[#FAF7F2]/45 lg:to-transparent"
+          aria-hidden="true"
+        />
+      </div>
 
-      {/* Overlay p/ contraste — Mobile: degradê vertical forte sobre o macro */}
-      <div
-        className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#161311]/95 via-[#161311]/65 to-[#161311]/10 lg:hidden"
-        aria-hidden="true"
-      />
-      {/* Overlay p/ contraste — Desktop: degradê horizontal (escuro à esquerda sob o texto) */}
-      <div
-        className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-[#161311]/85 lg:via-[#161311]/45 lg:to-transparent"
-        aria-hidden="true"
-      />
+      {/* ===== Camada DARK MODE: cena escura + overlay escuro + (texto claro abaixo) ===== */}
+      <div className="absolute inset-0 hidden dark:block">
+        <picture className="absolute inset-0">
+          <source media="(min-width: 1024px)" srcSet={HERO_IMAGE_DARK_DESKTOP} />
+          <img
+            src={HERO_IMAGE_DARK_MOBILE}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover object-center"
+          />
+        </picture>
+        {/* Overlay escuro p/ contraste — Mobile: degradê vertical forte sobre o macro */}
+        <div
+          className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#161311]/95 via-[#161311]/65 to-[#161311]/10 lg:hidden"
+          aria-hidden="true"
+        />
+        {/* Overlay escuro p/ contraste — Desktop: degradê horizontal (escuro à esquerda sob o texto) */}
+        <div
+          className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-[#161311]/85 lg:via-[#161311]/45 lg:to-transparent"
+          aria-hidden="true"
+        />
+      </div>
 
-      {/* Conteúdo: ancorado embaixo no mobile, centralizado verticalmente no desktop */}
+      {/* Conteúdo: ancorado embaixo no mobile, centralizado verticalmente no desktop.
+          Cores dos textos alternam por tema via dark: (claro no dark, escuro no light). */}
       <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-6 pb-8 pt-24 lg:items-center lg:px-10 lg:py-16">
         <div className="max-w-xl text-left">
-          {/* Eyebrow: linha curta de curadoria acima do título */}
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#C8A87C] mb-2.5 animate-slide-up">
+          {/* Eyebrow: linha curta de curadoria acima do título (bronze legível por tema) */}
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#C8A87C] mb-2.5 animate-slide-up">
             Curadoria em Relojoaria
           </p>
 
           {/* Headline: sans-serif reta, travada em 2 linhas via block (sem wrap natural) */}
           <h1
             id="hero-title"
-            className="font-sans text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#FAF7F2] animate-slide-up"
+            className="font-sans text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#161311] dark:text-[#FAF7F2] animate-slide-up"
           >
             <span className="block">Relógios mecânicos</span>
-            <span className="block text-[#C8A87C]">customizados sob medida</span>
+            <span className="block text-[#8C6D46] dark:text-[#C8A87C]">
+              customizados sob medida
+            </span>
           </h1>
 
           {/* Subhead */}
           <p
-            className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#FAF7F2]/80 animate-slide-up"
+            className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#161311]/80 dark:text-[#FAF7F2]/80 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
             Cada peça é única. Movimentos suíços, acabamento artesanal e design
@@ -73,14 +105,14 @@ function Hero() {
           </p>
 
           {/* CTAs: primário (coleção) + secundário (marcas) — empilhados no mobile.
-              Sobre imagem escura: primário claro, secundário translúcido com blur. */}
+              Inversão de tema: light usa botão espresso escuro; dark usa botão claro. */}
           <div
             className="mt-6 flex flex-col sm:flex-row gap-3 animate-slide-up"
             style={{ animationDelay: '160ms', animationFillMode: 'backwards' }}
           >
             <a
               href="#relogios"
-              className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#FAF7F2] px-6 py-3 text-sm font-medium text-[#161311] transition hover:bg-[#EAE2D6] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#161311] px-6 py-3 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#2A2420] dark:bg-[#FAF7F2] dark:text-[#161311] dark:hover:bg-[#EAE2D6] active:scale-[0.98] cursor-pointer"
             >
               Ver Coleção
               <svg
@@ -100,7 +132,7 @@ function Hero() {
             </a>
             <Link
               to="/marcas"
-              className="inline-flex items-center justify-center rounded-sm border border-[#FAF7F2]/35 bg-[#161311]/25 backdrop-blur-[2px] px-6 py-3 text-sm font-medium text-[#FAF7F2] transition hover:border-[#C8A87C] hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center rounded-sm border border-[#161311]/30 bg-[#FAF7F2]/25 px-6 py-3 text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/35 dark:bg-[#161311]/25 dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
             >
               Conheça as Marcas
             </Link>
@@ -108,7 +140,7 @@ function Hero() {
 
           {/* Selos de confiança: flex-wrap sem divisores fixos (nada de "|" órfão na quebra) */}
           <div
-            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#FAF7F2]/80 animate-fade-in"
+            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#161311]/80 dark:text-[#FAF7F2]/80 animate-fade-in"
             style={{ animationDelay: '240ms', animationFillMode: 'backwards' }}
           >
             <span className="inline-flex items-center gap-2">
