@@ -21,7 +21,7 @@ const HERO_IMAGE_DARK_MOBILE = '/hero-mobile-macro-dark.jpeg';
 function Hero() {
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#FAF7F2] dark:bg-[#161311] min-h-[560px] h-[78svh] max-h-[700px] lg:h-[580px] lg:min-h-[520px] xl:h-[620px]"
+      className="relative w-full overflow-hidden bg-[#FAF7F2] dark:bg-[#161311] min-h-[580px] h-[80svh] max-h-[700px] sm:min-h-[640px] md:min-h-[700px] md:max-h-[780px] lg:h-[580px] lg:min-h-[520px] xl:h-[620px]"
       aria-labelledby="hero-title"
     >
       {/* ===== Camada LIGHT MODE: cena clara + overlay claro + (texto escuro abaixo) ===== */}
@@ -35,13 +35,14 @@ function Hero() {
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-[center_18%] lg:object-center"
+            className="w-full h-full object-cover object-[center_28%] lg:object-center"
           />
         </picture>
-        {/* Overlay claro p/ contraste — Mobile/Tablet: degradê vertical com base quase opaca
-            atrás de TODO o bloco de texto, zerando totalmente na área do logo/ponteiros */}
+        {/* Overlay claro p/ contraste — Mobile/Tablet: base firme atrás do bloco de texto,
+            sumindo antes do centro do mostrador; em telas muito estreitas (max-sm) o bloco
+            empilhado é mais alto, então o degradê só zera em 66% */}
         <div
-          className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(250,247,242,0.96)_0%,rgba(250,247,242,0.94)_40%,rgba(250,247,242,0.82)_52%,rgba(250,247,242,0.35)_64%,rgba(250,247,242,0)_76%)] lg:hidden"
+          className="absolute inset-0 pointer-events-none max-sm:bg-[linear-gradient(to_top,rgba(250,247,242,0.92)_0%,rgba(250,247,242,0.82)_26%,rgba(250,247,242,0.48)_40%,rgba(250,247,242,0.14)_50%,rgba(250,247,242,0)_66%)] sm:bg-[linear-gradient(to_top,rgba(250,247,242,0.92)_0%,rgba(250,247,242,0.82)_26%,rgba(250,247,242,0.48)_40%,rgba(250,247,242,0.14)_50%,rgba(250,247,242,0)_58%)] lg:hidden"
           aria-hidden="true"
         />
         {/* Overlay claro p/ contraste — Desktop: degradê horizontal com stops explícitos,
@@ -62,13 +63,14 @@ function Hero() {
             aria-hidden="true"
             loading="eager"
             decoding="async"
-            className="w-full h-full object-cover object-[center_18%] lg:object-center"
+            className="w-full h-full object-cover object-[center_28%] lg:object-center"
           />
         </picture>
-        {/* Overlay escuro p/ contraste — Mobile/Tablet: degradê vertical com base quase opaca
-            atrás de TODO o bloco de texto, zerando totalmente na área do logo/ponteiros */}
+        {/* Overlay escuro p/ contraste — Mobile/Tablet: base firme atrás do bloco de texto,
+            sumindo antes do centro do mostrador; em telas muito estreitas (max-sm) o bloco
+            empilhado é mais alto, então o degradê só zera em 66% */}
         <div
-          className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(22,19,17,0.96)_0%,rgba(22,19,17,0.93)_40%,rgba(22,19,17,0.80)_52%,rgba(22,19,17,0.35)_64%,rgba(22,19,17,0)_76%)] lg:hidden"
+          className="absolute inset-0 pointer-events-none max-sm:bg-[linear-gradient(to_top,rgba(22,19,17,0.92)_0%,rgba(22,19,17,0.82)_26%,rgba(22,19,17,0.48)_40%,rgba(22,19,17,0.14)_50%,rgba(22,19,17,0)_66%)] sm:bg-[linear-gradient(to_top,rgba(22,19,17,0.92)_0%,rgba(22,19,17,0.82)_26%,rgba(22,19,17,0.48)_40%,rgba(22,19,17,0.14)_50%,rgba(22,19,17,0)_58%)] lg:hidden"
           aria-hidden="true"
         />
         {/* Overlay escuro p/ contraste — Desktop: degradê horizontal com stops explícitos,
@@ -81,11 +83,11 @@ function Hero() {
 
       {/* Conteúdo: ancorado embaixo no mobile, centralizado verticalmente no desktop.
           Cores dos textos alternam por tema via dark: (claro no dark, escuro no light). */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-6 pb-8 pt-24 lg:items-center lg:px-10 lg:py-16">
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-6 pb-4 sm:pb-5 pt-24 lg:items-center lg:px-10 lg:py-16">
         {/* lg:max-w-[46%]: garante respiro antes do bisel em 1024–1280px ("medida" sem encostar) */}
         <div className="max-w-xl text-left lg:max-w-[46%]">
           {/* Eyebrow: peso e contraste reforçados no light abaixo de lg; desktop mantém o atual */}
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A5C38] dark:text-[#D4B487] lg:font-medium lg:text-[#8C6D46] dark:lg:text-[#C8A87C] mb-2.5 animate-slide-up">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A5C38] dark:text-[#D4B487] lg:font-medium lg:text-[#8C6D46] dark:lg:text-[#C8A87C] mb-1.5 lg:mb-2.5 animate-slide-up">
             Curadoria em Relojoaria
           </p>
 
@@ -102,7 +104,7 @@ function Hero() {
 
           {/* Subhead */}
           <p
-            className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#161311]/85 dark:text-[#FAF7F2]/85 animate-slide-up"
+            className="mt-2 lg:mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#161311]/85 dark:text-[#FAF7F2]/85 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
             Cada peça é única. Movimentos suíços, acabamento artesanal e design
@@ -112,7 +114,7 @@ function Hero() {
           {/* CTAs: primário (coleção) + secundário (marcas) — empilhados no mobile.
               Inversão de tema: light usa botão espresso escuro; dark usa botão claro. */}
           <div
-            className="mt-6 flex flex-col sm:flex-row gap-3 animate-slide-up"
+            className="mt-4 lg:mt-6 flex flex-col sm:flex-row gap-3 animate-slide-up"
             style={{ animationDelay: '160ms', animationFillMode: 'backwards' }}
           >
             <a
@@ -139,7 +141,7 @@ function Hero() {
                 de vazar atrás do texto); desktop preserva o translúcido leve atual. */}
             <Link
               to="/marcas"
-              className="inline-flex items-center justify-center rounded-sm border border-[#161311]/25 bg-[#FAF7F2]/85 backdrop-blur-sm lg:bg-[#FAF7F2]/25 lg:backdrop-blur-none px-6 py-3 text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/35 dark:bg-[#161311]/75 dark:backdrop-blur-sm dark:lg:bg-[#161311]/25 dark:lg:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center rounded-sm border border-[#161311]/20 bg-[#FAF7F2]/85 backdrop-blur-sm lg:border-[#161311]/25 lg:bg-[#FAF7F2]/25 lg:backdrop-blur-none px-6 py-3 text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/30 dark:bg-[#161311]/75 dark:backdrop-blur-sm dark:lg:border-[#FAF7F2]/35 dark:lg:bg-[#161311]/25 dark:lg:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
             >
               Conheça as Marcas
             </Link>
@@ -147,7 +149,7 @@ function Hero() {
 
           {/* Selos de confiança: flex-wrap sem divisores fixos (nada de "|" órfão na quebra) */}
           <div
-            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#161311]/80 dark:text-[#FAF7F2]/80 animate-fade-in"
+            className="mt-3.5 lg:mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#161311]/80 dark:text-[#FAF7F2]/80 animate-fade-in"
             style={{ animationDelay: '240ms', animationFillMode: 'backwards' }}
           >
             <span className="inline-flex items-center gap-2">
