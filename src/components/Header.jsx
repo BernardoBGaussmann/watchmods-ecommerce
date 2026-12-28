@@ -65,44 +65,46 @@ function Header({ cartCount = 0 }) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-bg/95 backdrop-blur-sm border-b border-border">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Navegação principal">
-        {/* Container horizontal: logo e links à esquerda, ações à direita */}
-        <div className="flex items-center justify-between h-16 w-full gap-4">
+        {/* Container de 3 áreas reais no fluxo normal (sem position:absolute):
+            esquerda = logo (shrink-0) · centro = navegação · direita = ações (shrink-0) */}
+        <div className="flex items-center justify-between h-16 w-full gap-3 lg:gap-6">
 
-          {/* Grupo esquerdo: logo seguido dos links, sem espaço flexível */}
-          <div className="flex min-w-0 items-center gap-6 md:gap-8">
+          {/* Esquerda: apenas o logo — shrink-0 para nunca ser comprimido */}
+          <div className="flex shrink-0 items-center">
             <Link
               to="/"
-              className={`${isMobileSearchOpen ? 'text-lg sm:text-2xl' : 'text-2xl'} font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors shrink-0`}
+              className={`${isMobileSearchOpen ? 'text-lg sm:text-2xl' : 'text-2xl'} font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors`}
               aria-label="WatchModsBR - Página inicial"
             >
               WATCHMODSBR
             </Link>
-
-            {/* Navegação (Desktop) */}
-            <div className={`hidden md:items-center md:gap-6 ${isMobileSearchOpen ? 'lg:flex' : 'md:flex'}`}>
-              <Link to="/" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
-              <Link to="/relogios" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
-              <Link to="/marcas" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Marcas</Link>
-              <Link to="/sobre" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Sobre</Link>
-              <Link to="/contato" className="text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Contato</Link>
-            </div>
           </div>
 
-          {/* Busca expandida (abaixo de lg) */}
+          {/* Centro: navegação (a partir de md). Links whitespace-nowrap shrink-0:
+              nunca quebram linha nem invadem as ações à direita */}
+          <div className={`hidden min-w-0 items-center gap-3.5 lg:gap-5 text-[13px] lg:text-sm ${isMobileSearchOpen ? 'xl:flex' : 'md:flex'}`}>
+            <Link to="/" className="whitespace-nowrap shrink-0 font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Início</Link>
+            <Link to="/relogios" className="whitespace-nowrap shrink-0 font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Relógios</Link>
+            <Link to="/marcas" className="whitespace-nowrap shrink-0 font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Marcas</Link>
+            <Link to="/sobre" className="whitespace-nowrap shrink-0 font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Sobre</Link>
+            <Link to="/contato" className="whitespace-nowrap shrink-0 font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors" onClick={closeMobileMenu}>Contato</Link>
+          </div>
+
+          {/* Busca expandida (abaixo de xl): ocupa o espaço do centro quando aberta */}
           {isMobileSearchOpen && (
-            <div id="busca-mobile" className="flex lg:hidden min-w-0 items-center justify-end gap-2">
+            <div id="busca-mobile" className="flex xl:hidden flex-1 min-w-0 items-center justify-end gap-2">
               <HeaderSearch variant="mobile" onClose={() => setIsMobileSearchOpen(false)} />
             </div>
           )}
 
           {/* Ações - Direita */}
-          <div className="flex items-center gap-1 md:gap-3 lg:gap-4 shrink-0">
-            {/* Lupa: abre a busca expandida abaixo de lg */}
+          <div className="flex items-center gap-2 lg:gap-3 shrink-0 min-w-0">
+            {/* Lupa: abre a busca expandida abaixo de xl (768–1279px usa lupa, não barra aberta) */}
             <button
               ref={searchButtonRef}
               type="button"
               onClick={() => { setIsMobileSearchOpen((open) => !open); closeMobileMenu(); }}
-              className={`lg:hidden ${isMobileSearchOpen ? 'hidden' : 'inline-flex'} p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]`}
+              className={`xl:hidden ${isMobileSearchOpen ? 'hidden' : 'inline-flex'} p-2 rounded-[var(--radius-lg)] text-fg hover:bg-accent-sand shrink-0 cursor-pointer hover:scale-[1.05] transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]`}
               aria-label="Abrir busca"
               aria-expanded={isMobileSearchOpen}
               aria-controls="busca-mobile"
@@ -112,8 +114,8 @@ function Header({ cartCount = 0 }) {
               </svg>
             </button>
 
-            {/* Busca compacta (desktop, lg+) */}
-            <div className="hidden lg:block">
+            {/* Busca compacta (desktop amplo, xl+) */}
+            <div className="hidden xl:block">
               <HeaderSearch />
             </div>
 
@@ -160,14 +162,19 @@ function Header({ cartCount = 0 }) {
                 <button
                   ref={accountButtonRef}
                   type="button"
-                  className="max-w-20 lg:max-w-32 truncate text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer rounded-[var(--radius-lg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex max-w-[140px] 2xl:max-w-[180px] items-center truncate text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors cursor-pointer rounded-[var(--radius-lg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   title="Minha conta"
                   aria-haspopup="menu"
                   aria-expanded={isAccountMenuOpen}
                   aria-controls="account-menu"
                   onClick={() => setIsAccountMenuOpen((open) => !open)}
                 >
-                  {nome}
+                  {/* Ícone de conta: md–xl (o nome completo apertaria a linha; tooltip cobre o acesso) */}
+                  <svg className="w-5 h-5 shrink-0 xl:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  {/* Nome: só a partir de xl, com truncate para e-mails longos */}
+                  <span className="hidden min-w-0 truncate xl:inline">{nome}</span>
                 </button>
                 <div
                   id="account-menu"
@@ -196,7 +203,7 @@ function Header({ cartCount = 0 }) {
                 </div>
               </div>
             ) : (
-              <Link to="/entrar" className="hidden md:inline text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors">Entrar</Link>
+              <Link to="/entrar" className="hidden md:inline whitespace-nowrap shrink-0 text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors">Entrar</Link>
             )}
 
             {/* Carrinho - SVG com tamanho fixo */}

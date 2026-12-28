@@ -70,8 +70,14 @@ function WatchGrid() {
             2 colunas até 767px (mínimo 2, nunca 1), 3 colunas de 768px a 1023px
             (janelas médias/desktop intermediário) e 4 colunas a partir de 1024px. */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
-          {featuredWatches.map((watch) => (
-            <WatchCard key={watch.id} watch={watch} />
+          {featuredWatches.map((watch, index) => (
+            /* 4º card: oculto apenas na faixa md (768–1023px), onde o grid tem 3 colunas —
+               sem ele, o quarto relógio viraria item órfão na segunda linha */
+            <WatchCard
+              key={watch.id}
+              watch={watch}
+              className={index === 3 ? 'md:hidden lg:block' : ''}
+            />
           ))}
         </div>
 
