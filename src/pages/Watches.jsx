@@ -155,7 +155,7 @@ function Watches() {
             </div>
 
             {results.length > 0 ? (
-              {/* Mesmo gap do grid de destaques (12px no mobile, 24px a partir de md) */}
+              // Mesmo gap do grid de destaques (12px no mobile, 24px a partir de md)
               <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-6">
                 {results.map((watch) => (
                   <WatchCard key={watch.id} watch={watch} />
