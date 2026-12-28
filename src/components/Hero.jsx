@@ -120,7 +120,7 @@ function Hero() {
           >
             <a
               href="#relogios"
-              className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#161311] px-5 py-2.5 md:px-4 md:py-2.5 lg:px-6 lg:py-3 text-sm md:text-[13px] lg:text-sm font-medium text-[#FAF7F2] transition hover:bg-[#2A2420] dark:bg-[#FAF7F2] dark:text-[#161311] dark:hover:bg-[#EAE2D6] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[#161311] px-5 py-2.5 md:px-4 md:py-2.5 lg:px-6 lg:py-3 text-sm md:text-[13px] lg:text-sm font-medium text-[#FAF7F2] transition hover:bg-[#2A2420] dark:bg-[#FAF7F2] dark:text-[#161311] dark:hover:bg-[#EAE2D6] active:scale-[0.98] cursor-pointer"
             >
               Ver Coleção
               <svg
@@ -142,7 +142,7 @@ function Hero() {
                 de vazar atrás do texto); desktop preserva o translúcido leve atual. */}
             <Link
               to="/marcas"
-              className="inline-flex items-center justify-center rounded-sm border border-[#161311]/20 bg-[#FAF7F2]/85 backdrop-blur-sm md:border-[#161311]/25 md:bg-[#FAF7F2]/25 md:backdrop-blur-none px-5 py-2.5 md:px-4 md:py-2.5 lg:px-6 lg:py-3 text-sm md:text-[13px] lg:text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/30 dark:bg-[#161311]/75 dark:backdrop-blur-sm dark:md:border-[#FAF7F2]/35 dark:md:bg-[#161311]/25 dark:md:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center rounded-[var(--radius-lg)] border border-[#161311]/20 bg-[#FAF7F2]/85 backdrop-blur-sm md:border-[#161311]/25 md:bg-[#FAF7F2]/25 md:backdrop-blur-none px-5 py-2.5 md:px-4 md:py-2.5 lg:px-6 lg:py-3 text-sm md:text-[13px] lg:text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/30 dark:bg-[#161311]/75 dark:backdrop-blur-sm dark:md:border-[#FAF7F2]/35 dark:md:bg-[#161311]/25 dark:md:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
             >
               Conheça as Marcas
             </Link>
