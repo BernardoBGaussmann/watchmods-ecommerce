@@ -48,7 +48,7 @@ export default function HeaderSearch({ variant = 'desktop', onClose = null }) {
   const inputId = `busca-topo-${variant}`;
   const closeLabel = term ? 'Limpar busca e fechar' : 'Fechar busca';
 
-  // Esc fecha a busca expandida (abaixo de lg) e devolve o foco à lupa.
+  // Esc fecha a busca expandida (abaixo de xl) e devolve o foco à lupa.
   const handleKeyDown = (event) => {
     if (event.key === 'Escape' && mobile) {
       event.preventDefault();
@@ -74,7 +74,7 @@ export default function HeaderSearch({ variant = 'desktop', onClose = null }) {
           onChange={(event) => setTerm(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Buscar modelo"
-          className={`${mobile ? 'w-full' : 'w-40 lg:w-52'} rounded-full! border border-border bg-card py-2 pl-8 pr-7 text-sm text-fg placeholder:text-muted transition-colors focus:outline-none focus:border-transparent focus:ring-2 focus:ring-gold [&::-webkit-search-cancel-button]:hidden`}
+          className={`${mobile ? 'w-full' : 'w-[200px] 2xl:w-[250px]'} rounded-full! border border-border bg-card py-2 pl-9 pr-7 text-sm text-fg placeholder:text-muted transition-colors focus:outline-none focus:border-transparent focus:ring-2 focus:ring-gold [&::-webkit-search-cancel-button]:hidden`}
         />
         {(term || mobile) && (
           <button
