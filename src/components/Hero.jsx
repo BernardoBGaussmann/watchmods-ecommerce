@@ -35,13 +35,13 @@ function Hero() {
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-[center_18%] lg:object-center"
           />
         </picture>
-        {/* Overlay claro p/ contraste — Mobile: degradê vertical limitado à metade inferior,
-            deixando o centro/topo do mostrador limpo */}
+        {/* Overlay claro p/ contraste — Mobile/Tablet: degradê vertical com base quase opaca
+            atrás de TODO o bloco de texto, zerando totalmente na área do logo/ponteiros */}
         <div
-          className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none bg-gradient-to-t from-[#FAF7F2]/85 via-[#FAF7F2]/40 to-transparent lg:hidden"
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(250,247,242,0.96)_0%,rgba(250,247,242,0.94)_40%,rgba(250,247,242,0.82)_52%,rgba(250,247,242,0.35)_64%,rgba(250,247,242,0)_76%)] lg:hidden"
           aria-hidden="true"
         />
         {/* Overlay claro p/ contraste — Desktop: degradê horizontal com stops explícitos,
@@ -62,13 +62,13 @@ function Hero() {
             aria-hidden="true"
             loading="eager"
             decoding="async"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-[center_18%] lg:object-center"
           />
         </picture>
-        {/* Overlay escuro p/ contraste — Mobile: degradê vertical limitado à metade inferior,
-            deixando o centro/topo do mostrador limpo */}
+        {/* Overlay escuro p/ contraste — Mobile/Tablet: degradê vertical com base quase opaca
+            atrás de TODO o bloco de texto, zerando totalmente na área do logo/ponteiros */}
         <div
-          className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none bg-gradient-to-t from-[#161311]/85 via-[#161311]/40 to-transparent lg:hidden"
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(22,19,17,0.96)_0%,rgba(22,19,17,0.93)_40%,rgba(22,19,17,0.80)_52%,rgba(22,19,17,0.35)_64%,rgba(22,19,17,0)_76%)] lg:hidden"
           aria-hidden="true"
         />
         {/* Overlay escuro p/ contraste — Desktop: degradê horizontal com stops explícitos,
@@ -84,8 +84,8 @@ function Hero() {
       <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-6 pb-8 pt-24 lg:items-center lg:px-10 lg:py-16">
         {/* lg:max-w-[46%]: garante respiro antes do bisel em 1024–1280px ("medida" sem encostar) */}
         <div className="max-w-xl text-left lg:max-w-[46%]">
-          {/* Eyebrow: linha curta de curadoria acima do título (bronze legível por tema) */}
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#C8A87C] mb-2.5 animate-slide-up">
+          {/* Eyebrow: peso e contraste reforçados no light abaixo de lg; desktop mantém o atual */}
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A5C38] dark:text-[#D4B487] lg:font-medium lg:text-[#8C6D46] dark:lg:text-[#C8A87C] mb-2.5 animate-slide-up">
             Curadoria em Relojoaria
           </p>
 
@@ -102,7 +102,7 @@ function Hero() {
 
           {/* Subhead */}
           <p
-            className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#161311]/80 dark:text-[#FAF7F2]/80 animate-slide-up"
+            className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#161311]/85 dark:text-[#FAF7F2]/85 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
             Cada peça é única. Movimentos suíços, acabamento artesanal e design
@@ -135,9 +135,11 @@ function Hero() {
                 />
               </svg>
             </a>
+            {/* Botão secundário: fundo translúcido/fosco firme abaixo de lg (impede o bisel
+                de vazar atrás do texto); desktop preserva o translúcido leve atual. */}
             <Link
               to="/marcas"
-              className="inline-flex items-center justify-center rounded-sm border border-[#161311]/30 bg-[#FAF7F2]/25 px-6 py-3 text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/35 dark:bg-[#161311]/25 dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center rounded-sm border border-[#161311]/25 bg-[#FAF7F2]/85 backdrop-blur-sm lg:bg-[#FAF7F2]/25 lg:backdrop-blur-none px-6 py-3 text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/35 dark:bg-[#161311]/75 dark:backdrop-blur-sm dark:lg:bg-[#161311]/25 dark:lg:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
             >
               Conheça as Marcas
             </Link>
