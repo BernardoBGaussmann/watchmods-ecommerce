@@ -38,11 +38,10 @@ function Hero() {
             className="w-full h-full object-cover object-[center_28%] md:object-[62%_center] lg:object-center"
           />
         </picture>
-        {/* Overlay claro p/ contraste — Mobile (< md): base firme atrás do bloco de texto,
-            faixas intermediárias suavizadas para revelar o mostrador; em telas muito
-            estreitas (max-sm) o bloco empilhado é mais alto, então o degradê só zera em 66% */}
+        {/* Overlay claro p/ contraste — Mobile (< md): stops densos escondem WATER 150 PROOF,
+            DIASHOCK e o lume inferior atrás do texto, zerando abaixo do SEIKO AUTOMATIC */}
         <div
-          className="absolute inset-0 pointer-events-none max-sm:bg-[linear-gradient(to_top,rgba(250,247,242,0.92)_0%,rgba(250,247,242,0.82)_26%,rgba(250,247,242,0.48)_40%,rgba(250,247,242,0.14)_50%,rgba(250,247,242,0)_66%)] sm:bg-[linear-gradient(to_top,rgba(250,247,242,0.92)_0%,rgba(250,247,242,0.70)_26%,rgba(250,247,242,0.42)_40%,rgba(250,247,242,0.12)_50%,rgba(250,247,242,0)_58%)] md:hidden"
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(250,247,242,0.98)_0%,rgba(250,247,242,0.96)_38%,rgba(250,247,242,0.90)_50%,rgba(250,247,242,0.72)_57%,rgba(250,247,242,0.28)_63%,rgba(250,247,242,0)_69%)] md:hidden"
           aria-hidden="true"
         />
         {/* Overlay claro p/ contraste — Desktop (a partir de md): degradê horizontal com stops
@@ -66,11 +65,10 @@ function Hero() {
             className="w-full h-full object-cover object-[center_28%] md:object-[62%_center] lg:object-center"
           />
         </picture>
-        {/* Overlay escuro p/ contraste — Mobile (< md): base firme atrás do bloco de texto,
-            faixas intermediárias suavizadas para revelar o mostrador; em telas muito
-            estreitas (max-sm) o bloco empilhado é mais alto, então o degradê só zera em 66% */}
+        {/* Overlay escuro p/ contraste — Mobile (< md): stops densos escondem WATER 150 PROOF,
+            DIASHOCK e o lume inferior atrás do texto, zerando abaixo do SEIKO AUTOMATIC */}
         <div
-          className="absolute inset-0 pointer-events-none max-sm:bg-[linear-gradient(to_top,rgba(22,19,17,0.92)_0%,rgba(22,19,17,0.82)_26%,rgba(22,19,17,0.48)_40%,rgba(22,19,17,0.14)_50%,rgba(22,19,17,0)_66%)] sm:bg-[linear-gradient(to_top,rgba(22,19,17,0.92)_0%,rgba(22,19,17,0.70)_26%,rgba(22,19,17,0.42)_40%,rgba(22,19,17,0.12)_50%,rgba(22,19,17,0)_58%)] md:hidden"
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(22,19,17,0.97)_0%,rgba(22,19,17,0.93)_38%,rgba(22,19,17,0.84)_50%,rgba(22,19,17,0.62)_57%,rgba(22,19,17,0.22)_63%,rgba(22,19,17,0)_69%)] md:hidden"
           aria-hidden="true"
         />
         {/* Overlay escuro p/ contraste — Desktop (a partir de md): degradê horizontal com stops
@@ -88,7 +86,7 @@ function Hero() {
             ("medida" sem encostar no relógio) */}
         <div className="max-w-xl text-left md:max-w-[48%] lg:max-w-[46%]">
           {/* Eyebrow: peso e contraste reforçados no light abaixo de lg; desktop mantém o atual */}
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A5C38] dark:text-[#D4B487] md:font-medium md:text-[#8C6D46] dark:md:text-[#C8A87C] mb-1.5 md:mb-2.5 animate-slide-up">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6E5230] dark:text-[#DFC498] md:font-medium md:text-[#8C6D46] dark:md:text-[#C8A87C] mb-1 md:mb-2.5 animate-slide-up">
             Curadoria em Relojoaria
           </p>
 
@@ -98,14 +96,14 @@ function Hero() {
             className="font-sans text-[clamp(1.65rem,3.3vw,3.4rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#161311] dark:text-[#FAF7F2] animate-slide-up"
           >
             <span className="block">Relógios mecânicos</span>
-            <span className="block text-[#8C6D46] dark:text-[#C8A87C]">
+            <span className="block text-[#6E5230] dark:text-[#DFC498] md:text-[#8C6D46] dark:md:text-[#C8A87C]">
               customizados sob medida
             </span>
           </h1>
 
           {/* Subhead */}
           <p
-            className="mt-2 md:mt-3 max-w-md text-sm md:text-[13px] lg:text-base leading-relaxed text-[#161311]/85 dark:text-[#FAF7F2]/85 animate-slide-up"
+            className="mt-2 md:mt-3 max-w-md text-sm md:text-[13px] lg:text-base leading-relaxed text-[#161311]/90 dark:text-[#FAF7F2]/90 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
             Cada peça é única. Movimentos suíços, acabamento artesanal e design
@@ -115,7 +113,7 @@ function Hero() {
           {/* CTAs: primário (coleção) + secundário (marcas) — empilhados no mobile.
               Inversão de tema: light usa botão espresso escuro; dark usa botão claro. */}
           <div
-            className="mt-4 md:mt-6 flex flex-col sm:flex-row gap-3 animate-slide-up"
+            className="mt-3.5 md:mt-6 flex flex-col sm:flex-row gap-3 animate-slide-up"
             style={{ animationDelay: '160ms', animationFillMode: 'backwards' }}
           >
             <a
@@ -142,7 +140,7 @@ function Hero() {
                 de vazar atrás do texto); desktop preserva o translúcido leve atual. */}
             <Link
               to="/marcas"
-              className="inline-flex items-center justify-center rounded-[var(--radius-lg)] border border-[#161311]/20 bg-[#FAF7F2]/85 backdrop-blur-sm md:border-[#161311]/25 md:bg-[#FAF7F2]/25 md:backdrop-blur-none px-5 py-2.5 md:px-4 md:py-2.5 lg:px-6 lg:py-3 text-sm md:text-[13px] lg:text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/30 dark:bg-[#161311]/75 dark:backdrop-blur-sm dark:md:border-[#FAF7F2]/35 dark:md:bg-[#161311]/25 dark:md:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center rounded-[var(--radius-lg)] border border-[#161311]/20 bg-[#FAF7F2]/92 backdrop-blur-sm md:border-[#161311]/25 md:bg-[#FAF7F2]/25 md:backdrop-blur-none px-5 py-2.5 md:px-4 md:py-2.5 lg:px-6 lg:py-3 text-sm md:text-[13px] lg:text-sm font-medium text-[#161311] transition hover:border-[#8C6D46] hover:text-[#8C6D46] dark:border-[#FAF7F2]/30 dark:bg-[#161311]/85 dark:backdrop-blur-sm dark:md:border-[#FAF7F2]/35 dark:md:bg-[#161311]/25 dark:md:backdrop-blur-none dark:text-[#FAF7F2] dark:hover:border-[#C8A87C] dark:hover:text-[#C8A87C] active:scale-[0.98] cursor-pointer"
             >
               Conheça as Marcas
             </Link>
@@ -150,7 +148,7 @@ function Hero() {
 
           {/* Selos de confiança: flex-wrap sem divisores fixos (nada de "|" órfão na quebra) */}
           <div
-            className="mt-3.5 md:mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#161311]/80 dark:text-[#FAF7F2]/80 animate-fade-in"
+            className="mt-3 md:mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] md:gap-x-5 md:text-xs font-medium text-[#161311]/85 dark:text-[#FAF7F2]/85 animate-fade-in"
             style={{ animationDelay: '240ms', animationFillMode: 'backwards' }}
           >
             <span className="inline-flex items-center gap-2">
