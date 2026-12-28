@@ -383,7 +383,9 @@ function WatchDetails({ onAddToCart, cart = [] }) {
             <h2 id="ficha-tecnica-title" className="text-2xl font-bold text-fg uppercase tracking-wider mb-8 text-center">
               Ficha Técnica
             </h2>
-            <div className="hidden lg:grid lg:grid-cols-2 gap-12">
+            {/* Ficha técnica: blocos empilhados no mobile/tablet, 2 colunas no desktop.
+                Sempre visível — igual ao desktop, apenas um bloco abaixo do outro. */}
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
               {/* Coluna esquerda: GERAL, CAIXA, PROCEDENCIA */}
               <div className="space-y-8">
                 {renderSpecColumn(effectiveSpecItems, ['GERAL', 'CAIXA', 'PROCEDENCIA'])}
@@ -392,35 +394,6 @@ function WatchDetails({ onAddToCart, cart = [] }) {
               <div className="space-y-8">
                 {renderSpecColumn(effectiveSpecItems, ['MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'])}
               </div>
-            </div>
-
-            {/* Mobile: accordion por bloco */}
-            <div className="lg:hidden mt-8 space-y-4">
-              {['GERAL', 'CAIXA', 'PROCEDENCIA', 'MOVIMENTO', 'MOSTRADOR_E_PULSEIRA'].map((block) => {
-                const items = effectiveSpecItems.filter(s => s.block === block);
-                if (!items.length) return null;
-                const label = BLOCK_LABELS[block] ?? block;
-                return (
-                  <details key={block} className="group border border-border rounded-[var(--radius-xl)] overflow-hidden bg-card">
-                    <summary className="flex items-center justify-between p-4 bg-accent-sand cursor-pointer list-none select-none">
-                      <span className="font-semibold text-fg uppercase tracking-wide">{label}</span>
-                      <svg className="w-5 h-5 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </summary>
-                    <div className="p-4 space-y-3">
-                      <dl className="space-y-2 divide-y divide-border">
-                        {items.map((item, idx) => (
-                          <div key={idx} className="flex flex-col sm:flex-row gap-2">
-                            <dt className="text-sm font-medium text-muted shrink-0 sm:w-48">{item.label}</dt>
-                            <dd className="text-sm text-fg break-words">{item.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
-                  </details>
-                );
-              })}
             </div>
           </div>
         </section>
