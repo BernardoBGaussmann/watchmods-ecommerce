@@ -55,7 +55,7 @@ function WatchCard({ watch }) {
             src={segundaFoto}
             alt=""
             aria-hidden="true"
-            className={`absolute inset-0 h-full w-full object-cover bg-bg opacity-0 transition-opacity duration-300 ${temSegundaFoto ? 'group-hover:opacity-100' : ''}${grayscale}`}
+            className={`absolute inset-0 h-full w-full object-cover bg-white opacity-0 transition-opacity duration-300 ${temSegundaFoto ? 'group-hover:opacity-100' : ''}${grayscale}`}
             onLoad={() => setSegundaCarregou(true)}
             onError={() => setSegundaFalhou(true)}
           />

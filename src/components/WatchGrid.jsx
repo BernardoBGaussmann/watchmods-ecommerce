@@ -66,8 +66,10 @@ function WatchGrid() {
           Relógios em Destaque
         </h2>
 
-        {/* Grid responsivo de relógios - 4 fixos */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Grid responsivo alinhado aos breakpoints da Hero:
+            2 colunas até 767px (mínimo 2, nunca 1), 3 colunas de 768px a 1023px
+            (janelas médias/desktop intermediário) e 4 colunas a partir de 1024px. */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
           {featuredWatches.map((watch) => (
             <WatchCard key={watch.id} watch={watch} />
           ))}
