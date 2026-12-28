@@ -28,10 +28,10 @@ function WatchCard({ watch }) {
 
   return (
     <Link to={`/relogio/${watch.id}`} className="block h-full cursor-pointer">
-      {/* Silhueta light: borda quente + sombra espresso + hover sutil.
+      {/* Silhueta light: fio fino neutro (black/6%) + sombra difusa e discreta + hover sutil neutro.
           Overrides dark: neutralizam borda/sombra e restauram translate/duração atuais,
           mantendo o modo escuro 100% idêntico ao anterior. */}
-      <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-2xl)] border border-[#161311]/10 bg-accent-sand/30 shadow-[0_4px_18px_rgba(22,19,17,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8C6D46]/35 hover:bg-accent-sand/60 hover:shadow-[0_12px_28px_rgba(22,19,17,0.11)] dark:border-transparent dark:bg-dark-card dark:shadow-none dark:duration-200 dark:hover:-translate-y-1 dark:hover:border-transparent dark:hover:bg-[#252523] dark:hover:shadow-[var(--shadow-card-hover)]">
+      <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-2xl)] border border-black/[0.06] bg-accent-sand/30 shadow-[0_4px_20px_rgba(0,0,0,0.035)] transition-all duration-300 hover:-translate-y-0.5 hover:border-black/15 hover:bg-accent-sand/60 hover:shadow-[0_10px_28px_rgba(0,0,0,0.07)] dark:border-transparent dark:bg-dark-card dark:shadow-none dark:duration-200 dark:hover:-translate-y-1 dark:hover:border-transparent dark:hover:bg-[#252523] dark:hover:shadow-[var(--shadow-card-hover)]">
       {/* Imagem do relógio - aspect-square object-cover */}
       {/* Foto em fundo branco no light (dark:bg-bg = valor já renderizado hoje no dark) */}
       <div className="aspect-square relative bg-white dark:bg-bg overflow-hidden">
@@ -78,22 +78,23 @@ function WatchCard({ watch }) {
         )}
       </div>
 
-      {/* Informações do relógio — light: divisória sutil + fundo areia para separar da página.
+      {/* Informações do relógio — light: divisória finíssima neutra + fundo cinza-pedra off-white
+          (#F2F2F0, sem subtom amarelado) separando da foto branca e do fundo da página.
           dark: divisória removida e fundo transparente (herda dark-card do article, como hoje). */}
-      <div className="flex flex-1 flex-col border-t border-[#161311]/8 bg-[#F2ECE1] p-4 lg:p-2 xl:p-4 space-y-2 dark:border-t-0 dark:bg-transparent">
+      <div className="flex flex-1 flex-col border-t border-black/[0.05] bg-[#F2F2F0] p-4 lg:p-2 xl:p-4 space-y-2 dark:border-t-0 dark:bg-transparent">
         {/* Marca: linha reservada mesmo quando vazia para manter a altura do card.
-            Light: contraste melhorado (60% espresso); dark: text-muted original. */}
-        <p className="min-h-4 truncate text-xs font-bold uppercase tracking-wider text-[#161311]/60 dark:text-muted">{watch.brand?.name ?? ''}</p>
+            Light: cinza neutro legível (sem puxar para marrom); dark: text-muted original. */}
+        <p className="min-h-4 truncate text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-muted">{watch.brand?.name ?? ''}</p>
         {/* Nome */}
         <h3 className="text-base font-semibold text-fg transition-colors group-hover:text-gold-on-light dark:group-hover:text-gold line-clamp-1">
           {watch.model || watch.name}
         </h3>
         {/* Linha única de metadados: referência e tamanho. Sem referência, o
             tamanho ocupa a linha inteira, sem espaço vazio nem duplicação. */}
-        <p className="min-h-4 truncate text-xs text-[#161311]/60 dark:text-muted">
+        <p className="min-h-4 truncate text-xs text-neutral-500 dark:text-muted">
           {watch.reference && <span className="font-mono">Ref. {watch.reference}</span>}
           {watch.reference && watch.caseSize && <span className="mx-1.5" aria-hidden="true">·</span>}
-          {watch.caseSize && <span className="text-[#161311]/45 dark:text-muted/70">{watch.caseSize}</span>}
+          {watch.caseSize && <span className="text-neutral-400 dark:text-muted/70">{watch.caseSize}</span>}
         </p>
 
         {/* Preço formatado BRL + botão Ver Detalhes, sempre no rodapé do card */}
