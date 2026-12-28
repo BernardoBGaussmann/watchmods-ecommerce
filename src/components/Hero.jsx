@@ -38,14 +38,16 @@ function Hero() {
             className="w-full h-full object-cover object-center"
           />
         </picture>
-        {/* Overlay claro p/ contraste — Mobile: degradê vertical sobre o macro */}
+        {/* Overlay claro p/ contraste — Mobile: degradê vertical limitado à metade inferior,
+            deixando o centro/topo do mostrador limpo */}
         <div
-          className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#FAF7F2]/95 via-[#FAF7F2]/65 to-[#FAF7F2]/10 lg:hidden"
+          className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none bg-gradient-to-t from-[#FAF7F2]/85 via-[#FAF7F2]/40 to-transparent lg:hidden"
           aria-hidden="true"
         />
-        {/* Overlay claro p/ contraste — Desktop: degradê horizontal (claro à esquerda sob o texto) */}
+        {/* Overlay claro p/ contraste — Desktop: degradê horizontal com stops explícitos,
+            zerando totalmente em 51% da largura (bisel/pulseira do relógio sem véu) */}
         <div
-          className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-[#FAF7F2]/85 lg:via-[#FAF7F2]/45 lg:to-transparent"
+          className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-[linear-gradient(to_right,rgba(250,247,242,0.72)_0%,rgba(250,247,242,0.48)_34%,rgba(250,247,242,0)_51%)]"
           aria-hidden="true"
         />
       </div>
@@ -63,14 +65,16 @@ function Hero() {
             className="w-full h-full object-cover object-center"
           />
         </picture>
-        {/* Overlay escuro p/ contraste — Mobile: degradê vertical forte sobre o macro */}
+        {/* Overlay escuro p/ contraste — Mobile: degradê vertical limitado à metade inferior,
+            deixando o centro/topo do mostrador limpo */}
         <div
-          className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#161311]/95 via-[#161311]/65 to-[#161311]/10 lg:hidden"
+          className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none bg-gradient-to-t from-[#161311]/85 via-[#161311]/40 to-transparent lg:hidden"
           aria-hidden="true"
         />
-        {/* Overlay escuro p/ contraste — Desktop: degradê horizontal (escuro à esquerda sob o texto) */}
+        {/* Overlay escuro p/ contraste — Desktop: degradê horizontal com stops explícitos,
+            zerando totalmente em 51% da largura (bisel/pulseira do relógio sem véu) */}
         <div
-          className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-[#161311]/85 lg:via-[#161311]/45 lg:to-transparent"
+          className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-[linear-gradient(to_right,rgba(22,19,17,0.65)_0%,rgba(22,19,17,0.42)_34%,rgba(22,19,17,0)_51%)]"
           aria-hidden="true"
         />
       </div>
@@ -78,7 +82,8 @@ function Hero() {
       {/* Conteúdo: ancorado embaixo no mobile, centralizado verticalmente no desktop.
           Cores dos textos alternam por tema via dark: (claro no dark, escuro no light). */}
       <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-6 pb-8 pt-24 lg:items-center lg:px-10 lg:py-16">
-        <div className="max-w-xl text-left">
+        {/* lg:max-w-[46%]: garante respiro antes do bisel em 1024–1280px ("medida" sem encostar) */}
+        <div className="max-w-xl text-left lg:max-w-[46%]">
           {/* Eyebrow: linha curta de curadoria acima do título (bronze legível por tema) */}
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#C8A87C] mb-2.5 animate-slide-up">
             Curadoria em Relojoaria
@@ -87,7 +92,7 @@ function Hero() {
           {/* Headline: sans-serif reta, travada em 2 linhas via block (sem wrap natural) */}
           <h1
             id="hero-title"
-            className="font-sans text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#161311] dark:text-[#FAF7F2] animate-slide-up"
+            className="font-sans text-[clamp(1.9rem,3.4vw,3.4rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#161311] dark:text-[#FAF7F2] animate-slide-up"
           >
             <span className="block">Relógios mecânicos</span>
             <span className="block text-[#8C6D46] dark:text-[#C8A87C]">
