@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
  * @param {Object} props.watch - Objeto do relógio
  * @returns {JSX.Element} Card do relógio
  */
-function WatchCard({ watch }) {
+function WatchCard({ watch, className = '' }) {
   // Verifica estoque: stock > 0 significa disponível
   const inStock = watch.stock && watch.stock > 0;
   const [fotoFalhou, setFotoFalhou] = useState(false);
@@ -27,7 +27,7 @@ function WatchCard({ watch }) {
   const grayscale = inStock ? '' : ' grayscale';
 
   return (
-    <Link to={`/relogio/${watch.id}`} className="block h-full cursor-pointer">
+    <Link to={`/relogio/${watch.id}`} className={`block h-full cursor-pointer ${className}`}>
       {/* Silhueta light: fio fino neutro (black/6%) + sombra difusa e discreta + hover sutil neutro.
           Overrides dark: neutralizam borda/sombra e restauram translate/duração atuais,
           mantendo o modo escuro 100% idêntico ao anterior. */}
