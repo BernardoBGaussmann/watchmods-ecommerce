@@ -5,7 +5,7 @@ import { createOrder } from '../api.js';
 import { useAuth } from '../lib/auth';
 import { getDefaultAddress, saveAddress } from '../lib/addresses';
 import { shippingEstimate } from '../utils/shippingEstimate';
-import { Button } from '../components/ui';
+import { Button, EmptyCartIcon } from '../components/ui';
 import { triggerPressGlow } from '../lib/pressGlow';
 
 /**
@@ -197,7 +197,7 @@ function Checkout({ cart, onClearCart }) {
     return (
       <section className="min-h-screen bg-bg py-16 px-6 flex items-center justify-center">
         <div className="text-center max-w-md">
-          <p className="text-6xl mb-4">🛒</p>
+          <EmptyCartIcon />
           <h1 className="text-3xl font-bold text-fg mb-4">Nenhum item para finalizar</h1>
           <p className="text-muted mb-8">Adicione relógios ao carrinho antes de prosseguir.</p>
           <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium rounded-[var(--radius-lg)] hover:bg-primary-hover cursor-pointer hover:scale-[1.02] hover:shadow-md transition-transform duration-[var(--transition-fast)] ease-[var(--easing-out)]">← Voltar para a vitrine</Link>
