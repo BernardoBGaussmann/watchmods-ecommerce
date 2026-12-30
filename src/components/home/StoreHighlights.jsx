@@ -27,7 +27,7 @@ const destaques = [
  */
 export default function StoreHighlights() {
   return (
-    <section className="py-12 px-6 bg-bg border-t border-border" aria-label="Diferenciais da loja">
+    <section className="py-8 px-6 bg-bg border-t border-border" aria-label="Diferenciais da loja">
       <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6">
         {destaques.map((item) => (
           <div key={item.titulo} className="flex flex-col items-center text-center">
