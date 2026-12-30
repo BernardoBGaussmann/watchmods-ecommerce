@@ -54,7 +54,7 @@
   --color-dark-ring: #C6A15B;
 
   /* ===== TIPOGRAFIA ===== */
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
