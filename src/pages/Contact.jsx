@@ -12,7 +12,7 @@ function Contact() {
       <div className="max-w-md mx-auto text-center">
         <h1 className="text-3xl font-bold text-fg mb-4">Contato</h1>
         <p className="text-muted mb-8">
-          Tire dúvidas sobre os modelos e a customização. Atendimento de segunda a sexta, das 9h às 18h.
+          Tire dúvidas sobre os modelos do catálogo. Atendimento de segunda a sexta, das 9h às 18h.
         </p>
         {WHATSAPP ? (
           <a

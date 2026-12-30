@@ -1,62 +1,14 @@
-import { useState, useEffect } from 'react';
-import { getWatches } from '../data/watches';
-import WatchCard from './WatchCard';
 import { Link } from 'react-router-dom';
-import { Button } from './ui';
+import WatchCard from './WatchCard';
 
 /**
- * WatchGrid - Grid de relógios em destaque (home page)
- * Busca catálogo do backend e mostra 4 relógios fixos + botão para ver todos
+ * WatchGrid - Grid de relógios em destaque (home page).
+ * Recebe o catálogo já carregado pela Home para evitar requisições duplicadas.
  */
-function WatchGrid() {
-  const [watches, setWatches] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  const retry = () => {
-    setLoading(true);
-    setError(false);
-    setReloadKey((key) => key + 1);
-  };
-
-  useEffect(() => {
-    getWatches()
-      .then(setWatches)
-      .catch((err) => {
-        console.error('Erro ao buscar relógios:', err);
-        setError(true);
-      })
-      .finally(() => setLoading(false));
-  }, [reloadKey]);
-
+function WatchGrid({ watches = [] }) {
   // Itens marcados como destaque; se nenhum, usa os primeiros do catálogo
   const featured = watches.filter((watch) => watch.featured);
   const featuredWatches = (featured.length ? featured : watches).slice(0, 4);
-
-  if (loading) {
-    return (
-      <section id="relogios" className="py-16 px-6 bg-bg">
-        <div className="max-w-7xl mx-auto text-center">
-          <div className="animate-spin text-primary text-4xl">⟳</div>
-          <p className="mt-4 text-muted">Carregando relógios...</p>
-        </div>
-      </section>
-    );
-  }
-
-  // Falha de carregamento não é vitrine vazia
-  if (error) {
-    return (
-      <section id="relogios" className="py-16 px-6 bg-bg">
-        <div className="max-w-md mx-auto text-center" role="alert">
-          <h2 className="text-2xl font-semibold text-fg mb-2">Não foi possível carregar os destaques</h2>
-          <p className="text-muted mb-6">Verifique sua conexão e tente novamente.</p>
-          <Button size="lg" onClick={retry}>Tentar novamente</Button>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id="relogios" className="py-16 px-6 bg-bg">

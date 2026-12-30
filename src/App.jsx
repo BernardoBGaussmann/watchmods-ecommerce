@@ -2,13 +2,12 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import Hero from './components/Hero';
-import WatchGrid from './components/WatchGrid';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/admin/AdminRoute';
 import AdminLayout from './components/admin/AdminLayout';
 import AuthProvider from './context/AuthContext';
+import Home from './pages/Home';
 import WatchDetails from './pages/WatchDetails';
 import Cart from './pages/Cart';
 import Watches from './pages/Watches';
@@ -145,24 +144,8 @@ function App() {
           <main className="flex-1 pt-16">
             <ErrorBoundary>
               <Routes>
-            {/* Rota home: Hero + WatchGrid */}
-            <Route path="/" element={
-              <>
-                <Hero />
-                <WatchGrid />
-                {/* Conteúdo adicional */}
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                  <div className="text-center">
-                    <h1 className="text-4xl sm:text-5xl font-bold text-fg mb-4">
-                      WatchModsBR
-                    </h1>
-                    <p className="text-lg text-muted">
-                      Seu e-commerce de relógios premium
-                    </p>
-                  </div>
-                </div>
-              </>
-            } />
+            {/* Rota home: composição de seções da página inicial */}
+            <Route path="/" element={<Home />} />
             {/* Rota listagem de todos os relógios */}
             <Route path="/relogios" element={<Watches />} />
             {/* Rota detalhes do relógio - recebe função addToCart */}

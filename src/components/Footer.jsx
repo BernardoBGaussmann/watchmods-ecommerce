@@ -17,7 +17,7 @@ function Footer() {
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-fg">WatchModsBR</h3>
             <p className="text-sm text-muted leading-relaxed">
-              Relógios mecânicos customizados sob medida.
+              Relógios de marcas estabelecidas, sem alterações.
             </p>
             <a 
               href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"
