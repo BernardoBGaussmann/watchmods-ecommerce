@@ -21,7 +21,7 @@ export default function AffordableWatches({ watches = [] }) {
   if (maisAcessiveis.length === 0) return null;
 
   return (
-    <section className="py-16 px-6 bg-bg" aria-labelledby="acessiveis-home-title">
+    <section className="py-20 px-6 bg-accent-sand dark:bg-[#252523]" aria-labelledby="acessiveis-home-title">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
