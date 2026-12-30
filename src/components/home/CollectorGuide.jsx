@@ -30,7 +30,7 @@ const guias = [
  */
 export default function CollectorGuide() {
   return (
-    <section className="py-16 px-6 bg-accent-sand/40" aria-labelledby="guia-home-title">
+    <section className="py-20 px-6 bg-bg border-t border-border" aria-labelledby="guia-home-title">
       <div className="max-w-7xl mx-auto">
         <div className="max-w-2xl mb-10">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-on-light dark:text-gold mb-3">
@@ -44,9 +44,10 @@ export default function CollectorGuide() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        {/* Colunas editoriais com regra superior, sem caixas: quebra a repetição de cards. */}
+        <div className="grid md:grid-cols-3 gap-8 md:gap-10">
           {guias.map((guia) => (
-            <article key={guia.numero} className="flex flex-col rounded-[var(--radius-2xl)] border border-border bg-card p-6">
+            <article key={guia.numero} className="flex flex-col border-t border-border pt-6">
               <span className="text-xs font-semibold tracking-widest text-gold-on-light dark:text-gold mb-4">
                 {guia.numero}
               </span>
