@@ -206,10 +206,10 @@ function Header({ cartCount = 0 }) {
               <Link to="/entrar" className="hidden md:inline whitespace-nowrap shrink-0 text-sm font-medium text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors">Entrar</Link>
             )}
 
-            {/* Carrinho - SVG com tamanho fixo */}
+            {/* Sacola de compras - SVG com tamanho fixo */}
             <Link to="/carrinho" className="hidden md:flex relative text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors p-2 rounded-[var(--radius-lg)] hover:bg-accent-sand " aria-label={`Carrinho${cartCount > 0 ? ` (${cartCount})` : ''}`}>
               <svg className="w-6 h-6 shrink-0" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H5a2 2 0 00-2 2v7a2 2 0 002 2h2m4 0h10a2 2 0 002-2v-7a2 2 0 00-2-2H9a2 2 0 00-2 2v7a2 2 0 002 2h2m7-7a2 2 0 114 0 2 2 0 01-4 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs font-bold w-5 h-5 rounded-[var(--radius-full)] flex items-center justify-center">
