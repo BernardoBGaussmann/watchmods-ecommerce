@@ -90,9 +90,9 @@ function Hero() {
             id="hero-title"
             className="font-sans text-[clamp(1.65rem,3.3vw,3.4rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#161311] dark:text-[#FAF7F2] animate-slide-up"
           >
-            <span className="block">Bons relógios,</span>
+            <span className="block">Peças escolhidas</span>
             <span className="block text-[#6E5230] dark:text-[#DFC498] md:text-[#8C6D46] dark:md:text-[#C8A87C]">
-              do jeito que são
+              para quem gosta.
             </span>
           </h1>
 
@@ -101,8 +101,7 @@ function Hero() {
             className="mt-2 md:mt-3 max-w-md text-sm md:text-[13px] lg:text-base leading-relaxed text-[#161311]/90 dark:text-[#FAF7F2]/90 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
-            Modelos prontos de marcas estabelecidas, sem modificações.
-            Ficha técnica, preço e estoque à vista.
+            Relógios originais de marcas tradicionais e independentes, com estoque no Brasil.
           </p>
 
           {/* CTAs: primário (coleção) + secundário (marcas) — empilhados no mobile.
