@@ -73,7 +73,7 @@ function Header({ cartCount = 0 }) {
           <div className="flex shrink-0 items-center">
             <Link
               to="/"
-              className={`${isMobileSearchOpen ? 'text-lg sm:text-2xl' : 'text-2xl'} font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors`}
+              className={`${isMobileSearchOpen ? 'text-base sm:text-2xl' : 'text-lg sm:text-2xl'} font-bold tracking-wider text-fg hover:text-gold-on-light dark:hover:text-gold transition-colors`}
               aria-label="WatchModsBR - Página inicial"
             >
               WATCHMODSBR
