@@ -85,19 +85,14 @@ function Hero() {
         {/* md/lg:max-w: garante respiro antes do bisel no desktop intermediário e pleno
             ("medida" sem encostar no relógio) */}
         <div className="max-w-xl text-left md:max-w-[48%] lg:max-w-[46%]">
-          {/* Eyebrow: peso e contraste reforçados no light abaixo de lg; desktop mantém o atual */}
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6E5230] dark:text-[#DFC498] md:font-medium md:text-[#8C6D46] dark:md:text-[#C8A87C] mb-1 md:mb-2.5 animate-slide-up">
-            Curadoria em Relojoaria
-          </p>
-
           {/* Headline: sans-serif reta, travada em 2 linhas via block (sem wrap natural) */}
           <h1
             id="hero-title"
             className="font-sans text-[clamp(1.65rem,3.3vw,3.4rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#161311] dark:text-[#FAF7F2] animate-slide-up"
           >
-            <span className="block">Relógios mecânicos</span>
+            <span className="block">Bons relógios,</span>
             <span className="block text-[#6E5230] dark:text-[#DFC498] md:text-[#8C6D46] dark:md:text-[#C8A87C]">
-              de marcas estabelecidas
+              do jeito que são
             </span>
           </h1>
 
@@ -106,8 +101,8 @@ function Hero() {
             className="mt-2 md:mt-3 max-w-md text-sm md:text-[13px] lg:text-base leading-relaxed text-[#161311]/90 dark:text-[#FAF7F2]/90 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
-            Relógios prontos, sem alterações, com ficha técnica clara e informação
-            para você escolher com confiança.
+            Modelos prontos de marcas estabelecidas, sem modificações.
+            Ficha técnica, preço e estoque à vista.
           </p>
 
           {/* CTAs: primário (coleção) + secundário (marcas) — empilhados no mobile.
