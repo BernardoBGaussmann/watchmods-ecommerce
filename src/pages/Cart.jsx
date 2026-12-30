@@ -37,7 +37,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
   // Carrinho vazio
   if (cart.length === 0) {
     return (
-      <section className="min-h-screen bg-bg py-16 px-6 flex items-center justify-center">
+      <section className="min-h-screen bg-bg py-12 px-4 sm:py-16 sm:px-6 flex items-center justify-center">
         <div className="text-center max-w-md">
           <EmptyCartIcon />
           <h1 className="text-3xl font-bold text-fg mb-4">
@@ -59,7 +59,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
   // Carrinho com itens
   return (
-    <section className="min-h-screen bg-bg py-16 px-6">
+    <section className="min-h-screen bg-bg py-12 px-4 sm:py-16 sm:px-6">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb / Voltar */}
         <Link
@@ -74,16 +74,16 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
           Carrinho de Compras
         </h1>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Lista de itens - 2/3 da largura */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="min-w-0 lg:col-span-2 space-y-4">
             {cart.map((item) => (
               <article
                 key={item.id}
-                className="flex gap-4 bg-card rounded-[var(--radius-2xl)] border border-border p-4"
+                className="min-w-0 flex flex-wrap gap-3 sm:flex-nowrap sm:gap-4 bg-card rounded-[var(--radius-2xl)] border border-border p-3 sm:p-4"
               >
-                {/* Imagem pequena */}
-                <div className="w-24 h-24 flex-shrink-0 bg-accent-sand rounded-[var(--radius-xl)] overflow-hidden">
+                {/* Imagem pequena: encolhe no mobile para liberar espaço para o nome */}
+                <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-accent-sand rounded-[var(--radius-xl)] overflow-hidden">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
@@ -114,12 +114,12 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                     )}
                   </p>
 
-                  {/* Controles de quantidade */}
-                  <div className="flex items-center gap-3 mt-3">
+                  {/* Controles de quantidade: quebram linha em telas estreitas sem estourar o card */}
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3">
                     <button
                       onClick={() => handleUpdateQuantity(item, -1)}
                       disabled={item.quantity <= 1}
-                      className="w-10 h-10 rounded-[var(--radius-lg)] border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-[var(--radius-lg)] border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Diminuir quantidade de ${item.name}`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,14 +127,14 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                       </svg>
                     </button>
 
-                    <span className="w-12 text-center text-lg font-medium text-fg">
+                    <span className="w-8 sm:w-12 text-center text-lg font-medium text-fg">
                       {item.quantity}
                     </span>
 
                     <button
                       onClick={() => handleUpdateQuantity(item, 1)}
                       disabled={atStockLimit(item)}
-                      className="w-10 h-10 rounded-[var(--radius-lg)] border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-[var(--radius-lg)] border border-border text-fg hover:bg-accent-sand disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                       aria-label={`Aumentar quantidade de ${item.name}`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -144,7 +144,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
 
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="ml-auto w-10 h-10 rounded-[var(--radius-lg)] border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors flex items-center justify-center"
+                      className="ml-auto w-9 h-9 sm:w-10 sm:h-10 rounded-[var(--radius-lg)] border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors flex items-center justify-center"
                       aria-label={`Remover ${item.name} do carrinho`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -175,9 +175,9 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
                   )}
                 </div>
 
-                {/* Preço total do item */}
-                <div className="flex items-center">
-                  <p className="text-xl font-bold text-fg w-32 text-right">
+                {/* Preço total do item: ocupa a linha inteira no mobile, coluna fixa a partir de sm */}
+                <div className="flex w-full justify-end border-t border-border pt-3 sm:w-auto sm:items-center sm:border-0 sm:pt-0">
+                  <p className="text-lg sm:text-xl font-bold text-fg sm:w-32 sm:text-right">
                     {formatPrice(getItemPrice(item) * item.quantity)}
                   </p>
                 </div>
@@ -186,7 +186,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
           </div>
 
           {/* Resumo do pedido - 1/3 da largura */}
-          <div className="lg:col-span-1">
+          <div className="min-w-0 lg:col-span-1">
             <aside className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 sticky top-24">
               <h2 className="text-xl font-bold text-fg mb-6">
                 Resumo do Pedido

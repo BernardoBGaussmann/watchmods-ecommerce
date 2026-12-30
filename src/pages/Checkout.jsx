@@ -217,9 +217,9 @@ function Checkout({ cart, onClearCart }) {
           </p>
         )}
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Formulário */}
-          <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-8">
+          <form onSubmit={handleSubmit} className="min-w-0 lg:col-span-2 space-y-8">
             {/* Avisos do carrinho sincronizado */}
             {hasUnavailable && (
               <div className="bg-destructive/10 border border-destructive/40 rounded-[var(--radius-xl)] p-4 mb-6" role="alert">
@@ -404,7 +404,7 @@ function Checkout({ cart, onClearCart }) {
           </form>
 
           {/* Resumo do Pedido */}
-          <aside className="lg:col-span-1">
+          <aside className="min-w-0 lg:col-span-1">
             <div className="bg-card rounded-[var(--radius-2xl)] border border-border p-6 sticky top-24">
               <h2 className="text-xl font-semibold text-fg mb-4">Resumo do Pedido</h2>
               <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">

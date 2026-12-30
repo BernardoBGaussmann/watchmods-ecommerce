@@ -173,6 +173,9 @@
    `text-primary-foreground` em botoes-link. */
 @layer base {
 *, *::before, *::after { box-sizing: border-box; }
+/* Proteção global contra overflow horizontal em telas pequenas: `clip` não cria
+   scrolling box, então posições sticky/fixed continuam funcionando normalmente. */
+html, body { overflow-x: clip; max-width: 100%; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
