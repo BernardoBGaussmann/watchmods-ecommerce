@@ -11,9 +11,13 @@ import {
   activeFilterCount, hasAnyFilter, SORT_OPTIONS
 } from '../lib/catalogFilters';
 
+// Lote inicial e incremento a cada clique em "Ver mais relógios".
+const PAGE_SIZE = 36;
+
 /**
  * Watches - catálogo com filtros, busca e ordenação.
- * O estado vive na URL (compartilhável); a filtragem é local sobre o catálogo já carregado.
+ * O estado vive na URL (compartilhável); a filtragem é local sobre o catálogo já carregado,
+ * mas a renderização acontece por lotes para não montar todos os cards de uma vez.
  */
 function Watches() {
   const [watches, setWatches] = useState([]);
@@ -21,6 +25,7 @@ function Watches() {
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const filterButtonRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -53,6 +58,13 @@ function Watches() {
     [watches, state]
   );
   const activeCount = activeFilterCount(state);
+
+  // Qualquer mudança de filtro, busca ou ordenação reinicia a exibição no primeiro lote.
+  useEffect(() => setVisibleCount(PAGE_SIZE), [state]);
+
+  // Renderiza só o lote atual; filtros e contagens seguem usando a lista completa.
+  const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
+  const remaining = results.length - visibleResults.length;
 
   const update = (patch, { replace = false } = {}) => {
     setSearchParams(serializeCatalogParams({ ...state, ...patch }), { replace });
@@ -155,12 +167,21 @@ function Watches() {
             </div>
 
             {results.length > 0 ? (
-              // Mesmo gap do grid de destaques (12px no mobile, 24px a partir de md)
-              <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-6">
-                {results.map((watch) => (
-                  <WatchCard key={watch.id} watch={watch} />
-                ))}
-              </div>
+              <>
+                {/* Mesmo gap do grid de destaques (12px no mobile, 24px a partir de md) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-6">
+                  {visibleResults.map((watch) => (
+                    <WatchCard key={watch.id} watch={watch} />
+                  ))}
+                </div>
+                {remaining > 0 && (
+                  <div className="mt-8 flex justify-center">
+                    <Button size="lg" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+                      Ver mais relógios ({remaining} restantes)
+                    </Button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-16" role="status">
                 <svg className="w-16 h-16 mx-auto text-fg mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
