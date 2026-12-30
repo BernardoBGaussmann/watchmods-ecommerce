@@ -4,7 +4,8 @@
  * Tailwind v4 CSS-first configuration
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Inter como única família do site — fonte variável (opsz 14–32, pesos 100–900) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
 @import "tailwindcss";
 
 /* Dark mode via class strategy */
@@ -54,9 +55,9 @@
   --color-dark-ring: #C6A15B;
 
   /* ===== TIPOGRAFIA ===== */
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "Inter", system-ui, sans-serif;
 
   /* Type scale (clamp para responsividade fluida) */
   --text-display-xl: clamp(3.5rem, 8vw, 6rem);
