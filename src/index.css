@@ -199,11 +199,12 @@ body {
 #root { min-height: 100vh; }
 
 /* ===== TIPOGRAFIA BASE ===== */
+/* Títulos herdam a cor do container (body já define --color-fg), para não
+   sobrescrever a cor de seções escuras ou blocos com fundo invertido. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-tight);
-  color: var(--color-fg);
   margin: 0;
 }
 h1 { font-size: var(--text-h1); letter-spacing: -0.02em; }
