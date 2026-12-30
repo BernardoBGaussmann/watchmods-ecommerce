@@ -50,16 +50,19 @@ const atalhos = [
  */
 export default function CatalogShortcuts() {
   return (
-    <section className="py-16 px-6 bg-bg" aria-labelledby="atalhos-home-title">
+    <section
+      className="border-t border-[#C6A15B]/30 bg-[#121212] px-6 py-20 text-[#F5F5F2] dark:bg-[#1D1D1B]"
+      aria-labelledby="atalhos-home-title"
+    >
       <div className="max-w-7xl mx-auto">
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-on-light dark:text-gold mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-bright mb-3">
             Navegação guiada
           </p>
-          <h2 id="atalhos-home-title" className="text-3xl sm:text-4xl font-bold text-fg leading-tight">
+          <h2 id="atalhos-home-title" className="text-3xl sm:text-4xl font-bold leading-tight">
             Encontre o seu tipo de relógio
           </h2>
-          <p className="mt-3 text-muted">
+          <p className="mt-3 text-[#A8A8A3]">
             Escolha um ponto de partida e continue refinando com os filtros do catálogo.
           </p>
         </div>
@@ -69,15 +72,15 @@ export default function CatalogShortcuts() {
             <Link
               key={atalho.to}
               to={atalho.to}
-              className="group flex flex-col justify-between rounded-[var(--radius-2xl)] border border-border bg-card p-5 transition-colors hover:border-gold"
+              className="group flex flex-col justify-between rounded-[var(--radius-2xl)] border border-white/15 p-5 transition-colors hover:border-[#C6A15B]"
             >
               <div>
-                <p className="text-base font-semibold text-fg group-hover:text-gold-on-light dark:group-hover:text-gold transition-colors">
+                <p className="text-base font-semibold group-hover:text-gold-bright transition-colors">
                   {atalho.label}
                 </p>
-                <p className="mt-2 text-xs text-muted leading-relaxed">{atalho.descricao}</p>
+                <p className="mt-2 text-xs text-[#A8A8A3] leading-relaxed">{atalho.descricao}</p>
               </div>
-              <span className="mt-4 text-sm text-gold-on-light dark:text-gold" aria-hidden="true">→</span>
+              <span className="mt-4 text-sm text-gold-bright" aria-hidden="true">→</span>
             </Link>
           ))}
         </div>
