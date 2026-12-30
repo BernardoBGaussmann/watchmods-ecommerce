@@ -8,8 +8,8 @@ const pilares = [
     icone: 'M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z'
   },
   {
-    titulo: 'Personalização de verdade',
-    texto: 'Cada modelo reúne caixa, mostrador, pulseira e acabamento próprios — inspiração para montar sua próxima combinação.',
+    titulo: 'Modelos prontos, sem alterações',
+    texto: 'O catálogo reúne relógios de marcas estabelecidas, sem modificações sob encomenda — você escolhe entre modelos prontos e bem documentados.',
     icone: 'M4 7h16M4 17h16M9 4v6m6 4v6'
   },
   {
@@ -37,7 +37,7 @@ export default function AboutSection() {
             Mais do que relógios: curadoria e conhecimento
           </h2>
           <p className="mt-4 text-[#A8A8A3]">
-            Um catálogo educacional para descobrir relógios mecânicos customizados com calma e contexto.
+            Um catálogo educacional para conhecer relógios mecânicos de marcas estabelecidas com calma e contexto.
           </p>
         </div>
 

@@ -118,7 +118,7 @@ function Watches() {
         <header className="mb-6">
           <h1 className="text-4xl font-bold text-center text-fg mb-4">Todos os Relógios</h1>
           <p className="text-center text-muted max-w-2xl mx-auto">
-            Explore nossa coleção completa de relógios mecânicos customizados sob medida.
+            Explore nossa coleção completa de relógios mecânicos de marcas estabelecidas, sem alterações.
           </p>
         </header>
 

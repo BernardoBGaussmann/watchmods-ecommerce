@@ -97,7 +97,7 @@ function Hero() {
           >
             <span className="block">Relógios mecânicos</span>
             <span className="block text-[#6E5230] dark:text-[#DFC498] md:text-[#8C6D46] dark:md:text-[#C8A87C]">
-              customizados sob medida
+              de marcas estabelecidas
             </span>
           </h1>
 
@@ -106,8 +106,8 @@ function Hero() {
             className="mt-2 md:mt-3 max-w-md text-sm md:text-[13px] lg:text-base leading-relaxed text-[#161311]/90 dark:text-[#FAF7F2]/90 animate-slide-up"
             style={{ animationDelay: '80ms', animationFillMode: 'backwards' }}
           >
-            Cada peça é única. Movimentos suíços, acabamento artesanal e design
-            exclusivo para quem valoriza o tempo.
+            Relógios prontos, sem alterações, com ficha técnica clara e informação
+            para você escolher com confiança.
           </p>
 
           {/* CTAs: primário (coleção) + secundário (marcas) — empilhados no mobile.
