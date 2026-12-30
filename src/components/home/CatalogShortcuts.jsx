@@ -56,9 +56,6 @@ export default function CatalogShortcuts() {
     >
       <div className="max-w-7xl mx-auto">
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-bright mb-3">
-            Navegação guiada
-          </p>
           <h2 id="atalhos-home-title" className="text-3xl sm:text-4xl font-bold leading-tight">
             Encontre o seu tipo de relógio
           </h2>

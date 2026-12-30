@@ -22,9 +22,6 @@ export default function BrandExplorer({ watches = [] }) {
     <section className="py-20 px-6 bg-bg" aria-labelledby="marcas-home-title">
       <div className="max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-on-light dark:text-gold mb-3">
-            Catálogo
-          </p>
           <h2 id="marcas-home-title" className="text-3xl sm:text-4xl font-bold text-fg leading-tight">
             Explore por marca
           </h2>

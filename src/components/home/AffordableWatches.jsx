@@ -25,9 +25,6 @@ export default function AffordableWatches({ watches = [] }) {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-on-light dark:text-gold mb-3">
-              Para começar
-            </p>
             <h2 id="acessiveis-home-title" className="text-3xl sm:text-4xl font-bold text-fg leading-tight">
               Portas de entrada para a coleção
             </h2>
