@@ -24,16 +24,19 @@ const pilares = [
  */
 export default function AboutSection() {
   return (
-    <section className="py-16 px-6 bg-bg" aria-labelledby="sobre-home-title">
+    <section
+      className="border-t border-[#C6A15B]/30 bg-[#121212] px-6 py-20 text-[#F5F5F2] dark:bg-[#1D1D1B]"
+      aria-labelledby="sobre-home-title"
+    >
       <div className="max-w-7xl mx-auto">
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-on-light dark:text-gold mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-bright mb-3">
             A WatchModsBR
           </p>
-          <h2 id="sobre-home-title" className="text-3xl sm:text-4xl font-bold text-fg leading-tight">
+          <h2 id="sobre-home-title" className="text-3xl sm:text-4xl font-bold leading-tight">
             Mais do que relógios: curadoria e conhecimento
           </h2>
-          <p className="mt-4 text-muted">
+          <p className="mt-4 text-[#A8A8A3]">
             Um catálogo educacional para descobrir relógios mecânicos customizados com calma e contexto.
           </p>
         </div>
@@ -42,10 +45,10 @@ export default function AboutSection() {
           {pilares.map((pilar) => (
             <article
               key={pilar.titulo}
-              className="rounded-[var(--radius-2xl)] border border-border bg-card p-6"
+              className="rounded-[var(--radius-2xl)] border border-white/15 bg-white/[0.03] p-6"
             >
               <svg
-                className="w-7 h-7 text-gold-on-light dark:text-gold mb-4"
+                className="w-7 h-7 text-gold-bright mb-4"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={1.5}
@@ -54,8 +57,8 @@ export default function AboutSection() {
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d={pilar.icone} />
               </svg>
-              <h3 className="text-lg font-semibold text-fg mb-2">{pilar.titulo}</h3>
-              <p className="text-sm text-muted mb-0">{pilar.texto}</p>
+              <h3 className="text-lg font-semibold mb-2">{pilar.titulo}</h3>
+              <p className="text-sm text-[#A8A8A3] mb-0">{pilar.texto}</p>
             </article>
           ))}
         </div>
@@ -63,7 +66,7 @@ export default function AboutSection() {
         <div className="mt-8 text-center">
           <Link
             to="/sobre"
-            className="inline-flex items-center gap-2 text-sm font-medium text-fg underline underline-offset-4 decoration-border hover:decoration-gold hover:text-gold-on-light dark:hover:text-gold transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4 decoration-white/30 hover:decoration-[#C6A15B] hover:text-gold-bright transition-colors"
           >
             Conheça nossa história
             <span aria-hidden="true">→</span>
