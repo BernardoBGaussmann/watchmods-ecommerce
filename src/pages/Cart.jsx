@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice } from '../data/watches';
-import { Button } from '../components/ui';
+import { Button, EmptyCartIcon } from '../components/ui';
 import { triggerPressGlow } from '../lib/pressGlow';
 
 /**
@@ -39,7 +39,7 @@ function Cart({ cart, onUpdateQuantity, onRemoveItem }) {
     return (
       <section className="min-h-screen bg-bg py-16 px-6 flex items-center justify-center">
         <div className="text-center max-w-md">
-          <p className="text-6xl mb-4">🛒</p>
+          <EmptyCartIcon />
           <h1 className="text-3xl font-bold text-fg mb-4">
             Seu carrinho está vazio
           </h1>
