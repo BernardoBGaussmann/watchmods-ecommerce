@@ -370,7 +370,6 @@ function OrderConfirmation() {
             {parcelamento?.metodo === 'credito' ? (
               <p className="text-muted">
                 {parcelamento.parcelas}x de {formatPrice(parcelamento.valorParcela)} no cartão
-                {parcelamento.valorUltimaParcela !== parcelamento.valorParcela && ` (última de ${formatPrice(parcelamento.valorUltimaParcela)})`}
               </p>
             ) : (
               <p className="text-muted">Pix — sem juros, sem cobrança</p>

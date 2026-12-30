@@ -444,7 +444,6 @@ function Checkout({ cart, onClearCart }) {
                     </div>
                     <div className="text-sm text-primary">
                       {parcelas}x de {formatPrice(creditOption.installmentAmount)}
-                      {creditOption.valorUltimaParcela !== creditOption.installmentAmount && ` (última de ${formatPrice(creditOption.valorUltimaParcela)})`}
                     </div>
                   </>
                 )}

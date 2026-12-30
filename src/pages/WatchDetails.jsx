@@ -281,11 +281,6 @@ function WatchDetails({ onAddToCart, cart = [] }) {
                           {opt.installments === 1 ? '1x no cartão' : `${opt.installments}x`}
                         </span>{' '}
                         <span className="text-muted">{formatPrice(opt.installmentAmount)}</span>
-                        {opt.valorUltimaParcela !== opt.installmentAmount && (
-                          <span className="block text-[11px] text-muted">
-                            última de {formatPrice(opt.valorUltimaParcela)}
-                          </span>
-                        )}
                       </div>
                     ))}
                   </div>
