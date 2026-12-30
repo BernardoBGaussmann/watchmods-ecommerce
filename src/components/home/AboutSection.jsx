@@ -37,7 +37,7 @@ export default function AboutSection() {
             Mais do que relógios: curadoria e conhecimento
           </h2>
           <p className="mt-4 text-[#A8A8A3]">
-            Um catálogo educacional para conhecer relógios mecânicos de marcas estabelecidas com calma e contexto.
+            Um catálogo para conhecer relógios de marcas estabelecidas com calma e contexto.
           </p>
         </div>
 
