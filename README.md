@@ -1,152 +1,174 @@
-# WatchModsBR — E-commerce de Relógios
+<div align="center">
+
+# WatchModsBR
+
+**Peças escolhidas para quem gosta.**
 
 [![CI](https://github.com/BernardoBGaussmann/watchmods-ecommerce/actions/workflows/ci.yml/badge.svg)](https://github.com/BernardoBGaussmann/watchmods-ecommerce/actions/workflows/ci.yml)
+![Node 22](https://img.shields.io/badge/node-22.x-339933?logo=node.js&logoColor=white)
+![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
+![Fastify 4](https://img.shields.io/badge/fastify-4.x-000000?logo=fastify&logoColor=white)
 
-Projeto educacional de e-commerce (catálogo → carrinho → checkout) com front em React/Vite e API em Fastify.
+**Da bancada para o código.** Catálogo de relógios originais, de marcas tradicionais e independentes, com estoque no Brasil — e todo o sistema de vitrine, pedidos e administração por trás dele.
 
-**🚀 Deploy: Frontend + Backend juntos na Vercel (Serverless Functions, região `iad1`).**
+</div>
 
-## Stack
+---
 
-| Camada | Tecnologia |
-|--------|------------|
-| Frontend | React 19 + React Router 7 + Vite 8 |
-| Estilização | Tailwind CSS 4 (dark mode via classe) |
-| Backend | Fastify 4 (`@fastify/cors`, `@fastify/helmet`, `@fastify/rate-limit`), ES Modules, Node 22 |
-| Banco | PostgreSQL no Supabase (driver `pg`) — **Session pooler (porta 5432)** |
-| Estado | localStorage (carrinho, último endereço e token MFA) + Postgres (catálogo, marcas, fichas técnicas e pedidos) |
-| Autenticação | Supabase Auth (opcional; visitante continua comprando) + MFA TOTP para admin |
-| API externa | ViaCEP (busca de endereço por CEP), Resend (e-mails transacionais), Supabase Storage (limpeza best-effort de fotos) |
+## A história curta
 
-## Estrutura
+A WatchMods começou fora do código: era uma marca real de relógios mecânicos modificados à mão, em que cada peça nascia da escolha de caixa, mostrador, ponteiros e pulseira.
+
+Isso não existe mais. Hoje o catálogo reúne **373 relógios prontos**, de marcas estabelecidas, sem alterações — e a bancada deu lugar ao desenvolvimento. O que você encontra aqui é um projeto de software completo, feito com o mesmo cuidado que antes ia para cada detalhe de uma montagem:
+
+> Sem mods, sem promessa de exclusividade: só informação clara para você encontrar a peça certa.
+
+---
+
+## O que o sistema faz
+
+### Vitrine e catálogo
+
+- **Filtros que conversam entre si:** marca, movimento, tamanho da caixa, faixa de preço, estilo e função. AND entre grupos, OR dentro de cada grupo, com contagem de opções (facets) recalculada a partir do estado atual e busca sem acento.
+- **Estado na URL:** filtros e ordenação são compartilháveis e sobrevivem a reload.
+- **Cinco ordenações:** destaque, menor/maior preço, novidades e A–Z, com itens indisponíveis sempre no fim.
+- **Carregamento progressivo:** a página de relógios renderiza em lotes de 36 com botão "Ver mais", mantendo filtros e contagens sobre o catálogo completo.
+- **Claro e escuro de verdade:** tokens WCAG AA nos dois temas, imagens de hero específicas por tema e favicon SVG que troca de cores via `@media (prefers-color-scheme: dark)`.
+
+### Compra (simulada, sem cobrança)
+
+- Carrinho no `localStorage`, reconciliado com o catálogo do backend ao abrir carrinho ou checkout (preço, estoque, foto e itens que saíram do catálogo).
+- Busca de endereço por CEP via ViaCEP.
+- Parcelamento de **1x a 12x** com taxas compartilhadas entre front e backend (`shared/installments.js`); o total com juros é sempre recalculado no servidor.
+- Pedido idempotente, token de acesso para consulta sem conta, histórico para clientes logados e e-mail transacional via Resend.
+- Comprovante em URL própria, com acompanhamento de status.
+
+### Painel administrativo
+
+- CRUD de relógios e marcas, fichas técnicas, imagens no Supabase Storage, importação JSON/lote, backup e log de auditoria.
+- Acesso protegido por **Supabase Auth + papel de admin + MFA TOTP** (RFC 6238, com códigos de recuperação implementados em `backend/lib/mfa.js`).
+
+---
+
+## Arquitetura
 
 ```
-watchmods-ecommerce/
-├── api/[...path].js      # Vercel Serverless Function handler (Fastify)
-├── shared/               # Fonte única front/back (catalog.js, installments.js)
-├── src/                  # Frontend
-│   ├── components/       # Header, Footer, Hero, WatchCard, WatchGrid, ProtectedRoute, admin/, catalog/, ui/
-│   ├── pages/            # Watches, WatchDetails, Cart, Checkout, OrderConfirmation, Auth, Account, About, Marcas, MarcaDetalhe, Contact, Legal, admin/
-│   ├── context/          # AuthProvider (sessão do Supabase)
-│   ├── lib/              # supabase.js, auth.js, addresses.js, catalogFilters.js, pressGlow.js
-│   ├── data/             # watches.js, brands.js
-│   ├── utils/            # preço, fotos, exclusão, importação JSON/lote, shippingEstimate.js
-│   ├── api.js            # Cliente HTTP para /api/* e /api/admin/*
-│   ├── App.jsx           # rotas e estado do carrinho
-│   └── index.css
-├── backend/              # Código do Fastify (importado pelo handler serverless)
-│   ├── server.js         # exporta buildApp() — prefixo /api/*
-│   ├── config/env.js     # PORT, CORS_ORIGIN, SUPABASE_*, ORDER_TOKEN_SECRET (fallback)
-│   ├── lib/auth.js       # verificação do JWT do Supabase (+ JWKS cache)
-│   ├── lib/adminAuth.js  # role admin + MFA TOTP
-│   ├── lib/mfa.js        # TOTP (RFC 6238), recovery codes e token HMAC
-│   ├── db/pool.js        # pool PostgreSQL (pg) — max: 2, globalThis reuse
-│   ├── migrations/       # schema SQL idempotente + runner (001–016)
-│   ├── routes/           # relogios.js, marcas.js, pedidos.js, admin.js
-│   ├── schemas/          # validação JSON Schema
-│   ├── services/         # catalog, catalogAdmin, orders, admin, adminMfa, brands, watchImages, specItems, imageStorage, email, backup, tx
-│   └── utils/installments.js
-├── docs/                 # admin-mvp.md, filtros-catalogo-f0.md, runbook-catalogo.md
-├── .env.example          # variáveis do front (VITE_*)
-├── vercel.json           # rewrites /api/* → function, CSP, região iad1
-└── package.json          # engines.node: 22.x, script vercel-build
+┌────────────────────────────┐      ┌──────────────────────────────────────┐
+│  React 19 · Vite 8         │      │  Vercel Serverless Function (iad1)   │
+│  Tailwind 4 · Router 7     │─────▶│  api/[...path].js → Fastify 4        │
+│  tema · filtros · carrinho │ /api │  /api/* · AJV · rate limit · helmet  │
+└────────────────────────────┘      └───────────────┬──────────────────────┘
+                                                    │
+                        ┌───────────────────────────┼──────────────────────┐
+                        ▼                           ▼                      ▼
+              PostgreSQL (Supabase)        Supabase Auth / Storage   ViaCEP · Resend
+              Session pooler · 5432           JWT · fotos · MFA       CEP · e-mails
 ```
 
-## Variáveis de ambiente (Vercel Dashboard → Settings → Environment Variables)
+Algumas decisões que valem destacar:
 
-| Variável | Tipo | Descrição |
-|----------|------|-----------|
-| `SUPABASE_DB_URL` | **Secret** | Session pooler URI (porta 5432) — **não alterar** (invalida tokens de pedidos) |
-| `SUPABASE_JWT_SECRET` | **Secret** | HS256 legacy secret — **não alterar** (mesmo motivo) |
-| `RESEND_API_KEY` | **Secret** | Chave `re_...` do Resend |
-| `SUPABASE_URL` | Config | `https://<ref>.supabase.co` |
-| `SUPABASE_ANON_KEY` | Config | Publishable key (antigo "anon public") |
-| `CORS_ORIGIN` | Config | Produção: `https://www.bernardogaussmann.com.br` |
-| `EMAIL_FROM` | Config | `WatchModsBR <no-reply@bernardogaussmann.com.br>` |
-| `APP_BASE_URL` | Config | Mesmo valor do `CORS_ORIGIN` |
-| `BACKUP_TO` | Config | E-mail destino do backup diário |
-| `VITE_SUPABASE_URL` | Config | = `SUPABASE_URL` |
-| `VITE_SUPABASE_ANON_KEY` | Config | = `SUPABASE_ANON_KEY` |
-| `VITE_WHATSAPP` | Config | WhatsApp com DDI/DDD |
-| `VITE_CONTACT_EMAIL` | Config | E-mail de contato do site |
+| Decisão | Por quê |
+|---|---|
+| `shared/` como fonte única | Vocabulários de catálogo e tabela de parcelamento são importados pelo front **e** pelo back — não existe cálculo duplicado. |
+| Backend recalcula tudo | O front envia só `id` + `quantity` + forma de pagamento; preço, estoque, juros e total vêm do servidor. |
+| Fastify dentro de Serverless Function | Front e API são deployados juntos na Vercel, sem serviço separado. O pool `pg` (`max: 2`) vive em `globalThis` para reuso entre invocações quentes. |
+| Migrações idempotentes `001`–`016` | Rodam via `npm run migrate` e podem ser reaplicadas sem duplicar dados. |
+| CSP rígida em `vercel.json` | `script-src 'self'`, `frame-ancestors 'none'`, HSTS e headers de segurança em todas as respostas. |
 
-> **Não crie** `VITE_API_URL` em produção (o front usa a mesma origem na Vercel). Em `backend/config/env.js`, `ORDER_TOKEN_SECRET` é opcional — se ausente, há fallback para `SUPABASE_JWT_SECRET` e depois `SUPABASE_DB_URL` (por isso não altere essas variáveis em produção, sob risco de invalidar tokens de pedidos).
+### Estrutura
 
-## Scripts
+```
+api/[...path].js        handler serverless do Fastify
+shared/                 catalog.js · installments.js (front + back)
+src/
+  pages/                rotas da loja e /admin
+  components/           ui/ · catalog/ · admin/ · home/ · Hero · Header · WatchCard
+  data/  lib/  utils/   acesso a dados, auth, filtros, formatação, importação
+  index.css             design system Tailwind 4 (tokens claro/escuro)
+backend/
+  routes/ schemas/      endpoints e validação JSON Schema
+  services/ db/ lib/    regras de negócio, pool, auth, MFA, imagens, e-mail
+  migrations/ scripts/  SQL idempotente, runner e seeds
+docs/                   decisões e runbooks do catálogo e do admin
+```
+
+---
+
+## Rodando localmente
+
+Requisitos: **Node 22.x** e um banco PostgreSQL no Supabase via **Session pooler (porta 5432)**.
 
 ```bash
-# Front (raiz)
-npm run dev          # Vite dev server (proxy /api → localhost:3333)
-npm run build        # build de produção (vite build)
-npm run preview      # serve o build
-npm run lint         # oxlint
-npm run test         # vitest run src
-npm run vercel-build # alias para npm run build (usado pela Vercel)
-
-# Backend (local dev)
-cd backend && npm run dev          # node --watch server.js
-cd backend && npm start            # node server.js (porta 3333)
-cd backend && npm run migrate      # aplica migrations SQL no Supabase
-node --test backend/tests/*.test.js # roda testes do backend usando deps da raiz (mesmo comando do CI)
+npm install
+cp .env.example .env          # preencha VITE_* (Supabase Auth e contato)
+cd backend && npm run migrate # aplica as migrações no banco
 ```
 
-## Endpoints (todos sob `/api/*`)
+Com `backend/.env` configurado (`SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_JWT_SECRET`, `RESEND_API_KEY`):
+
+```bash
+# terminal 1 — API (localhost:3333)
+cd backend && npm run dev
+
+# terminal 2 — front (localhost:5173, proxy /api → 3333)
+npm run dev
+```
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Vite + proxy `/api` |
+| `npm run build` | build de produção |
+| `npm run lint` | `oxlint` |
+| `npm run test` | `vitest` (front) |
+| `node --test backend/tests/*.test.js` | testes do backend |
+| `cd backend && npm run migrate` | aplica `001`–`016` |
+
+### Variáveis de ambiente
+
+| Variável | Onde | Observação |
+|---|---|---|
+| `SUPABASE_DB_URL` | `backend/.env` / Vercel | Session pooler, porta `5432` (o Transaction pooler `6543` não suporta prepared statements do `pg`) |
+| `SUPABASE_JWT_SECRET` | `backend/.env` / Vercel | Validação do JWT legado HS256 |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | front + back | Projeto Supabase |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | `.env` | Auth de clientes; sem elas o site funciona como visitante |
+| `VITE_API_URL` | apenas local | Em produção **não definir** — o front usa a mesma origem na Vercel |
+| `RESEND_API_KEY`, `EMAIL_FROM` | back / Vercel | E-mails transacionais |
+| `CORS_ORIGIN`, `APP_BASE_URL` | back / Vercel | Origem pública do site |
+| `VITE_WHATSAPP`, `VITE_CONTACT_EMAIL` | `.env` | Contato |
+
+> **Atenção em produção:** não rotacione `SUPABASE_DB_URL` nem `SUPABASE_JWT_SECRET` sem migrar os pedidos existentes — `ORDER_TOKEN_SECRET` usa esses valores como fallback, e alterá-los invalida os links de acesso aos pedidos já emitidos.
+
+---
+
+## API
+
+Todas as rotas têm prefixo `/api/*`.
 
 | Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/health` | Status da API |
-| GET | `/api/relogios` | Catálogo ativo (`{ relogios: [...] }`) |
-| GET | `/api/relogios/:id` | Detalhe de um relógio ativo |
-| GET | `/api/marcas` | Marcas públicas com descrição e contagem de relógios |
-| POST | `/api/pedidos` | Cria pedido idempotente; aceita `Authorization` opcional; retorna `pedidoId`, `total`, `parcelamento` |
-| GET | `/api/pedidos/:id` | Consulta do pedido: dono logado via Bearer ou `X-Order-Access-Token` |
-| GET | `/api/me/pedidos` | Histórico do cliente logado via Bearer |
-| GET/POST/PATCH/PUT/DELETE | `/api/admin/*` | Dashboard, pedidos, relógios, marcas, auditoria, MFA e backup (admin + MFA) |
+|---|---|---|
+| `GET` | `/api/health` | Status da API |
+| `GET` | `/api/relogios` · `/api/relogios/:id` | Catálogo ativo e detalhe |
+| `GET` | `/api/marcas` | Marcas com descrição e contagem |
+| `POST` | `/api/pedidos` | Cria pedido idempotente (Auth opcional) |
+| `GET` | `/api/pedidos/:id` | Consulta via Bearer ou `X-Order-Access-Token` |
+| `GET` | `/api/me/pedidos` | Pedidos do cliente logado |
+| `GET/POST/PATCH/PUT/DELETE` | `/api/admin/*` | Catálogo, marcas, pedidos, auditoria, MFA e backup |
 
-O total é sempre recalculado no backend a partir de `itens[].id` + `quantity` e do parcelamento escolhido; o front envia só ids, dados do cliente, endereço e pagamento.
+---
 
-## Como trabalhamos: branches e PRs
+## Deploy e CI
 
-- **Só a `main` é fixa.** Ela é o que está em produção; nada entra nela direto, tudo entra por Pull Request com CI verde.
-- **Uma branch curta por tarefa**, criada da `main` atualizada, com nome por tipo e escopo: `feat/preco-admin`, `fix/descricao-produto`, `chore/limpeza-readme`.
-- **Mudança de front e back juntos vai na mesma branch.** Os commits são separados por escopo (`feat(front): ...`, `feat(backend): ...`) para o histórico continuar legível.
-- **Ao finalizar a tarefa, a branch não é apagada no merge.** Ela fica visível como histórico. Só é apagada quando uma nova tarefa começar, depois de confirmar que o trabalho dela já entrou na `main`. Assim nunca acumulam dezenas de branches e o histórico de trabalho continua visível.
-- **Commits** seguem Conventional Commits, pequenos e por assunto, sem coautoria automática.
+- **Vercel:** front + backend no mesmo deploy, região `iad1`, `maxDuration: 300` na function, testes e build validados no CI do GitHub Actions (`.github/workflows/ci.yml`), deploy automatizado e job de backup.
+- **Histórico de decisões:** `docs/admin-mvp.md`, `docs/filtros-catalogo-f0.md` e `docs/runbook-catalogo.md`.
 
-## Conectar no Supabase
+## Como contribuir
 
-1. Abra o projeto no Supabase Dashboard.
-2. Clique em **Connect** no topo da página.
-3. Escolha **Session pooler** (porta `5432`) e copie a string. Use a **senha do banco**, não a chave `service_role`.
-4. Cole em `backend/.env` como `SUPABASE_DB_URL`.
-5. Rode `cd backend && npm run migrate` uma vez para aplicar as migrações.
+- `main` vai para produção e **só recebe merges via Pull Request** com CI verde.
+- Uma branch curta por tarefa, criada da `main` atualizada (`feat/…`, `fix/…`, `chore/…`, `docs/…`).
+- Commits pequenos, atômicos, em **English Conventional Commit** (`feat(catalog): …`, `fix(cart): …`), sem trailers de coautoria.
 
-Evite o **Transaction pooler** (porta `6543`): ele não suporta prepared statements, que o driver `pg` usa.
+## Limitações honestas
 
-### Login de clientes (Supabase Auth)
-
-1. No Supabase, abra **Authentication → Providers** e habilite **Email** e **Google** (informe Client ID/Secret do Google Cloud).
-2. Em **Authentication → URL Configuration**, use `http://localhost:5173` como Site URL e inclua `http://localhost:5173/**` nas Redirect URLs.
-3. Copie a Project URL e a chave pública `anon` (ou publishable) para `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no `.env` da raiz.
-4. No backend, configure `SUPABASE_URL` e, se o projeto usa JWT secret legado (HS256), `SUPABASE_JWT_SECRET` em `backend/.env`. Rode a migration `002_auth.sql`.
-
-Sem as variáveis do front, o site continua funcionando como visitante e as páginas de login mostram um aviso. O e-mail do pedido nunca é salvo no navegador; apenas o último endereço fica em `watchmodsbr_last_address` para pré-preencher o checkout.
-
-Login é opcional: visitante compra sem conta. Com conta, o front autentica no Supabase Auth e manda `Authorization: Bearer <access_token>`; o backend só valida o JWT e vincula o pedido ao `user_id`. Nenhuma senha passa pela API.
-
-## 📦 Migração Fly.io → Vercel (2026-12-10)
-
-- Backend movido de Fly.io (Docker, região `gru`) para **Vercel Serverless Functions (Node 22, região `iad1`)**
-- Fastify adaptado via `api/[...path].js` (handler `buildApp()` + `emit('request')`)
-- Pool Postgres otimizado p/ serverless: `max: 2`, instância em `globalThis` para reuso entre invocações quentes
-- Rotas prefixadas com `/api/*` p/ evitar colisão com rotas da SPA
-- E-mails transacionais aguardados (`await`) p/ não serem cortados pelo freeze da function
-- Imports dinâmicos no admin substituídos por estáticos (traceável pelo bundler da Vercel)
-- Fly.io desativado: removidos `fly.toml`, `Dockerfile` e o job `deploy-backend` do CD
-
-## Limitações atuais
-
-- Pagamento sem gateway ativo: o pedido é registrado no banco e a confirmação é manual.
-- Carrinho persistido apenas no `localStorage` do navegador.
-- Login de cliente é opcional; visitante compra sem conta.
-- Cliente logado vê os pedidos pelo token; visitante consulta o pedido pelo ID com o token de acesso.
+- **Sem gateway de pagamento:** o pedido é registrado no banco e a confirmação é manual; nada é cobrado.
+- **Carrinho local:** persiste no `localStorage` do navegador, não em conta.
+- **Login opcional:** visitante compra sem conta; com conta, o histórico fica vinculado ao `user_id` do Supabase Auth.
