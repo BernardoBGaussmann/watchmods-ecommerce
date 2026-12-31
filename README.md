@@ -25,6 +25,33 @@ Isso não existe mais. Hoje o catálogo reúne **373 relógios prontos**, de mar
 
 ---
 
+## Na prática
+
+Capturas do site em produção. Tudo em modo claro, com a Hero também no escuro para mostrar os dois temas.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/hero-light.webp" alt="Home em modo claro" /></td>
+    <td width="50%"><img src="docs/screenshots/hero-dark.webp" alt="Home em modo escuro" /></td>
+  </tr>
+</table>
+
+<p align="center"><em>Home — claro e escuro</em></p>
+
+**Catálogo com filtros ativos** — contagens por opção (facets), URL compartilhável e ordenação:
+
+![Catálogo com filtros de movimento e preço](docs/screenshots/catalog.webp)
+
+**Marcas** — 14 marcas com descrição e quantidade de modelos:
+
+![Página de marcas](docs/screenshots/marcas.webp)
+
+**Checkout** — parcelamento de 1x a 12x com juros e total recalculados no backend:
+
+![Checkout com parcelamento em 6x](docs/screenshots/checkout.webp)
+
+---
+
 ## O que o sistema faz
 
 ### Vitrine e catálogo
